@@ -396,3 +396,8 @@ não foi alterada. A execução bem-sucedida está em
 - Estes são resultados exploratórios de classificação B0. A disponibilidade pós-sessão é simulada e não observada historicamente; não há inferência de PnL nem evidência confirmatória. Junho segue bloqueado; DAME e benchmarks externos não foram executados.
 - Validação final local: 21 testes direcionados passaram; Ruff nos quatro scripts novos e dois testes passou. Linux `pip check` está limpo. `summary-v2/` contém tabelas e PNG/PDF (MCC, accuracy, curvas internas); `legacy-comparison/` contém interseção e métricas completas/comuns. Os manifests e hashes dos artefatos estão ao lado dos resultados no host.
 - Os scripts `validate_monthly_predictions.py`, `summarize_monthly_v1.py` e `compare_legacy_monthly.py`, mais o teste de divergência de rótulo, foram adicionados nesta branch. Diretórios `.pytest-*` locais permanecem apenas no workspace não rastreado e não entram no commit.
+
+
+## Consolidação F0 corrigido — 2026-11-30
+
+A rodada diagnóstica separada concluiu 16 execuções e produziu curvas internas por época; o max-T pareado corrigido para 21 métodos também foi calculado. Os agregados, figuras e detalhes estão em `reports/monthly-v1-corrected/REPORT.md`. A disponibilidade histórica real de B0 permanece `NOT_EVALUATED`; verificações causais e temporais são condicionais às hipóteses documentadas. A divergência legada de 174.189 versus 170.100 previsões permanece no backlog, sem substituir o histórico. O CI do commit anterior `2f7f7a8` passou; conferir o commit final após publicação.

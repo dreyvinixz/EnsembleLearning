@@ -8,7 +8,7 @@
 
 ## Acceptance status
 
-The normalization correction, monthly recovery, metric recalculation, and baseline/neural matrix are evidenced. **Phase 11 is not fully accepted yet.** The overall no-leakage gate remains `NOT_EVALUATED`; historical label release at 18:02 is simulated, not observed. The historical artifacts do not contain consistent diagnostic metrics at every internal-training epoch, so valid learning curves and train-versus-internal-validation figures are not available from recovery alone. A corrected paired max-T comparison and refreshed legacy comparison have not been produced.
+The normalization correction, monthly recovery, metric recalculation, and baseline/neural matrix are evidenced. **Phase 11 is not fully accepted yet.** The overall no-leakage gate remains `NOT_EVALUATED`; historical label release at 18:02 is simulated, not observed. The historical artifacts do not contain consistent diagnostic metrics at every internal-training epoch, so valid learning curves and train-versus-internal-validation figures are not available from recovery alone. A corrected paired max-T comparison and a separate diagnostic training matrix have since been completed. The legacy source discrepancy remains open.
 
 | Phase 11 criterion | Status | Evidence or limitation |
 |---|---|---|
@@ -24,12 +24,12 @@ The normalization correction, monthly recovery, metric recalculation, and baseli
 | Five classical plus 16 neural experiments | PASS | Aggregate table has 21 distinct experiments/methods, 222 rows, and separates OOF Feb–Apr from May validation. Classical results are unchanged. |
 | Recalculated metrics and correction impact | PASS | 384 run/fold/horizon/state metric rows and 96 paired impact contrasts. |
 | Paired session bootstrap and multiplicity correction | PASS | 5,000 whole-session resamples, seed 42; Holm families contain 48 MCC contrasts per evaluation period. |
-| Overfitting/generalization diagnostics | PARTIAL | Checkpoint-state train/OOF diagnostics cover 192 neural rows; saved classical checkpoints cover 60 fold/horizon rows. They are descriptive and are not substitutes for missing per-epoch internal-validation curves. |
+| Overfitting/generalization diagnostics | AVAILABLE | A separate 16-run diagnostic matrix recorded 913 internal epoch rows and 239 aggregated curve rows; checkpoint-state diagnostics remain distinct. Interpretations are descriptive. |
 | Causality/leakage tests | PARTIAL | Real feature-generator truncation and future-perturbation tests pass. Overall leakage remains `NOT_EVALUATED` because historical label availability is not established. |
 | Functional MPGA layer | PASS WITH OPEN GATE | 160 required checks are `PASS`; 16 `no_leakage_violation` checks remain `NOT_EVALUATED`. No combined score is used. |
-| Aggregated reports and figures | PARTIAL | Aggregate tables and nine figure families are versioned here. No per-epoch learning curves were fabricated. |
+| Aggregated reports and figures | PASS | The separate diagnostic matrix supplies observed internal training/validation curves and corrected max-T output is versioned. |
 | Documentation | PASS | README, protocol, implementation, roadmap, handoff, model pre-validation and normalization correction docs are updated. |
-| CI and remote branch | CI NOT AVAILABLE | Branch published at `6c47a5f`; GitHub combined commit status returned no status entries (`statuses: []`). No PR was opened. Local Linux suite/static checks are not a substitute for remote CI. |
+| CI and remote branch | PRIOR COMMIT PASS | GitHub Actions run 46447715769 passed for commit `2f7f7a8`; CI for the final commit must be verified after push. |
 | June and merge constraints | PASS | Snapshot and all evaluated artifacts are January–May; no June labels/data were read and no merge was performed. |
 
 ## Experimental evidence
@@ -66,13 +66,15 @@ On `ginfolab-maquinario`: NVIDIA GeForce RTX 5060 Ti, driver `595.99.02`, PyTorc
 
 The final isolated Linux pytest run reported **91 passed** with 54 deprecation warnings. `ruff check src tests`, Ruff on every changed script/test, `compileall`, and `git diff --check` passed. A broad Ruff scan including all historical scripts reports 17 style findings in untouched legacy scripts; the changed files pass.
 
-## Remaining work before full acceptance
+## Consolidation update — F0 corrected
 
-1. Keep the overall leakage/label-availability gate `NOT_EVALUATED` until the release-time assumption is independently supported or the acceptance protocol explicitly treats it as an assumption.
-2. Produce separately identified diagnostic training runs if the task still requires internal-validation metrics by epoch and learning curves. Preserve the frozen hyperparameters and seeds; do not mix them with recovered runs.
-3. Run a corrected paired max-T comparison if it is still a required report artifact; the session-bootstrap result here only tests paired ΔMCC for the normalization correction.
-4. Refresh the legacy-versus-monthly report only from authorized archived results; no legacy snapshot was used for recovery.
-5. Check GitHub CI after commits are pushed. Keep the branch unmerged.
+The separate diagnostic matrix completed 16 runs using the frozen configuration. It produced 913 inner epoch records and 239 aggregate curve rows; the number of contributing folds ranges from one to four, and is recorded per epoch. All 2,268 compared stored metrics matched recalculation. These newly trained diagnostic runs are distinct from the checkpoint recovery and are descriptive; they cannot establish absence of overfitting or underfitting. See `diagnostic-v3/` and `../../figures/monthly-v1-corrected/diagnostic-v3/`.
+
+The corrected 21-method paired session max-T uses 5,000 draws, seed 42, across MCC and accuracy in each period/horizon family. Of 3,780 simultaneous intervals, 2,015 exclude zero; these pairwise exploratory counts do not identify a global winner. See `max-t-v1/`. The complete 21-method table is `mcc_accuracy_21_methods.md` and `.csv`.
+
+The real historical availability of B0 remains `NOT_EVALUATED`: 18:02 is a simulation. The causal feature and chronological integrity checks were performed under the documented assumptions and do not prove historical release times.
+
+**Independent backlog:** the available legacy prediction file contains 174,189 rows whereas the earlier comparison recorded 170,100. Its provenance difference is unresolved; historical results remain unchanged. No result from the new legacy comparison is substituted for the historical comparison.
 
 ## Server artifact roots
 

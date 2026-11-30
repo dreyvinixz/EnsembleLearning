@@ -34,3 +34,8 @@ ensemble-b0 --csv data/approved_snapshot.csv --validation-sessions 20 --test-ses
 O comando só pode ser executado com um **CSV aprovado no contrato**, contendo timestamps informacionais e rótulos binários explicitamente definidos. Nenhum CSV real foi incluído. O teste final é reservado por padrão; a implementação não substitui o congelamento formal do protocolo.
 
 Veja [guia de execução e esquema do CSV](docs/implementation.md). As arquiteturas GRU independente e MTL estão em código, mas ainda não possuem loop de treino.
+
+
+## Consolidação F0 corrigido — 2026-11-30
+
+A rodada diagnóstica separada concluiu 16 execuções e produziu curvas internas por época; o max-T pareado corrigido para 21 métodos também foi calculado. Os agregados, figuras e detalhes estão em `reports/monthly-v1-corrected/REPORT.md`. A disponibilidade histórica real de B0 permanece `NOT_EVALUATED`; verificações causais e temporais são condicionais às hipóteses documentadas. A divergência legada de 174.189 versus 170.100 previsões permanece no backlog, sem substituir o histórico. O CI do commit anterior `2f7f7a8` passou; conferir o commit final após publicação.

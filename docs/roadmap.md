@@ -119,3 +119,8 @@ auditoria o paired max-T corrigido nem a comparação legada atualizada, e o CI
 remoto deve ser conferido após publicação. Nenhuma dessas lacunas pode ser
 preenchida inferindo evidência ausente. Junho continua inacessível e a branch
 experimental não deve ser mesclada automaticamente.
+
+
+## Consolidação F0 corrigido — 2026-11-30
+
+A rodada diagnóstica separada concluiu 16 execuções e produziu curvas internas por época; o max-T pareado corrigido para 21 métodos também foi calculado. Os agregados, figuras e detalhes estão em `reports/monthly-v1-corrected/REPORT.md`. A disponibilidade histórica real de B0 permanece `NOT_EVALUATED`; verificações causais e temporais são condicionais às hipóteses documentadas. A divergência legada de 174.189 versus 170.100 previsões permanece no backlog, sem substituir o histórico. O CI do commit anterior `2f7f7a8` passou; conferir o commit final após publicação.
