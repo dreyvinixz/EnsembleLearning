@@ -347,6 +347,25 @@ def test_provisional_checkpoint_uses_explicit_fold_sources(tmp_path):
         combine(original, third, fourth, output)
 
 
+def test_metric_audit_rejects_bad_ranges_and_gap():
+    from scripts.audit_feature_screening_results import audit_metrics
+
+    row = {"status": "ok", "n_train": 10, "n_validation": 5, "n_features_or_components": 2,
+           "selector_fit_seconds": 0.0, "classifier_fit_seconds": 1.0,
+           "generalization_gap_mcc": 0.1}
+    for split in ("train", "validation"):
+        row.update({f"{split}_mcc": 0.5 if split == "train" else 0.4,
+                    f"{split}_accuracy": 0.6, f"{split}_macro_f1": 0.6,
+                    f"{split}_brier": 0.2, f"{split}_log_loss": 0.4})
+    frame = pd.DataFrame([row])
+    assert audit_metrics(frame) == []
+    frame.loc[0, "validation_accuracy"] = 1.5
+    frame.loc[0, "generalization_gap_mcc"] = 0.7
+    errors = audit_metrics(frame)
+    assert any("validation_accuracy" in error for error in errors)
+    assert any("generalization gap" in error for error in errors)
+
+
 def development_context():
     rows = []
     current = date(2026, 1, 2)
