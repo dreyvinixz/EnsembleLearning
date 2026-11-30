@@ -24,6 +24,7 @@ PINNED = {
     "f1_sha256": "ad690c5829ca412ef3468454847be5306576b80225dde968d90206dcd05b8294",
     "f1_manifest_sha256": "c8131f733f3b7201ff4a2421f155127ad606ab755338d19e4eb9b598cbc29cbf",
 }
+SINGLE_FOLD_WRAPPER_SHA256 = "4302b26b032d7888a9e599e34d5aac0a7aa9c78d53e22b05c92a709a121f8564"
 
 
 def export_boruta_status(fitted_dir: Path, metrics: pd.DataFrame, output: Path) -> None:
@@ -78,6 +79,9 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
                        "scripts/run_feature_selection_screening.py", "src/ensemble_learning"],
                       check=False).returncode != 0:
         raise ValueError("Runner or package source differs from the execution commit")
+    wrapper_sha256 = sha256(inputs / "scripts/run_screening_single_fold.py")
+    if wrapper_sha256 != SINGLE_FOLD_WRAPPER_SHA256:
+        raise ValueError("Unexpected single-fold execution wrapper")
     for name, relative in (
         ("f0_sha256", "data/processed/win_2026_single_contract_sequence_jan_may_v1.csv"),
         ("f1_sha256", "data/processed/win_2026_single_contract_sequence_jan_may_f1_v2.csv"),
@@ -100,6 +104,8 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             if any(manifest.get(key) != value for key, value in PINNED.items()):
                 raise ValueError(f"Input hash mismatch in {source}")
+            if manifest.get("seed") != 42 or manifest.get("protocol") != "docs/feature-selection-screening-v1.md":
+                raise ValueError(f"Protocol or seed mismatch in {source}")
             versions = {name: importlib.metadata.version(name) for name in
                         ("numpy", "pandas", "scikit-learn", "xgboost", "scipy", "joblib")}
             if manifest.get("packages") != versions:
@@ -180,6 +186,7 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
     manifest = {
         **PINNED, "protocol": "docs/feature-selection-screening-v1.md", "seed": 42,
         "execution_commit": commit,
+        "single_fold_wrapper_sha256": wrapper_sha256,
         "consolidation_tool_sha256": {
             "assembly": sha256(Path(__file__)),
             "grid_audit": sha256(Path(audit_feature_selection_screening.__file__)),

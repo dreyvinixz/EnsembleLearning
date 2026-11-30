@@ -265,6 +265,10 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
                         "5d2654a1491d2e360755fb1586f24f4c8600c956\n")
     monkeypatch.setattr(assembly.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0))
     inputs = tmp_path / "inputs"
+    wrapper = inputs / "scripts/run_screening_single_fold.py"
+    wrapper.parent.mkdir(parents=True)
+    wrapper.write_text("synthetic wrapper", encoding="utf-8")
+    monkeypatch.setattr(assembly, "SINGLE_FOLD_WRAPPER_SHA256", assembly.sha256(wrapper))
     for key, relative in (
         ("f0_sha256", "data/processed/win_2026_single_contract_sequence_jan_may_v1.csv"),
         ("f1_sha256", "data/processed/win_2026_single_contract_sequence_jan_may_f1_v2.csv"),
@@ -305,7 +309,7 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
         fitted_manifest.write_text(json.dumps({"artifacts": [
             {"path": p.name, "sha256": assembly.sha256(p)} for p in fitted.glob("*.joblib")
         ]}), encoding="utf-8")
-        manifest = {**assembly.PINNED,
+        manifest = {**assembly.PINNED, "seed": 42, "protocol": "docs/feature-selection-screening-v1.md",
                     "packages": {name: importlib.metadata.version(name) for name in
                                  ("numpy", "pandas", "scikit-learn", "xgboost", "scipy", "joblib")},
                     "aggregate_artifacts": {}, "fitted_manifest_path": str(fitted_manifest),
@@ -333,6 +337,10 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
     assert assembly.audit(output)["status"] == "FAIL"
     assert json.loads((output / "manifest.json").read_text())["fold_sources"]["fold03"] == str(sources[1])
     assert len(json.loads((output / "manifest.json").read_text())["consolidation_tool_sha256"]) == 4
+    wrapper.write_text("unexpected wrapper", encoding="utf-8")
+    with pytest.raises(ValueError, match="Unexpected single-fold execution wrapper"):
+        assembly.assemble(*sources, tmp_path / "rejected", inputs)
+    assert not (tmp_path / "rejected").exists()
     sys.modules.pop("assemble_feature_screening_folds", None)
 
 
