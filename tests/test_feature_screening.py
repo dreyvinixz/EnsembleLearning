@@ -146,6 +146,50 @@ def test_screening_audit_rejects_incomplete_directory(tmp_path):
     assert "metrics_by_candidate.csv" in result["missing_files"]
 
 
+def test_screening_audit_checks_matrix_keys_and_fitted_hashes(tmp_path):
+    import json
+
+    from scripts.audit_feature_selection_screening import EXPECTED, REQUIRED, audit, sha256
+
+    rows = []
+    for fold in ("fold01", "fold02", "fold03", "fold04"):
+        for horizon in (5, 10, 15):
+            for representation, (method, count) in EXPECTED.items():
+                for config in range(count):
+                    for classifier in ("logreg", "xgboost"):
+                        rows.append({
+                            "fold": fold, "horizon_minutes": horizon, "representation": representation,
+                            "method": method, "configuration": str(config), "classifier": classifier,
+                            "status": "ok", "n_train": 10, "n_validation": 5,
+                            "train_key_sha256": "train", "validation_key_sha256": "val",
+                        })
+    for name in REQUIRED:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("synthetic", encoding="utf-8")
+    metrics = tmp_path / "metrics_by_candidate.csv"
+    pd.DataFrame(rows).to_csv(metrics, index=False)
+    fitted_dir = tmp_path / "fitted"
+    fitted_dir.mkdir()
+    artifact = fitted_dir / "selector.joblib"
+    artifact.write_bytes(b"synthetic")
+    fitted_manifest = fitted_dir / "fitted_manifest.json"
+    fitted_manifest.write_text(json.dumps({"artifacts": [{"path": artifact.name,
+                                                          "sha256": sha256(artifact)}]}), encoding="utf-8")
+    manifest = {
+        "aggregate_artifacts": {metrics.name: sha256(metrics)},
+        "fitted_manifest_path": str(fitted_manifest), "fitted_manifest_sha256": sha256(fitted_manifest),
+    }
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert audit(tmp_path)["status"] == "PASS"
+    artifact.write_bytes(b"tampered")
+    assert any("fitted artifact hash mismatch" in x for x in audit(tmp_path)["failures"])
+    artifact.write_bytes(b"synthetic")
+    rows[0]["train_key_sha256"] = "wrong"
+    pd.DataFrame(rows).to_csv(metrics, index=False)
+    assert any("inconsistent train_key_sha256" in x for x in audit(tmp_path)["failures"])
+
+
 def test_consolidation_checks_source_hash_and_preserves_original(tmp_path, monkeypatch):
     import importlib
     import json
