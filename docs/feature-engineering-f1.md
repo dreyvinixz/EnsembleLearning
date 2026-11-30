@@ -5,6 +5,8 @@ de relógio. Cada entrada inclui o candle corrente somente após seu fechamento.
 Não se criam candles, nem se preenchem lacunas; o cálculo reinicia por sessão.
 Warm-up e divisões indefinidas resultam em NaN, sem excluir âncoras. Indicadores
 são candidatos, não evidência de desempenho ou de disponibilidade histórica B0.
+Entradas de mercado não finitas ou negativas são rejeitadas; lacunas de candles
+permanecem ausentes e não são tratadas como linhas com valores nulos.
 
 O código BovDB inspecionado em `bovdb-pipeline/src/bovdb_pipeline/intraday.py`
 define `amount_stock=sum(quantity)`, `business=count(trades)`,
@@ -41,3 +43,30 @@ As 21 features F0 e todos os metadados/rótulos são copiados da base F0, sem
 recálculo. O join é validado por contrato, sessão e fechamento do candle.
 Folds e gate 60 minutos/48 candles permanecem iguais; a liberação B0 às 18:02
 é simulada, não evidência da disponibilidade histórica.
+
+## Dicionário das 51 colunas
+
+As 21 colunas F0 mantêm as fórmulas originais de
+`scripts/prepare_b0_baseline_snapshot.py`: `x_return_1bar` e
+`x_return_{5,15,30,60}bars` são retornos relativos entre fechamentos;
+`x_range_fraction` é (high−low)/close; `x_body_fraction` é
+(close−open)/open; `x_close_location` é (close−low)/(high−low);
+`x_log_volume`, `x_log_business` e `x_log_amount` são log1p dos campos
+correspondentes limitados inferiormente a zero; `x_average_close_gap` é
+average/close−1; `x_return_volatility_{5,15,30,60}bars` é desvio amostral
+dos retornos de um candle nas janelas indicadas; `x_close_vs_sma_{5,15,30,60}bars`
+é close/SMA−1; `x_log_volume_zscore_30bars` é o z-score da janela de 30.
+Os mínimos parciais originais estão no gerador F0 e não foram alterados.
+
+As 30 novas colunas, na ordem efetiva, são `x_ema_distance_5`,
+`x_wma_distance_5`, `x_ema_distance_15`, `x_wma_distance_15`,
+`x_ema_distance_30`, `x_wma_distance_30`, `x_ema_distance_60`,
+`x_wma_distance_60`, `x_rsi_7`, `x_rsi_14`, `x_rsi_21`,
+`x_macd_line`, `x_macd_signal`, `x_macd_histogram`,
+`x_bollinger_percent_b`, `x_bollinger_width`, `x_atr_relative_7`,
+`x_atr_relative_14`, `x_atr_relative_21`, `x_adx_14`, `x_plus_di_14`,
+`x_minus_di_14`, `x_obv_change_14`, `x_obv_slope_14`, `x_vwap_distance`,
+`x_stochastic_k_14`, `x_stochastic_d_3`, `x_cci_14`, `x_cci_20` e `x_cci_30`.
+RSI, ADX, DI e estocástico são expressos em escala 0–100 quando definidos;
+distâncias, MACD, largura, ATR e OBV são adimensionais, assim como %B e CCI.
+O manifesto contém a ordem completa das 51 colunas.

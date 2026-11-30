@@ -45,7 +45,7 @@ def _indicators(g: pd.DataFrame) -> pd.DataFrame:
     pdi = 100 * _divide(_ema(plus, 14, wilder=True), smoothed_tr)
     mdi = 100 * _divide(_ema(minus, 14, wilder=True), smoothed_tr)
     dx = 100 * _divide((pdi - mdi).abs(), pdi + mdi)
-    out["x_adx_14"] = _ema(dx, 14, wilder=True)
+    out["x_adx_14"] = _ema(dx, 14, wilder=True).where(dx.notna())
     out["x_plus_di_14"] = pdi
     out["x_minus_di_14"] = mdi
     flow = np.sign(delta).fillna(0) * qty

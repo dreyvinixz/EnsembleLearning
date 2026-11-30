@@ -58,6 +58,7 @@ def test_zero_denominators_missing_and_june_rejected():
     assert not np.isinf(features.to_numpy()).any()
     assert features["x_vwap_distance"].isna().all()
     assert features["x_rsi_14"].isna().all()
+    assert features["x_adx_14"].isna().all()
     data.loc[0, "close"] = np.nan
     with pytest.raises(ValueError, match="Invalid close"):
         make_f1_features(data)
