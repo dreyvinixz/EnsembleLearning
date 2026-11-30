@@ -82,6 +82,17 @@ No claim of DAME novelty, label truth, exact future-price prediction, or PnL is
 made. Trading metrics require a separate pre-specified execution and cost model.
 Do not invent missing candles, label-known timestamps or training results.
 
+## Reexecução WIN mensal v1 — 2026-11-30
+
+Cinco baselines e a matriz neural completa de 16 execuções foram concluídos na
+população mensal, com validação de 105.297 chaves e `y_true` por método. Foram
+gerados bootstrap pareado por sessão, figuras de MCC/acurácia/curvas, e
+comparação LR legado-mensal nas 105.297 chaves comuns. Artefatos de execução
+estão no Linux em `results/monthly-v1/`; `AI_HANDOFF.md` registra hashes,
+contagens, métricas resumidas e limitações. São resultados exploratórios sob a
+hipótese simulada de disponibilidade B0. Junho permanece reservado; não houve
+DAME ou benchmark externo.
+
 A matriz pós-refit e o bootstrap pareado estão em `reports/stage12/refit-2026-11-23/`; a auditoria antiga sem refit permanece em `reports/stage12/preliminary-2026-11-23/` somente como histórico. Os 16 novos runs usam o mesmo snapshot e têm as mesmas 170.100 chaves e classes que o baseline. Resultados de Voting/Seed Ensemble, Block Bagging e Stacking estão em `reports/stage12/averaging-2026-11-23/`, `reports/stage12/block-bagging-2026-11-23/` e `reports/stage12/stacking-2026-11-23/`; os artefatos versionados contêm agregados e manifestos, sem previsões privadas completas.
 
 Os ensembles usam probabilidades pós-refit: pesos uniformes em Voting/Seed Ensemble; metamodelo cronológico treinado apenas em folds OOF anteriores para Stacking; Logistic Regression com blocos móveis de cinco sessões para Block Bagging. Maio é somente validação e junho não foi acessado. ICs pareados usam 5.000 bootstraps por sessão sem correção de multiplicidade; resultados são exploratórios. Ver `docs/protocol.md` e os relatórios por método.
