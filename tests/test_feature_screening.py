@@ -137,6 +137,15 @@ def test_screening_runner_synthetic_one_fold(tmp_path, monkeypatch):
     assert (output / "manifest.json").is_file()
 
 
+def test_screening_audit_rejects_incomplete_directory(tmp_path):
+    from scripts.audit_feature_selection_screening import audit
+
+    (tmp_path / "REPORT.md").write_text("partial", encoding="utf-8")
+    result = audit(tmp_path)
+    assert result["status"] == "INCOMPLETE"
+    assert "metrics_by_candidate.csv" in result["missing_files"]
+
+
 def development_context():
     rows = []
     current = date(2026, 1, 2)
