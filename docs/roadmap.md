@@ -156,3 +156,5 @@ no hash de uma fixture neural sintética; agora ela calcula o SHA-256 dos bytes
 do CSV temporário. Suíte local completa: 89 passed, 7 skipped; Ruff e
 `git diff --check` passaram com basetemp no workspace. CI do novo HEAD pendente.
 O runner da triagem ainda não está pronto e nenhum fit real começou.
+
+Publicação parcial: commit `1eddc9c` está em `origin/research/feature-selection-screening-v1`; PR draft #16 para `main` está aberto. CI `46475860625` passou nos jobs pytest e neural. `TASK.md` do usuário permanece fora do commit. A branch contém protocolo e preparação sintética, não a triagem; não aprovar merge como conclusão de E1.
