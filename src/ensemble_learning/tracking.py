@@ -1,7 +1,6 @@
 """Immutable local experiment artifacts and walk-forward predictions."""
 from __future__ import annotations
 
-import hashlib
 import importlib.metadata
 import json
 import os
@@ -33,17 +32,13 @@ from ensemble_learning.contracts import (
     latest_label_confirmation,
     validate_sequence_frame,
 )
-from ensemble_learning.feature_contract import contract_for_snapshot, explicit_feature_matrix
+from ensemble_learning.feature_contract import (
+    explicit_feature_matrix,
+    load_authorized_snapshot,
+    require_frame_matches_snapshot,
+)
 from ensemble_learning.sequences import build_causal_windows, summarize_eligibility
 from ensemble_learning.validation import validate_label_availability
-
-
-def _sha(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for block in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(block)
-    return h.hexdigest()
 
 
 def walk_forward_folds(frame: pd.DataFrame, *, start_month: int = 2, end_month: int = 5):
@@ -131,16 +126,20 @@ def run_walk_forward(frame: pd.DataFrame, *, model_name="logreg", seed=42,
     if dates.min() < "2026-01-01" or dates.max() > "2026-05-31":
         raise ValueError("Experiment input must contain development dates Jan-May 2026 only")
     frame = validate_sequence_frame(frame)
+    data_path=Path(data_path)
+    snapshot_frame, contract = load_authorized_snapshot(
+        data_path, manifest=Path(__file__).resolve().parents[2] / "reports/win_f1_v2/manifest.json"
+    )
+    frame = require_frame_matches_snapshot(
+        frame, snapshot_frame, validator=validate_sequence_frame
+    )
     exp_dir = results_root / exp_id
     if exp_dir.exists():
         raise FileExistsError(f"Experiment already exists: {exp_dir}")
-    results_root=Path(results_root); data_path=Path(data_path)
+    results_root=Path(results_root)
     results_root.mkdir(parents=True,exist_ok=True)
     work_dir = results_root / ("." + exp_id + ".building")
     work_dir.mkdir(parents=True, exist_ok=False)
-    contract = contract_for_snapshot(
-        Path(data_path), manifest=Path(__file__).resolve().parents[2] / "reports/win_f1_v2/manifest.json"
-    )
     cols = list(explicit_feature_matrix(frame, contract).columns); rows=[]; summaries=[]
     started=time.perf_counter()
     history=[]; model_params={}
@@ -221,7 +220,7 @@ def run_walk_forward(frame: pd.DataFrame, *, model_name="logreg", seed=42,
         try: versions[package]=importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError: pass
     manifest={"experiment_id":exp_id,"created_at_utc":datetime.now(UTC).isoformat(),"git_commit":commit,
-        "data_file":str(data_path),"data_sha256":_sha(data_path),"python":platform.python_version(),
+        "data_file":str(data_path),"data_sha256":contract.snapshot_sha256,"python":platform.python_version(),
         "platform":platform.platform(),"cpu":platform.processor(),"device":"CPU classical model",
         "versions":versions,"model":model_name,"seed":seed,"features":cols,
         "folds": [{k:v for k,v in f.items() if k not in ("train","oof")} for f in folds],

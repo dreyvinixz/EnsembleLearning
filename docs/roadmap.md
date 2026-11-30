@@ -132,3 +132,20 @@ A implementação inicial está isolada na branch `feat/multiscale-feature-selec
 `feature_selection.py` oferece Mutual Information, mRMR, L1 Logistic Regression, RFE, Boruta e PCA com imputação e ajuste apenas dentro de `fit`; as transformações são congeladas. PCA mantém o eixo temporal e o canal de máscara. O protocolo em `docs/feature-selection-protocol.md` define F0–F5, parâmetros iniciais e orçamento futuro. Isso é implementação e teste sintético, não resultado experimental: nenhum seletor ou classificador foi ajustado em snapshot real, nenhuma matriz F2–F5 foi executada e junho não foi consultado. A evidência histórica de disponibilidade B0 continua `NOT_EVALUATED`.
 
 Validação local em Windows: `pytest -q` com basetemp no workspace passou (85 passed, 7 skipped); `ruff check src tests` passou. O teste sintético de PCA sequencial foi pulado porque PyTorch opcional não está instalado neste ambiente. No commit de código/testes `d2e5f26`, os dois workflows pytest e os dois workflows neurais do PR passaram.
+
+## Task E1 — protocolo congelado antes da triagem — 2026-11-30
+
+A branch `research/feature-selection-screening-v1` parte do HEAD autorizado
+`a9da886cc85917312a3499593151bb7bbfb8c870`. O protocolo em
+`docs/feature-selection-screening-v1.md` fixa F2 em MI do alvo 10m, F3 por
+horizonte, F4 pela média dos rankings normalizados e o uso exclusivo das
+partições internas de treino/validação; nenhum ajuste real foi iniciado.
+
+Antes da execução, foram corrigidos o vínculo entre os bytes com hash validado
+e o DataFrame consumido, a normalização MI–Pearson do mRMR, a identificação da
+variante simplificada de Boruta e a paridade de PCA tabular/sequencial em teste
+sintético. Hashes F0, F1 v2 e manifesto conferem. Testes sintéticos dirigidos:
+17 passed, 1 skipped por PyTorch opcional; Ruff passou. CI E1 ainda pendente.
+Não foram lidas linhas F0/F1 nem usados folds externos, maio ou junho. Próximo
+gate: commit e CI do protocolo antes de qualquer fit real. A disponibilidade
+histórica B0 continua `NOT_EVALUATED`.

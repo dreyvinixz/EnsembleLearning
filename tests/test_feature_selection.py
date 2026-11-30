@@ -65,6 +65,13 @@ def test_pca_keeps_time_and_mask(data):
     np.testing.assert_allclose(model.loadings_, repeated.loadings_)
     torch.testing.assert_close(result, repeated.transform_sequences(tensor))
 
+    raw_row = frame.iloc[[1]]
+    tabular = model.transform(raw_row).to_numpy()[0]
+    sequence_input = torch.tensor(raw_row.to_numpy(), dtype=tensor.dtype).reshape(1, 1, -1)
+    sequence_input = torch.cat([sequence_input, torch.ones((1, 1, 1))], dim=-1)
+    sequence_projection = model.transform_sequences(sequence_input)[0, 0, :-1].numpy()
+    np.testing.assert_allclose(sequence_projection, tabular, rtol=1e-5, atol=1e-6)
+
 
 def test_mutual_information_and_mrmr_ties_use_canonical_order():
     frame = pd.DataFrame({"x_a": np.ones(40), "x_z": np.ones(40)})
@@ -73,13 +80,17 @@ def test_mutual_information_and_mrmr_ties_use_canonical_order():
     for method in ("mutual_information", "mrmr"):
         model = Selector(method, top_k=1, contract=contract).fit(frame, y)
         assert model.features_out_ == ("x_a",)
+        if method == "mrmr":
+            assert model.normalized_relevance_ == {"x_a": 0.0, "x_z": 0.0}
 
 
 def test_mrmr_penalizes_a_duplicate_of_the_selected_feature():
     rng = np.random.default_rng(19)
-    signal = rng.normal(size=240)
-    frame = pd.DataFrame({"x_a": signal, "x_b": rng.normal(size=len(signal)), "x_copy": signal})
-    y = pd.Series((signal > 0).astype(int))
+    y = pd.Series([0, 1] * 120)
+    signal = 2 * y.to_numpy() - 1
+    first = signal + rng.normal(0, 0.7, len(y))
+    second = signal + rng.normal(0, 0.7, len(y))
+    frame = pd.DataFrame({"x_a": first, "x_b": second, "x_copy": first})
     contract = FeatureContract("a" * 64, tuple(frame.columns), "redundancy")
     model = Selector("mrmr", top_k=2, contract=contract).fit(frame, y)
     assert model.features_out_[0] in {"x_a", "x_copy"}

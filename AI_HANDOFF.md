@@ -1,5 +1,13 @@
 # AI handoff — 2026-11-23
 
+## Task E1 — triagem interna de seleção/PCA — 2026-11-30
+
+- Branch de pesquisa `research/feature-selection-screening-v1` criada sobre o HEAD especificado `a9da886cc85917312a3499593151bb7bbfb8c870`. A Task E1 está em preparação; o protocolo congelado está em `docs/feature-selection-screening-v1.md` e deve estar commitado antes de qualquer fit real.
+- Integridade verificada por SHA-256 para F0 local (`f9910726...4069ff`), F1 v2 (`ad690c58...b8294`) e o manifesto F1 (`c8131f73...29cbf`). Ainda não foram carregadas linhas nem ajustado seletor/classificador real. O runner agora carrega e faz parse dos mesmos bytes do snapshot validado e rejeita DataFrame substituto; foram preparados testes sintéticos de regressão.
+- Correções adicionais: mRMR usa MI normalizada pelo maior MI de treino, com caso all-zero explícito; Boruta é documentado como variante simplificada, não BorutaPy; PCA recebe os valores de origem e seu teste sintético compara projeção tabular com projeção temporal, incluindo máscara.
+- Verificação sintética local antes da rodada: 17 passed, 1 skipped (PyTorch opcional); Ruff passou. CI ainda não foi executado para a branch E1. Nenhum fit real foi iniciado. A disponibilidade histórica B0 permanece `NOT_EVALUATED`.
+- Próximos passos: publicar o commit do protocolo e ajustes, obter CI verde, implementar a triagem interna sem materializar blocos externos, e verificar disponibilidade do servidor Linux para preservar os transformadores fora do Git. Se o servidor não puder ser alcançado, registrar o bloqueio de persistência sem alegar que foi cumprida.
+
 ## Task D — seleção e extração multiescala — 2026-11-30
 
 - Branch: `feat/multiscale-feature-selection-v1`, sobre `24324476aa09c822090613a9f71aecef420b6864`. Commit de implementação `3abaf36` (`feat: add snapshot-bound multiscale feature selection`). Implementados contratos F0/F1 vinculados a hashes e ordem, integração da matriz explícita nos runners clássico walk-forward e neural, seis seletores/extrator (MI, mRMR, L1, RFE, Boruta e PCA), protocolo F0–F5 e testes sintéticos. PCA sequencial opera por candle, conserva tempo e máscara e zera slots ausentes após projeção.

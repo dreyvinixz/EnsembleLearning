@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -46,30 +47,70 @@ class FeatureContract:
             raise ValueError("Reserved June or later is forbidden")
 
 
-def _digest(path: Path) -> str:
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
 def contract_for_snapshot(snapshot: Path, *, manifest: Path | None = None) -> FeatureContract:
     """Resolve only explicitly pinned snapshots; F0 keeps its historical order."""
     snapshot = Path(snapshot)
-    actual = _digest(snapshot)
+    snapshot_bytes = snapshot.read_bytes()
+    return _contract_for_snapshot_bytes(snapshot, snapshot_bytes, manifest=manifest)
+
+
+def _contract_for_snapshot_bytes(
+    snapshot: Path, snapshot_bytes: bytes, *, manifest: Path | None = None,
+) -> FeatureContract:
+    actual = hashlib.sha256(snapshot_bytes).hexdigest()
     if actual == F0_SHA256:
-        names = tuple(sorted(c for c in pd.read_csv(snapshot, nrows=0).columns if c.startswith("x_")))
+        names = tuple(sorted(c for c in pd.read_csv(io.BytesIO(snapshot_bytes), nrows=0).columns
+                             if c.startswith("x_")))
         return FeatureContract(actual, names, "F0-historical")
     if actual != F1_SHA256:
         raise ValueError("Snapshot hash is not authorized for F0 or F1")
     if manifest is None:
         raise ValueError("F1 requires its trusted feature manifest")
     manifest = Path(manifest)
-    if _digest(manifest) != F1_MANIFEST_SHA256:
+    manifest_bytes = manifest.read_bytes()
+    if hashlib.sha256(manifest_bytes).hexdigest() != F1_MANIFEST_SHA256:
         raise ValueError("F1 feature manifest hash is not authorized")
-    payload = json.loads(manifest.read_text(encoding="utf-8"))
+    payload = json.loads(manifest_bytes.decode("utf-8"))
     if payload.get("snapshot_sha256") != actual:
         raise ValueError("F1 manifest does not identify this snapshot")
     names = tuple(payload.get("features_ordered", ()))
     return FeatureContract(actual, names, "F1-v2")
+
+
+def load_authorized_snapshot(
+    snapshot: Path, *, manifest: Path | None = None,
+) -> tuple[pd.DataFrame, FeatureContract]:
+    """Hash and parse the same immutable byte sequence from an authorized CSV."""
+    snapshot = Path(snapshot)
+    snapshot_bytes = snapshot.read_bytes()
+    contract = _contract_for_snapshot_bytes(snapshot, snapshot_bytes, manifest=manifest)
+    return pd.read_csv(io.BytesIO(snapshot_bytes)), contract
+
+
+def require_frame_matches_snapshot(
+    supplied: pd.DataFrame,
+    snapshot_frame: pd.DataFrame,
+    *,
+    validator: Callable[[pd.DataFrame], pd.DataFrame],
+) -> pd.DataFrame:
+    """Return the verified file-loaded frame, rejecting any caller substitution."""
+    validated_supplied = validator(supplied)
+    validated_snapshot = validator(snapshot_frame)
+    timestamp_columns = [
+        column for column in validated_snapshot
+        if column in {"decision_time", "features_available_at"}
+        or column.startswith(("label_info_start_", "label_info_end_", "label_known_at_"))
+    ]
+    for column in timestamp_columns:
+        validated_supplied[column] = pd.to_datetime(validated_supplied[column], utc=True, errors="raise")
+        validated_snapshot[column] = pd.to_datetime(validated_snapshot[column], utc=True, errors="raise")
+    try:
+        pd.testing.assert_frame_equal(
+            validated_supplied, validated_snapshot, check_exact=True, check_dtype=False
+        )
+    except AssertionError as error:
+        raise ValueError("Supplied DataFrame differs from the hash-authorized snapshot") from error
+    return validated_snapshot
 
 
 def explicit_feature_matrix(frame: pd.DataFrame, contract: FeatureContract,
