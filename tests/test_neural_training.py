@@ -7,17 +7,71 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
+from ensemble_learning import neural_training
 from ensemble_learning.contracts import validate_sequence_frame  # noqa: E402, RUF100
 from ensemble_learning.neural_training import (  # noqa: E402, RUF100
     _training_validation_split,
     _WindowDataset,
+    normalizer_sha256,
     run_neural_experiment,
+    validate_checkpoint_preprocessor,
 )
 from ensemble_learning.pairing import paired_metrics  # noqa: E402, RUF100
 from ensemble_learning.sequences import CausalWindows  # noqa: E402, RUF100
 from ensemble_learning.tracking import run_walk_forward  # noqa: E402, RUF100
 
 TZ = ZoneInfo("America/Sao_Paulo")
+
+
+def test_checkpoint_preprocessor_rejects_feature_or_normalizer_mismatch():
+    normalizer = {"median": [1.0, 2.0], "mean": [1.0, 2.0], "scale": [1.0, 2.0]}
+    checkpoint = {"feature_columns": ["x_a", "x_b"], "normalizer": normalizer}
+    validate_checkpoint_preprocessor(checkpoint, ["x_a", "x_b"], normalizer)
+    with pytest.raises(ValueError, match="feature order"):
+        validate_checkpoint_preprocessor(checkpoint, ["x_b", "x_a"], normalizer)
+    with pytest.raises(ValueError, match="normalizer"):
+        validate_checkpoint_preprocessor(checkpoint, ["x_a", "x_b"], {})
+
+
+def test_normalizer_hash_preserves_feature_order_and_numeric_parameters():
+    normalizer = {"median": [1.0, 2.0], "mean": [1.0, 2.0], "scale": [1.0, 2.0]}
+    forward = normalizer_sha256(["x_a", "x_b"], normalizer)
+    assert forward == normalizer_sha256(["x_a", "x_b"], normalizer)
+    assert forward != normalizer_sha256(["x_b", "x_a"], normalizer)
+    changed = {**normalizer, "mean": [1.0, 2.0000001]}
+    assert forward != normalizer_sha256(["x_a", "x_b"], changed)
+
+
+@pytest.mark.parametrize("refit", [True, False])
+def test_prediction_uses_normalizer_of_fitted_weights(tmp_path, monkeypatch, refit):
+    raw = _neural_development_frame()
+    # The later session in each month shifts the complete training block away
+    # from the earlier inner-fit partition.
+    raw["x_signal"] += raw.session_date.str[5:7].astype(int) * 100.0
+    raw.loc[raw.session_date.str.endswith("-06"), "x_signal"] += 50.0
+    path = tmp_path / "development.csv"
+    raw.to_csv(path, index=False)
+    frame = validate_sequence_frame(pd.read_csv(path))
+    calls = []
+    original = neural_training._build_dataset
+
+    def capture(*args, **kwargs):
+        calls.append(kwargs["normalizer"])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(neural_training, "_build_dataset", capture)
+    run_neural_experiment(
+        frame, architecture="mlp", strategy="mtl", data_path=path,
+        results_root=tmp_path / "results", seed=17, device_name="cpu",
+        epochs=1, patience=1, batch_size=16, hidden_size=4,
+        refit_after_early_stopping=refit,
+    )
+    assert len(calls) == 16
+    for offset in range(0, len(calls), 4):
+        inner, full, validation, prediction = calls[offset:offset + 4]
+        assert inner != full
+        assert validation == inner
+        assert prediction == (full if refit else inner)
 
 
 def _neural_development_frame():
@@ -104,6 +158,7 @@ def test_neural_walk_forward_records_b0_predictions_and_artifacts(
     training_summary = __import__("json").loads(
         (output / "training_summary.json").read_text()
     )
+    history = pd.read_csv(output / "training_history.csv")
     assert set(predictions.scale) == {"5m", "10m", "15m"}
     assert set(predictions.fold) == {"fold01", "fold02", "fold03", "fold04"}
     assert predictions.session_date.astype(str).max() <= "2026-05-31"
@@ -118,6 +173,67 @@ def test_neural_walk_forward_records_b0_predictions_and_artifacts(
         for fit in training_summary["fold_fits"]
     )
     assert all(fit["refit_after_early_stopping"] for fit in training_summary["fold_fits"])
+    diagnostic_columns = {
+        "experiment_id", "phase", "n_train", "n_validation",
+        "optimization_train_loss", "diagnostic_train_loss",
+        "diagnostic_validation_loss", "train_mcc", "validation_mcc",
+        "optimization_loss_aggregation", "diagnostic_loss_aggregation",
+        "mtl_diagnostic_train_loss_mean", "mtl_diagnostic_validation_loss_mean",
+        "train_accuracy", "validation_accuracy", "train_macro_f1",
+        "validation_macro_f1", "train_log_loss", "validation_log_loss",
+        "train_brier", "validation_brier", "train_ece", "validation_ece",
+        "generalization_gap_mcc",
+        "generalization_gap_accuracy", "generalization_gap_loss",
+        "generalization_gap_ece",
+    }
+    assert diagnostic_columns <= set(history.columns)
+    assert set(history.phase) == {"inner_early_stopping", "full_block_refit"}
+    inner_history = history.loc[history.phase.eq("inner_early_stopping")]
+    refit_history = history.loc[history.phase.eq("full_block_refit")]
+    assert inner_history.train_mcc.notna().all()
+    assert inner_history.validation_mcc.notna().all()
+    assert refit_history.train_mcc.isna().all()
+    assert refit_history.validation_mcc.isna().all()
+    if strategy == "mtl":
+        assert inner_history.mtl_diagnostic_train_loss_mean.notna().all()
+        assert inner_history.mtl_diagnostic_validation_loss_mean.notna().all()
+    else:
+        assert inner_history.mtl_diagnostic_train_loss_mean.isna().all()
+        assert inner_history.mtl_diagnostic_validation_loss_mean.isna().all()
+    np.testing.assert_allclose(
+        inner_history.generalization_gap_mcc,
+        inner_history.train_mcc - inner_history.validation_mcc,
+        atol=1e-15,
+    )
+    np.testing.assert_allclose(
+        inner_history.generalization_gap_accuracy,
+        inner_history.train_accuracy - inner_history.validation_accuracy,
+        atol=1e-15,
+    )
+    np.testing.assert_allclose(
+        inner_history.generalization_gap_loss,
+        inner_history.diagnostic_validation_loss - inner_history.diagnostic_train_loss,
+        atol=1e-15,
+    )
+    np.testing.assert_allclose(
+        inner_history.generalization_gap_ece,
+        inner_history.validation_ece - inner_history.train_ece,
+        atol=1e-15,
+    )
+    checkpoint_name = (
+        f"fold01_{architecture}_{strategy}_5m_refit_best.pt" if strategy == "independent"
+        else f"fold01_{architecture}_{strategy}_5m_10m_15m_refit_best.pt"
+    )
+    checkpoint = torch.load(output / "checkpoints" / checkpoint_name,
+                            map_location="cpu", weights_only=True)
+    assert checkpoint["fold"] == "fold01"
+    assert checkpoint["phase"] == "full_purged_fold_train_refit"
+    assert checkpoint["snapshot_sha256"] == __import__("hashlib").sha256(
+        data_path.read_bytes()
+    ).hexdigest()
+    assert checkpoint["normalizer_sha256"] == normalizer_sha256(
+        checkpoint["feature_columns"], checkpoint["normalizer"]
+    )
     assert all(
         fit["refit_epochs"] == fit["best_epoch"]
         and fit["n_full_purged_train_anchors"] >= fit["n_fit_anchors"]
