@@ -91,10 +91,14 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
             raise ValueError(f"Unauthorized source identity: {name}")
     snapshots = {}
     provenance = {}
-    for source in set(sources.values()):
+    source_labels = {original.resolve(): "original", fold03.resolve(): "fold03", fold04.resolve(): "fold04"}
+    for source in source_labels:
         snapshots[source] = {}
         provenance[str(source)] = {}
-        for name in (*CSV_FILES, "split_digests.json"):
+        source_names = (*CSV_FILES, "split_digests.json")
+        if source != original.resolve():
+            source_names = (*source_names, "manifest.json")
+        for name in source_names:
             raw = (source / name).read_bytes()
             snapshots[source][name] = raw
             import hashlib
@@ -132,6 +136,14 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
                 raise ValueError(f"Missing {fold} in {source / name}")
             parts.append(part)
         frames[name] = pd.concat(parts, ignore_index=True)
+    if "selector_blocker" not in frames["metrics_by_candidate.csv"]:
+        frames["metrics_by_candidate.csv"]["selector_blocker"] = None
+    metrics_frame = frames["metrics_by_candidate.csv"]
+    if "selector_converged" in metrics_frame:
+        unresolved = metrics_frame.selector_converged.eq(False) & metrics_frame.selector_blocker.isna()
+        metrics_frame.loc[unresolved, "selector_blocker"] = (
+            "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+        )
     failures = audit_grid(frames["metrics_by_candidate.csv"])
     if failures:
         raise ValueError("Incomplete candidate grid: " + "; ".join(failures[:10]))
@@ -152,6 +164,15 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
         split_records.extend(selected)
 
     destination.mkdir(parents=True, exist_ok=False)
+    snapshot_copies = []
+    for source, files in snapshots.items():
+        for name, raw in files.items():
+            relative = Path("evidence") / "source_snapshots" / source_labels[source] / name
+            snapshot_path = destination / relative
+            snapshot_path.parent.mkdir(parents=True, exist_ok=True)
+            snapshot_path.write_bytes(raw)
+            snapshot_copies.append({"source": str(source), "path": relative.as_posix(),
+                                    "sha256": provenance[str(source)][name]})
     fitted_dir = destination / "fitted"
     fitted_dir.mkdir()
     for fold, source in sources.items():
@@ -191,7 +212,8 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
             "assembly": sha256(Path(__file__)),
             "grid_audit": sha256(Path(audit_feature_selection_screening.__file__)),
             "detail_audit": sha256(Path(audit_feature_screening_results.__file__)),
-            "summaries": sha256(Path(run_feature_selection_screening.__file__)),
+            "summary_builder": sha256(Path(run_feature_selection_screening.__file__)),
+            "execution_runner": sha256(inputs / "scripts/run_feature_selection_screening.py"),
         },
         "packages": {name: importlib.metadata.version(name) for name in
                      ("numpy", "pandas", "scikit-learn", "xgboost", "scipy", "joblib")},
@@ -204,13 +226,26 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
             for name in ("logreg", "xgboost")
         },
         "fold_sources": {fold: str(path) for fold, path in sources.items()},
-        "source_snapshot_hashes": provenance, "fitted_manifest_path": str(fitted_manifest),
+        "server_output_directory": str(destination),
+        "source_snapshot_hashes": provenance, "source_snapshot_copies": snapshot_copies,
+        "candidate_blockers": (
+            frames["metrics_by_candidate.csv"].loc[
+                frames["metrics_by_candidate.csv"].get(
+                    "selector_blocker", pd.Series(index=frames["metrics_by_candidate.csv"].index, dtype=object)
+                ).notna(),
+                ["fold", "horizon_minutes", "representation", "method", "configuration",
+                 "selector_blocker"],
+            ].drop_duplicates().to_dict("records")
+        ),
+        "fitted_manifest_path": str(fitted_manifest),
         "fitted_manifest_sha256": sha256(fitted_manifest),
         "historical_b0_availability": "NOT_EVALUATED",
         "aggregate_artifacts": {
             path.relative_to(destination).as_posix(): sha256(path)
             for path in sorted(destination.rglob("*"))
-            if path.is_file() and fitted_dir not in path.parents and path.name not in {"manifest.json", "audit.json"}
+            if path.is_file() and fitted_dir not in path.parents
+            and destination / "evidence" not in path.parents
+            and path.name not in {"manifest.json", "audit.json"}
         },
     }
     (destination / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

@@ -158,3 +158,26 @@ do CSV temporário. Suíte local completa: 89 passed, 7 skipped; Ruff e
 O runner da triagem ainda não está pronto e nenhum fit real começou.
 
 Publicação parcial: commit `1eddc9c` está em `origin/research/feature-selection-screening-v1`; PR draft #16 para `main` está aberto. CI `46475860625` passou nos jobs pytest e neural. `TASK.md` do usuário permanece fora do commit. A branch contém protocolo e preparação sintética, não a triagem; não aprovar merge como conclusão de E1.
+
+### Execução E1 concluída — 2026-11-30
+
+A triagem foi executada nos quatro folds internos Jan–Abr, com 576 registros
+de classificação (144 por fold), 24 escolhas locais e 220 objetos de seletores/
+transformações preservados no servidor. A grade passou pela auditoria de
+configurações, igualdade de chaves, métricas, estabilidade, PCA, hashes de
+agregados e objetos. A consolidação preservou cópias dos 17 snapshots de origem
+com hashes verificáveis em `evidence/source_snapshots/` no servidor. Apenas os
+16 agregados e os relatórios/manifests de auditoria foram publicados no Git;
+objetos ajustados e snapshots de evidência permanecem no servidor.
+
+O resumo para apresentação está em `reports/feature-selection-screening-v1/RESUMO.md`
+e o relatório completo em `REPORT.md`. Os 12 ajustes Boruta ficaram com atributos
+tentativos após o limite congelado de 30 iterações; esse bloqueio está explícito,
+somente o suporte confirmado foi pontuado, e Boruta não participa das escolhas.
+Os resultados são triagem interna descritiva, não evidência confirmatória ou de
+PnL. Disponibilidade histórica B0: `NOT_EVALUATED`. Não houve avaliação OOF,
+uso de maio/junho, treinamento neural ou implementação DAME.
+
+CI do último commit de execução/relato ainda deve ser conferido após o push.
+`TASK.md` do usuário segue preservado fora do commit. O PR #16 para `main` deve
+continuar sem merge até revisão humana.

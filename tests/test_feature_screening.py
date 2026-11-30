@@ -25,19 +25,28 @@ def test_summary_records_each_feature_and_fold_local_tiebreak(tmp_path, monkeypa
         {"fold": "fold01", "horizon_minutes": 5, "representation": "F3_MI",
          "method": "mutual_information", "classifier": "logreg", "configuration": '{"k": 1}',
          "validation_mcc": 0.5, "n_features_or_components": 1, "status": "ok"},
+        {"fold": "fold01", "horizon_minutes": 5, "representation": "F3_boruta",
+         "method": "boruta", "classifier": "logreg", "configuration": '{"max_iter": 30}',
+         "validation_mcc": 0.9, "n_features_or_components": 1, "status": "ok",
+         "selector_converged": False, "selector_blocker": "tentative features remain"},
     ])
     selections = pd.DataFrame([
         {"fold": fold, "horizon_minutes": 5, "representation": "F3_MI",
          "method": "mutual_information", "configuration": '{"k": 2}',
          "selected_features": json.dumps(features)}
         for fold, features in (("fold01", ["x_a", "x_b"]), ("fold02", ["x_a", "x_c"]))
-    ])
+    ] + [{"fold": "fold01", "horizon_minutes": 5, "representation": "F3_boruta",
+          "method": "boruta", "configuration": '{"max_iter": 30}',
+          "selected_features": json.dumps(["x_d"])}])
     metrics.to_csv(tmp_path / "metrics_by_candidate.csv", index=False)
     selections.to_csv(tmp_path / "selected_features_by_fold.csv", index=False)
+    pd.DataFrame([{"fold": "fold01", "horizon_minutes": 5, "feature": "x_d", "status": "confirmed"},
+                  {"fold": "fold01", "horizon_minutes": 5, "feature": "x_e", "status": "tentative"}]
+                 ).to_csv(tmp_path / "boruta_features_by_fold.csv", index=False)
     monkeypatch.setattr(runner, "plot_outputs", lambda *args: None)
     runner.build_summaries(tmp_path)
     stability = pd.read_csv(tmp_path / "selection_stability.csv").set_index("feature")
-    assert set(stability.index) == {"x_a", "x_b", "x_c"}
+    assert set(stability.index) == {"x_a", "x_b", "x_c", "x_d"}
     assert stability.loc["x_a", "selection_frequency"] == 1.0
     assert stability.loc["x_b", "selection_frequency"] == 0.5
     assert stability.loc["x_a", "cross_fold_mean_jaccard"] == pytest.approx(1 / 3)
@@ -45,6 +54,13 @@ def test_summary_records_each_feature_and_fold_local_tiebreak(tmp_path, monkeypa
     assert pairwise.loc[0, "jaccard"] == pytest.approx(1 / 3)
     choices = json.loads((tmp_path / "candidate_choices_by_fold.json").read_text())
     assert json.loads(choices[0]["configuration"]) == {"k": 1}
+    assert choices[0]["representation"] == "F3_MI"
+    report = (tmp_path / "REPORT.md").read_text(encoding="utf-8")
+    assert "## Seletores com decisão incompleta" in report
+    assert "1 confirmados, 1 tentativos" in report
+    executive = (tmp_path / "RESUMO.md").read_text(encoding="utf-8")
+    assert "Boruta foi removido das escolhas locais" in executive
+    assert "MCC médio de validação interna" in executive
 
 
 def test_candidate_fit_persists_metrics_and_selector(tmp_path):
@@ -268,6 +284,9 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
     wrapper = inputs / "scripts/run_screening_single_fold.py"
     wrapper.parent.mkdir(parents=True)
     wrapper.write_text("synthetic wrapper", encoding="utf-8")
+    (inputs / "scripts/run_feature_selection_screening.py").write_text(
+        "synthetic execution runner", encoding="utf-8"
+    )
     monkeypatch.setattr(assembly, "SINGLE_FOLD_WRAPPER_SHA256", assembly.sha256(wrapper))
     for key, relative in (
         ("f0_sha256", "data/processed/win_2026_single_contract_sequence_jan_may_v1.csv"),
@@ -333,10 +352,22 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
     assert json.loads((output / "audit.json").read_text())["status"] == "PASS"
     assert json.loads((output / "audit_details.json").read_text())["status"] == "PASS"
     assert assembly.audit(output)["status"] == "PASS"
+    source_copies = json.loads((output / "manifest.json").read_text())["source_snapshot_copies"]
+    assert len(source_copies) == 17
+    assert all(assembly.sha256(output / item["path"]) == item["sha256"] for item in source_copies)
+    assert not any(path.startswith("evidence/") for path in
+                   json.loads((output / "manifest.json").read_text())["aggregate_artifacts"])
+    (output / source_copies[0]["path"]).write_text("tampered", encoding="utf-8")
+    assert assembly.audit(output)["status"] == "FAIL"
+    (output / source_copies[0]["path"]).write_bytes(
+        (sources[0] / "metrics_by_candidate.csv").read_bytes()
+    )
     (output / "audit_details.json").write_text("tampered", encoding="utf-8")
     assert assembly.audit(output)["status"] == "FAIL"
     assert json.loads((output / "manifest.json").read_text())["fold_sources"]["fold03"] == str(sources[1])
-    assert len(json.loads((output / "manifest.json").read_text())["consolidation_tool_sha256"]) == 4
+    assert json.loads((output / "manifest.json").read_text())["server_output_directory"] == str(output)
+    tools = json.loads((output / "manifest.json").read_text())["consolidation_tool_sha256"]
+    assert len(tools) == 5 and "execution_runner" in tools and "summary_builder" in tools
     assert "max_iter" in json.loads((output / "manifest.json").read_text())["pca_classifier_parameters"]["logreg"]
     wrapper.write_text("unexpected wrapper", encoding="utf-8")
     with pytest.raises(ValueError, match="Unexpected single-fold execution wrapper"):

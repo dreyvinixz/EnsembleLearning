@@ -22,21 +22,21 @@ from sklearn.base import clone
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from ensemble_learning.baselines import make_classical_model
-from ensemble_learning.contracts import HORIZONS, validate_sequence_frame
-from ensemble_learning.feature_contract import (
+from ensemble_learning.baselines import make_classical_model  # noqa: E402
+from ensemble_learning.contracts import HORIZONS, validate_sequence_frame  # noqa: E402
+from ensemble_learning.feature_contract import (  # noqa: E402
     explicit_feature_matrix,
     load_authorized_snapshot,
-)
-from ensemble_learning.feature_screening import (
+)  # noqa: E402
+from ensemble_learning.feature_screening import (  # noqa: E402
     average_normalized_rankings,
     build_internal_folds,
     jaccard,
     sample_key_digest,
-)
-from ensemble_learning.feature_selection import Selector
-from ensemble_learning.sequences import build_causal_windows
-from ensemble_learning.tracking import classification_metrics
+)  # noqa: E402
+from ensemble_learning.feature_selection import Selector  # noqa: E402
+from ensemble_learning.sequences import build_causal_windows  # noqa: E402
+from ensemble_learning.tracking import classification_metrics  # noqa: E402
 
 SEED = 42
 TOP_K = (10, 21, 30)
@@ -104,6 +104,11 @@ def fit_candidate(
     train_metrics = metric_record(y_train, probability_train)
     val_metrics = metric_record(y_validation, probability_val)
     config_id = json.dumps(config, sort_keys=True, separators=(",", ":"))
+    selector_converged = getattr(selector, "converged_", None)
+    selector_blocker = (
+        "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+        if selector_converged is False else None
+    )
     metrics_rows.append({
         "fold": fold, "horizon_minutes": horizon, "representation": representation,
         "method": method, "configuration": config_id, "classifier": classifier_name,
@@ -117,7 +122,7 @@ def fit_candidate(
         "train_macro_f1": train_metrics["macro_f1"], "validation_macro_f1": val_metrics["macro_f1"],
         "train_brier": train_metrics["brier"], "validation_brier": val_metrics["brier"],
         "train_log_loss": train_metrics["log_loss"], "validation_log_loss": val_metrics["log_loss"],
-        "selector_converged": getattr(selector, "converged_", None),
+        "selector_converged": selector_converged, "selector_blocker": selector_blocker,
         "classifier_converged": bool(np.all(estimator.n_iter_ < 1000))
         if hasattr((estimator := model[-1] if hasattr(model, "steps") else model), "n_iter_") else None,
         "status": "ok",
@@ -510,6 +515,8 @@ def build_summaries(output: Path):
     pd.DataFrame(pairwise_stability).to_csv(output / "selection_stability_pairwise.csv", index=False)
     choices = []
     eligible = metrics.loc[(metrics.status == "ok") & metrics.validation_mcc.notna()].copy()
+    if "selector_blocker" in eligible:
+        eligible = eligible.loc[eligible.selector_blocker.isna()]
     eligible["candidate_id"] = (
         eligible.representation.astype(str) + "|" + eligible.method.astype(str)
         + "|" + eligible.configuration.astype(str)
@@ -532,6 +539,12 @@ def build_summaries(output: Path):
 def write_report(output, metrics, choices):
     completed = metrics.loc[metrics.status == "ok"]
     blocked = metrics.loc[metrics.status == "blocked"]
+    selector_blocked = metrics.loc[
+        metrics.get("selector_blocker", pd.Series(index=metrics.index, dtype=object)).notna()
+    ]
+    unresolved_groups = selector_blocked.drop_duplicates(
+        ["fold", "horizon_minutes", "representation", "configuration"]
+    )
     folds = sorted(metrics.fold.dropna().unique())
     lines = [
         "# Task E1 — triagem interna de seleção de atributos", "",
@@ -540,6 +553,8 @@ def write_report(output, metrics, choices):
         "Não foram usados blocos OOF externos, maio, junho, bancos de origem, treinamento neural ou avaliação de PnL.",
         "A disponibilidade histórica dos rótulos B0 permanece `NOT_EVALUATED`. Os resultados não são confirmatórios.", "",
         (f"Resultados de classificadores: {len(completed)}; registros de candidatos bloqueados: {len(blocked)}; "
+         f"seletores com bloqueio de convergência: {len(unresolved_groups)} "
+         f"({len(selector_blocked)} linhas de classificador); "
          f"escolhas por fold: {len(choices)}."), "",
         "## Escolhas de candidatos por fold", "",
         "Ordenação por MCC de validação interna; empates favorecem menor dimensão e depois o identificador do candidato.", "",
@@ -559,6 +574,23 @@ def write_report(output, metrics, choices):
                 f"- {row['fold']}, {int(row['horizon_minutes'])}m, {row['method']}, "
                 f"`{row['configuration']}`: {row.get('blocker', 'unspecified')}"
             )
+    if not unresolved_groups.empty:
+        lines.extend([
+            "", "## Seletores com decisão incompleta", "",
+            "Boruta atingiu o limite fixo de 30 iterações com atributos ainda tentativos. "
+            "As métricas abaixo foram calculadas usando somente os atributos confirmados; "
+            "os tentativos não foram promovidos nem incluídos. Estes candidatos não participam "
+            "das escolhas por MCC.",
+        ])
+        boruta_path = output / "boruta_features_by_fold.csv"
+        boruta = pd.read_csv(boruta_path) if boruta_path.is_file() else pd.DataFrame()
+        for _, row in unresolved_groups.iterrows():
+            group = boruta.loc[(boruta.fold == row.fold)
+                               & (boruta.horizon_minutes == row.horizon_minutes)] if not boruta.empty else pd.DataFrame()
+            confirmed = int((group.status == "confirmed").sum()) if not group.empty else None
+            tentative = int((group.status == "tentative").sum()) if not group.empty else None
+            counts = f"{confirmed} confirmados, {tentative} tentativos" if confirmed is not None else "contagens em boruta_features_by_fold.csv"
+            lines.append(f"- {row['fold']}, {int(row['horizon_minutes'])}m: {counts}.")
     lines.extend([
         "", "## Contagem e rastreabilidade", "",
         "Contagens e hashes das chaves por candidato estão em `metrics_by_candidate.csv` e `split_digests.json`.",
@@ -577,6 +609,47 @@ def write_report(output, metrics, choices):
         "Os hashes das fontes e dos objetos ajustados estão em `manifest.json`.", "",
     ])
     (output / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
+    write_executive_summary(output, metrics, choices, unresolved_groups)
+
+
+def write_executive_summary(output, metrics, choices, unresolved_groups):
+    baseline = metrics.loc[metrics.representation.isin(["F0", "F1"])].groupby(
+        ["representation", "classifier"]
+    ).validation_mcc.mean()
+    choice_counts = pd.Series([item["representation"] for item in choices]).value_counts()
+    lines = [
+        "# Task E1 — resumo para apresentação", "",
+        "## O protótipo", "",
+        (f"Triagem interna de seleção de atributos e PCA, com 4 folds expansivos de janeiro a abril, "
+         f"576 registros de classificação e {len(choices)} escolhas locais por fold/horizonte/modelo. "
+         "Dois classificadores fixos foram usados: regressão logística e XGBoost."),
+        "", "## O que os resultados mostram", "",
+        "As escolhas locais variaram entre os folds. Nenhum seletor dominou toda a grade:", "",
+        "| Representação escolhida | Escolhas (de 24) |",
+        "| --- | ---: |",
+    ]
+    for representation, count in choice_counts.items():
+        lines.append(f"| {representation} | {int(count)} |")
+    lines.extend([
+        "", "MCC médio de validação interna dos baselines (descrição agregada; sem teste inferencial):", "",
+        "| Baseline | Regressão logística | XGBoost |",
+        "| --- | ---: | ---: |",
+        (f"| F0 (21 atributos) | {baseline.get(('F0', 'logreg'), float('nan')):.3f} | "
+         f"{baseline.get(('F0', 'xgboost'), float('nan')):.3f} |"),
+        (f"| F1 (51 atributos) | {baseline.get(('F1', 'logreg'), float('nan')):.3f} | "
+         f"{baseline.get(('F1', 'xgboost'), float('nan')):.3f} |"),
+        "",
+        "## Limite importante observado", "",
+        (f"Os {len(unresolved_groups)} ajustes Boruta terminaram o orçamento de 30 iterações com atributos "
+         "tentativos. As métricas estão preservadas somente para o suporte confirmado; atributos tentativos "
+         "não foram incluídos, e Boruta foi removido das escolhas locais."),
+        "", "## Como apresentar", "",
+        "Este é um protótipo de triagem em validação interna, não evidência confirmatória nem promessa de ganho. "
+        "A disponibilidade histórica dos rótulos B0 permanece `NOT_EVALUATED`; não houve avaliação OOF externa, "
+        "teste em maio/junho, PnL, treinamento neural ou implementação DAME.",
+        "", "Para configurações, intervalos por fold, estabilidade, PCA, tempos e rastreabilidade, consulte `REPORT.md`.", "",
+    ])
+    (output / "RESUMO.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def plot_outputs(output, metrics, selections):
@@ -610,7 +683,8 @@ def plot_outputs(output, metrics, selections):
     ax.set_xlabel("MCC")
     ax.set_ylabel("")
     fig.tight_layout()
-    fig.savefig(figures / "mcc_by_candidate.png", dpi=160); plt.close(fig)
+    fig.savefig(figures / "mcc_by_candidate.png", dpi=160)
+    plt.close(fig)
     stability = pd.read_csv(output / "selection_stability.csv")
     selected_stability = stability.loc[
         stability.feature.str.startswith("x_") & ~stability.representation.isin(["F0", "F1", "F5_PCA"])
@@ -621,14 +695,19 @@ def plot_outputs(output, metrics, selections):
         figsize=(11, 5)
     )
     plt.ylabel("Frequência média entre folds")
-    plt.title("Frequência de seleção nos candidatos F2–F4"); plt.tight_layout()
-    plt.savefig(figures / "selection_frequency.png", dpi=160); plt.close()
+    plt.title("Frequência de seleção nos candidatos F2–F4")
+    plt.tight_layout()
+    plt.savefig(figures / "selection_frequency.png", dpi=160)
+    plt.close()
     variance = pd.read_csv(output / "pca_explained_variance.csv")
     fig, ax = plt.subplots(figsize=(8, 5))
     for fold, group in variance.groupby("fold"):
         ax.plot(group.component, group.cumulative_explained_variance, label=fold)
-    ax.set(xlabel="PCA components", ylabel="Cumulative explained variance", ylim=(0, 1.02)); ax.legend()
-    fig.tight_layout(); fig.savefig(figures / "pca_explained_variance.png", dpi=160); plt.close(fig)
+    ax.set(xlabel="PCA components", ylabel="Cumulative explained variance", ylim=(0, 1.02))
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(figures / "pca_explained_variance.png", dpi=160)
+    plt.close(fig)
     overlap = selections.loc[selections.method.isin(
         ["mutual_information", "mrmr", "l1", "rfe", "boruta"]
     )].copy()

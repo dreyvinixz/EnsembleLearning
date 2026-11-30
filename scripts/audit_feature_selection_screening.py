@@ -16,7 +16,7 @@ EXPECTED = {
     "F5_PCA": ("pca", 3),
 }
 REQUIRED = (
-    "REPORT.md", "manifest.json", "metrics_by_candidate.csv", "selected_features_by_fold.csv",
+    "REPORT.md", "RESUMO.md", "manifest.json", "metrics_by_candidate.csv", "selected_features_by_fold.csv",
     "selection_stability.csv", "pca_explained_variance.csv", "candidate_choices_by_fold.json",
     "runtime.csv", "figures/mcc_by_candidate.png", "figures/selection_frequency.png",
     "figures/pca_explained_variance.png", "figures/horizon_subset_comparison.png",
@@ -85,12 +85,21 @@ def audit(output: Path) -> dict:
         return {"status": "INCOMPLETE", "missing_files": missing, "failures": []}
     metrics = pd.read_csv(output / "metrics_by_candidate.csv")
     failures = audit_grid(metrics)
+    if "selector_converged" in metrics:
+        unresolved = metrics.selector_converged.eq(False)
+        if unresolved.any():
+            if "selector_blocker" not in metrics or metrics.loc[unresolved, "selector_blocker"].isna().any():
+                failures.append("non-converged selector rows lack an explicit candidate blocker")
     manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
     hashes = {**manifest.get("aggregate_artifacts", {}), **manifest.get("audit_artifacts", {})}
     for relative, expected in hashes.items():
         path = output / relative
         if not path.is_file() or sha256(path) != expected:
             failures.append(f"aggregate hash mismatch: {relative}")
+    for item in manifest.get("source_snapshot_copies", []):
+        path = output / item["path"]
+        if not path.is_file() or sha256(path) != item["sha256"]:
+            failures.append(f"source snapshot copy missing or hash mismatch: {item['path']}")
     fitted_manifest = Path(manifest.get("fitted_manifest_path", ""))
     if not fitted_manifest.is_file() or sha256(fitted_manifest) != manifest.get("fitted_manifest_sha256"):
         failures.append("fitted manifest missing or hash mismatch on this host")
