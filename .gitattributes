@@ -1,1 +1,3 @@
 reports/feature-selection-screening-v1-preview/checkpoint.csv -text
+reports/feature-selection-screening-v1-preview-v2/checkpoint.csv -text
+reports/feature-selection-screening-v1-preview-v2-inputs/*.csv -text

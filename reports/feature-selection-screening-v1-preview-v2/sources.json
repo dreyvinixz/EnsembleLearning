@@ -1,0 +1,31 @@
+{
+  "status": "PROVISIONAL",
+  "sources": [
+    {
+      "source": "original.csv",
+      "source_sha256": "5b8b0fd912d7371ee6f706d63baadfcc3dc8f6ba8861ca461e4963798e5924e1",
+      "folds": [
+        "fold01",
+        "fold02"
+      ],
+      "rows": 268
+    },
+    {
+      "source": "fold03.csv",
+      "source_sha256": "01d82de2f3d8acce3bb26319d76b421057fab459f05c972d89ced614989a7647",
+      "folds": [
+        "fold03"
+      ],
+      "rows": 96
+    },
+    {
+      "source": "fold04.csv",
+      "source_sha256": "44b797f1abe5050fb98d1b8e60268d3b176b855363cc69bd0a5ae3d02e6fde5f",
+      "folds": [
+        "fold04"
+      ],
+      "rows": 96
+    }
+  ],
+  "combined_sha256": "57f3517bd4359dfe14f2381e940d48818611210658584b70defd2cdef5ef2fe6"
+}

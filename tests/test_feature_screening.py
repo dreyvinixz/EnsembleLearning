@@ -323,6 +323,24 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
     sys.modules.pop("assemble_feature_screening_folds", None)
 
 
+def test_provisional_checkpoint_uses_explicit_fold_sources(tmp_path):
+    import json
+
+    from scripts.combine_screening_checkpoints import combine
+
+    original, third, fourth = (tmp_path / name for name in ("original.csv", "third.csv", "fourth.csv"))
+    pd.DataFrame({"fold": ["fold01", "fold02", "fold03"], "value": [1, 2, 99]}).to_csv(original, index=False)
+    pd.DataFrame({"fold": ["fold03"], "value": [3]}).to_csv(third, index=False)
+    pd.DataFrame({"fold": ["fold04"], "value": [4]}).to_csv(fourth, index=False)
+    output = tmp_path / "combined"
+    combine(original, third, fourth, output)
+    result = pd.read_csv(output / "checkpoint.csv")
+    assert result.value.tolist() == [1, 2, 3, 4]
+    assert json.loads((output / "sources.json").read_text())["status"] == "PROVISIONAL"
+    with pytest.raises(FileExistsError):
+        combine(original, third, fourth, output)
+
+
 def development_context():
     rows = []
     current = date(2026, 1, 2)
