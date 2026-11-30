@@ -442,3 +442,28 @@ O manifesto e a cobertura em `reports/win_f1_v1/` são o registro preliminar
 do commit `396862e`, preservado para rastreabilidade; a referência revisada
 continua em `reports/win_f1_v2/`. `TASK.md` registra a especificação recebida.
 Os snapshots continuam fora do Git.
+
+## Task C — auditoria complementar F1 — 2026-11-30
+
+Partiu-se do commit `8604f7f`, igual ao remoto, com CI pytest e neural aprovado;
+o SHA-256 do snapshot F1 v2 corresponde ao manifesto. Em 97 sessões, foram
+verificados 291 instantes quanto a truncamento, perturbação futura e máscara
+de lacunas; 97 testes de isolamento por sessão e contrato; e 1.531.740 valores
+F1 contra o gerador. Resultado PASS sob tolerância 1e-10. Nenhum acesso a
+junho/bancos de origem, treinamento ou seleção foi realizado.
+
+`reports/win_f1_v2/audit/REPORT.md` e `revision2/` registram cobertura efetiva
+das âncoras e janelas por split, matrizes/heatmaps e redundância somente no
+treino. Nenhuma feature inteira ausente, infinita ou de variância zero nas
+populações analisadas. Encontrada pendência concreta para futuros runners:
+`validate_feature_allowlist(columns, columns)` no neural é tautológico e não
+valida a ordem autorizada do manifesto; `feature_columns` usa ordem alfabética,
+diferente da ordem no manifesto F1. A matriz de entrada e a máscara foram
+testadas sinteticamente com 51 atributos; não é GO para seleção até adaptar
+o contrato e demais validadores fixados em F0. B0 continua NOT_EVALUATED.
+
+Validação: 12 testes direcionados Windows, 1 teste de contagem e 2 testes
+sintéticos Linux passaram; Ruff dos novos arquivos passou. A auditoria usa
+derivações de CSV/Parquet já autorizados e preserva F0/F1. O diretório de teste
+`/tmp/f1-audit-code-xIKqO2Ek` contém cópia temporária somente de código e teste;
+nenhum dataset foi copiado para ele. Verificar CI do commit de publicação.
