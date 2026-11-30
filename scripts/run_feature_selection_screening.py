@@ -150,6 +150,7 @@ def fit_candidate(
                 "features_out": list(getattr(selector, "features_out_", ())),
                 "selector_parameters": getattr(selector, "parameters_", {}),
             }, indent=2), encoding="utf-8")
+    save_checkpoints(fitted_dir.parent, metrics_rows, selections, runtime_rows)
 
 
 def selector_ranking(selector):
@@ -383,6 +384,7 @@ def run(output: Path):
                         "selector_fit_seconds": selector_seconds, "classifier_fit_seconds": 0.0,
                         "status": "blocked", "blocker": str(error),
                     })
+                    save_checkpoints(output, metrics, selections, runtimes)
                     continue
                 for clf in CLASSIFIERS:
                     fit_candidate(
@@ -494,14 +496,19 @@ def build_summaries(output: Path):
             })
     pd.DataFrame(stability).to_csv(output / "selection_stability.csv", index=False)
     choices = []
-    for keys, group in metrics.groupby(["fold", "horizon_minutes", "representation", "method", "classifier"]):
+    eligible = metrics.loc[(metrics.status == "ok") & metrics.validation_mcc.notna()].copy()
+    eligible["candidate_id"] = (
+        eligible.representation.astype(str) + "|" + eligible.method.astype(str)
+        + "|" + eligible.configuration.astype(str)
+    )
+    for keys, group in eligible.groupby(["fold", "horizon_minutes", "classifier"]):
         best = group.sort_values(
-            ["validation_mcc", "n_features_or_components", "configuration"],
+            ["validation_mcc", "n_features_or_components", "candidate_id"],
             ascending=[False, True, True],
         ).iloc[0]
         choices.append({
-            "fold": keys[0], "horizon_minutes": int(keys[1]), "representation": keys[2],
-            "method": keys[3], "classifier": keys[4],
+            "fold": keys[0], "horizon_minutes": int(keys[1]), "representation": best.representation,
+            "method": best.method, "classifier": keys[2],
             "configuration": best.configuration, "validation_mcc": float(best.validation_mcc),
         })
     (output / "candidate_choices_by_fold.json").write_text(json.dumps(choices, indent=2), encoding="utf-8")

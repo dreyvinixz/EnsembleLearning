@@ -13,6 +13,70 @@ from ensemble_learning.feature_screening import (
 from scripts.run_feature_selection_screening import internal_anchor_splits
 
 
+def test_summary_records_each_feature_and_fold_local_tiebreak(tmp_path, monkeypatch):
+    import json
+
+    from scripts import run_feature_selection_screening as runner
+
+    metrics = pd.DataFrame([
+        {"fold": "fold01", "horizon_minutes": 5, "representation": "F3_MI",
+         "method": "mutual_information", "classifier": "logreg", "configuration": '{"k": 2}',
+         "validation_mcc": 0.5, "n_features_or_components": 2, "status": "ok"},
+        {"fold": "fold01", "horizon_minutes": 5, "representation": "F3_MI",
+         "method": "mutual_information", "classifier": "logreg", "configuration": '{"k": 1}',
+         "validation_mcc": 0.5, "n_features_or_components": 1, "status": "ok"},
+    ])
+    selections = pd.DataFrame([
+        {"fold": fold, "horizon_minutes": 5, "representation": "F3_MI",
+         "method": "mutual_information", "configuration": '{"k": 2}',
+         "selected_features": json.dumps(features)}
+        for fold, features in (("fold01", ["x_a", "x_b"]), ("fold02", ["x_a", "x_c"]))
+    ])
+    metrics.to_csv(tmp_path / "metrics_by_candidate.csv", index=False)
+    selections.to_csv(tmp_path / "selected_features_by_fold.csv", index=False)
+    monkeypatch.setattr(runner, "plot_outputs", lambda *args: None)
+    runner.build_summaries(tmp_path)
+    stability = pd.read_csv(tmp_path / "selection_stability.csv").set_index("feature")
+    assert set(stability.index) == {"x_a", "x_b", "x_c"}
+    assert stability.loc["x_a", "selection_frequency"] == 1.0
+    assert stability.loc["x_b", "selection_frequency"] == 0.5
+    assert stability.loc["x_a", "cross_fold_mean_jaccard"] == pytest.approx(1 / 3)
+    choices = json.loads((tmp_path / "candidate_choices_by_fold.json").read_text())
+    assert json.loads(choices[0]["configuration"]) == {"k": 1}
+
+
+def test_candidate_fit_persists_metrics_and_selector(tmp_path):
+    import joblib
+    import numpy as np
+
+    from ensemble_learning.feature_contract import FeatureContract
+    from ensemble_learning.feature_selection import Selector
+    from scripts.run_feature_selection_screening import fit_candidate
+
+    rng = np.random.default_rng(42)
+    data = pd.DataFrame(rng.normal(size=(80, 4)), columns=[f"x_{i}" for i in range(4)])
+    labels = (data.x_0 > 0).astype(int).to_numpy()
+    contract = FeatureContract("synthetic", tuple(data.columns), "synthetic")
+    selector = Selector("pca", n_components=2, contract=contract).fit(data.iloc[:60])
+    train = selector.transform(data.iloc[:60])
+    validation = selector.transform(data.iloc[60:])
+    fitted_dir = tmp_path / "fitted"
+    fitted_dir.mkdir()
+    metrics, selections, runtimes = [], [], []
+    fit_candidate(
+        fold="fold01", horizon=5, representation="F5_PCA", method="pca",
+        config={"n_components": 2}, classifier_name="logreg",
+        selected_features=tuple(train.columns), selector_fit_seconds=0.1, selector=selector,
+        x_train=train, y_train=labels[:60], x_validation=validation, y_validation=labels[60:],
+        train_keys="train", validation_keys="validation", fitted_dir=fitted_dir,
+        metrics_rows=metrics, selections=selections, runtime_rows=runtimes,
+    )
+    assert len(metrics) == 1 and metrics[0]["status"] == "ok"
+    assert pd.read_csv(tmp_path / "metrics_by_candidate.csv").shape[0] == 1
+    restored = joblib.load(next(fitted_dir.glob("*.joblib")))
+    np.testing.assert_allclose(restored.transform(data.iloc[60:]), validation)
+
+
 def development_context():
     rows = []
     current = date(2026, 1, 2)
