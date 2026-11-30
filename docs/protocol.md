@@ -63,10 +63,13 @@ excluindo validação e OOF; este é o comportamento padrão. A decisão de épo
 vem somente da validação interna. Comparações anteriores sem refit são
 exploratórias e precisam ser refeitas antes de seleção de modelos.
 
-Não estão cobertos pela implementação atual: treino final em junho, seleção
-congelada após maio, Voting/Seed Ensemble/Block Bagging/Stacking, boosting no
-walk-forward completo, calibração pós-treino, regime, predição seletiva,
-comparações estatísticas pareadas ou DAME. Brier/Log Loss/ECE são registrados,
+Voting/Seed Ensemble, Block Bagging, Stacking e comparações pareadas foram
+implementados e executados exploratoriamente na população anterior, como na
+atualização Stage 12 abaixo; ainda não foram reexecutados na população mensal.
+Continuam pendentes: treino final em junho, seleção congelada após maio,
+calibração pós-treino, regime, predição seletiva e DAME. Outros modelos
+clássicos estão disponíveis no walk-forward, mas não há nesta auditoria prova
+de execução comparável anterior para eles. Brier/Log Loss/ECE são registrados,
 mas calibração ainda é diagnóstica. Os números de folds descrevem partições,
 não resultados; cada arquitetura/estratégia usa uma seed por padrão.
 
