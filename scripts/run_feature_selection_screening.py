@@ -564,6 +564,7 @@ def write_report(output, metrics, choices):
         "## Interpretation limits", "",
         "The primary ranking criterion is internal-validation MCC. Candidate selection is exploratory and does not establish generalization or trading profitability.",
         "F2 shares the MI ranking trained on the 10-minute target; F3 is target-specific; F4 averages normalized MI ranks; F5 PCA is target-free.",
+        "When available, boruta_features_by_fold.csv records confirmed, rejected and tentative features.",
         "See manifest.json for source hashes and fitted artifact hashes.", "",
     ])
     (output / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")

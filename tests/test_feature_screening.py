@@ -321,6 +321,7 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
 
     monkeypatch.setattr(assembly, "build_summaries", fake_summaries)
     monkeypatch.setattr(assembly, "audit_details", lambda _: {"status": "PASS", "failures": []})
+    monkeypatch.setattr(assembly, "export_boruta_status", lambda *args: None)
     output = tmp_path / "assembled"
     assembly.assemble(*sources, output, inputs)
     result = pd.read_csv(output / "metrics_by_candidate.csv")
@@ -332,6 +333,31 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
     assert assembly.audit(output)["status"] == "FAIL"
     assert json.loads((output / "manifest.json").read_text())["fold_sources"]["fold03"] == str(sources[1])
     assert len(json.loads((output / "manifest.json").read_text())["consolidation_tool_sha256"]) == 4
+    sys.modules.pop("assemble_feature_screening_folds", None)
+
+
+def test_boruta_export_preserves_all_three_statuses(tmp_path, monkeypatch):
+    import importlib
+    import json
+    import sys
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    import joblib
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    module = importlib.import_module("assemble_feature_screening_folds")
+    fitted = tmp_path / "fitted"
+    fitted.mkdir()
+    selector = SimpleNamespace(features_in=("x_a", "x_b", "x_c"), confirmed_=("x_a",),
+                               rejected_=("x_b",), tentative_=("x_c",))
+    joblib.dump(selector, fitted / "selector.joblib")
+    (fitted / "selector.json").write_text(json.dumps({"fold": "fold01", "horizon_minutes": 5,
+                                                       "method": "boruta"}), encoding="utf-8")
+    metrics = pd.DataFrame([{"fold": "fold01", "horizon_minutes": 5, "method": "boruta", "status": "ok"}])
+    module.export_boruta_status(fitted, metrics, tmp_path)
+    result = pd.read_csv(tmp_path / "boruta_features_by_fold.csv").set_index("feature")
+    assert result.status.to_dict() == {"x_a": "confirmed", "x_b": "rejected", "x_c": "tentative"}
     sys.modules.pop("assemble_feature_screening_folds", None)
 
 

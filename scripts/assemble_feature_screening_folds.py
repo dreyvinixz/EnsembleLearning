@@ -10,6 +10,7 @@ from pathlib import Path
 
 import audit_feature_screening_results
 import audit_feature_selection_screening
+import joblib
 import pandas as pd
 import run_feature_selection_screening
 from audit_feature_screening_results import audit_details
@@ -23,6 +24,42 @@ PINNED = {
     "f1_sha256": "ad690c5829ca412ef3468454847be5306576b80225dde968d90206dcd05b8294",
     "f1_manifest_sha256": "c8131f733f3b7201ff4a2421f155127ad606ab755338d19e4eb9b598cbc29cbf",
 }
+
+
+def export_boruta_status(fitted_dir: Path, metrics: pd.DataFrame, output: Path) -> None:
+    """Expose confirmed/rejected/tentative labels from the persisted fitted selectors."""
+    rows, found = [], set()
+    for sidecar in fitted_dir.glob("*.json"):
+        if sidecar.name == "fitted_manifest.json":
+            continue
+        metadata = json.loads(sidecar.read_text(encoding="utf-8"))
+        if metadata.get("method") != "boruta":
+            continue
+        fold, horizon = metadata["fold"], int(metadata["horizon_minutes"])
+        key = (fold, horizon)
+        if key in found:
+            raise ValueError(f"Duplicate Boruta selector: {key}")
+        found.add(key)
+        selector = joblib.load(sidecar.with_suffix(".joblib"))
+        groups = {"confirmed": set(selector.confirmed_), "rejected": set(selector.rejected_),
+                  "tentative": set(selector.tentative_)}
+        if (sum(len(group) for group in groups.values()) != len(selector.features_in)
+                or set.union(*groups.values()) != set(selector.features_in)):
+            raise ValueError(f"Invalid Boruta feature partition: {key}")
+        for feature in selector.features_in:
+            status = next(name for name, group in groups.items() if feature in group)
+            rows.append({"fold": fold, "horizon_minutes": horizon, "feature": feature,
+                         "status": status, "selector_object": sidecar.with_suffix(".joblib").name})
+    candidates = metrics.loc[metrics.method == "boruta"]
+    for (fold, horizon), group in candidates.groupby(["fold", "horizon_minutes"]):
+        if (fold, int(horizon)) not in found:
+            if set(group.status) != {"blocked"}:
+                raise ValueError(f"Missing serialized Boruta selector: {fold}/{horizon}")
+            rows.append({"fold": fold, "horizon_minutes": int(horizon), "feature": None,
+                         "status": "blocked_no_serialized_selector", "selector_object": None})
+    pd.DataFrame(rows, columns=["fold", "horizon_minutes", "feature", "status", "selector_object"]).to_csv(
+        output / "boruta_features_by_fold.csv", index=False
+    )
 
 
 def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inputs: Path) -> None:
@@ -138,6 +175,7 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
         "artifacts": [{"path": p.name, "sha256": sha256(p)} for p in sorted(fitted_dir.glob("*.joblib"))],
         "metadata_sidecars": [{"path": p.name, "sha256": sha256(p)} for p in sorted(fitted_dir.glob("*.json"))],
     }, indent=2), encoding="utf-8")
+    export_boruta_status(fitted_dir, frames["metrics_by_candidate.csv"], destination)
     build_summaries(destination)
     manifest = {
         **PINNED, "protocol": "docs/feature-selection-screening-v1.md", "seed": 42,
