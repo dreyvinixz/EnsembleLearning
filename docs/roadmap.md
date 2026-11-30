@@ -178,6 +178,6 @@ Os resultados são triagem interna descritiva, não evidência confirmatória ou
 PnL. Disponibilidade histórica B0: `NOT_EVALUATED`. Não houve avaliação OOF,
 uso de maio/junho, treinamento neural ou implementação DAME.
 
-CI do último commit de execução/relato ainda deve ser conferido após o push.
-`TASK.md` do usuário segue preservado fora do commit. O PR #16 para `main` deve
-continuar sem merge até revisão humana.
+O CI dos eventos push e PR no commit `766a7d0` passou nos jobs pytest e neural
+(runs `46490717439` e `46490726644`). `TASK.md` do usuário segue preservado
+fora do commit. PR #16 para `main` aberto, sem merge até revisão humana.
