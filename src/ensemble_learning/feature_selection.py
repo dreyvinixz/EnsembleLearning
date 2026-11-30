@@ -60,8 +60,11 @@ class Selector:
             relevance = mutual_info_classif(x, y, discrete_features=False, n_neighbors=3,
                                             random_state=self.seed)
             relevance[np.std(x, axis=0) == 0] = 0.0
-            chosen = self._mrmr(x, relevance)
+            maximum = float(np.max(relevance)) if len(relevance) else 0.0
+            normalized = relevance / maximum if maximum > 0 else np.zeros_like(relevance)
+            chosen = self._mrmr(x, normalized)
             self.relevance_ = dict(zip(names, relevance.tolist(), strict=True))
+            self.normalized_relevance_ = dict(zip(names, normalized.tolist(), strict=True))
         elif self.method == "l1":
             scaler = StandardScaler().fit(x)
             model = LogisticRegression(penalty="l1", solver="liblinear", C=self.C,
@@ -81,6 +84,7 @@ class Selector:
             self.ranking_, self.support_ = selector.ranking_.copy(), selector.support_.copy()
             chosen = tuple(np.flatnonzero(selector.support_))
             self.estimator_ = selector
+            self.converged_ = bool(np.all(selector.estimator_.n_iter_ < self.max_iter))
         elif self.method == "boruta":
             chosen = self._boruta(x, np.asarray(y))
         else:
@@ -106,10 +110,17 @@ class Selector:
                             "converged": getattr(self, "converged_", None)}
         if self.method in {"mutual_information", "mrmr"}:
             self.parameters_.update(discrete_features=False, n_neighbors=3)
+        if self.method == "mrmr":
+            self.parameters_.update(
+                implementation_variant="MI-Pearson mRMR",
+                relevance_normalization="MI / max(MI_train); all-zero MI maps to zero",
+                redundancy="mean absolute Pearson correlation with selected features",
+            )
         if self.method == "boruta":
             self.parameters_.update(
                 n_estimators=100, class_weight="balanced", n_jobs=1,
                 iterations_run=self.iterations_run_, bonferroni_alpha=0.05 / len(names),
+                implementation_variant="simplified shadow-forest binomial; not BorutaPy",
             )
         if self.method == "pca":
             self.explained_variance_ratio_ = self.pca_.explained_variance_ratio_.copy()

@@ -66,6 +66,10 @@ def test_walk_forward_creates_reproducible_artifacts_without_june(tmp_path, monk
     assert predictions.session_date.max() <= "2026-05-31"
     horizon_metrics = pd.read_csv(output / "metrics_by_horizon.csv")
     assert set(horizon_metrics.evaluation_set) == {"development_oof_feb_apr", "may_validation"}
+    tampered = frame.copy()
+    tampered["x_signal"] += 1.0
+    with pytest.raises(ValueError, match="differs from the hash-authorized snapshot"):
+        run_walk_forward(tampered, data_path=csv, results_root=tmp_path / "tampered")
     with pytest.raises(FileExistsError):
         run_walk_forward(frame, data_path=csv, results_root=tmp_path / "results",
                          seed=19, experiment_id=output.name)

@@ -25,7 +25,11 @@ from ensemble_learning.contracts import (
     latest_label_confirmation,
     validate_sequence_frame,
 )
-from ensemble_learning.feature_contract import contract_for_snapshot, explicit_feature_matrix
+from ensemble_learning.feature_contract import (
+    explicit_feature_matrix,
+    load_authorized_snapshot,
+    require_frame_matches_snapshot,
+)
 from ensemble_learning.sequence_models import (
     NEURAL_ARCHITECTURES,
     IndependentSequenceClassifier,
@@ -40,14 +44,6 @@ from ensemble_learning.tracking import (
 from ensemble_learning.validation import validate_label_availability
 
 STRATEGIES = ("independent", "mtl")
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _seed(seed: int) -> None:
@@ -633,8 +629,12 @@ def run_neural_experiment(
     dates = frame.session_date.astype(str)
     if dates.min() < "2026-01-01" or dates.max() > "2026-05-31":
         raise ValueError("Neural development input must contain Jan-May 2026 only; June is reserved")
-    contract = contract_for_snapshot(
-        Path(data_path), manifest=Path(__file__).resolve().parents[2] / "reports/win_f1_v2/manifest.json"
+    input_path = Path(data_path)
+    snapshot_frame, contract = load_authorized_snapshot(
+        input_path, manifest=Path(__file__).resolve().parents[2] / "reports/win_f1_v2/manifest.json"
+    )
+    frame = require_frame_matches_snapshot(
+        frame, snapshot_frame, validator=validate_sequence_frame
     )
     columns = list(explicit_feature_matrix(frame, contract).columns)
     target_columns = [f"y_{horizon}m" for horizon in HORIZONS]
@@ -670,7 +670,7 @@ def run_neural_experiment(
     try:
         if device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(device)
-        snapshot_sha256 = _sha256(Path(data_path))
+        snapshot_sha256 = contract.snapshot_sha256
         folds = walk_forward_folds(frame)
         target_list = list(HORIZONS)
         predictions, histories, fits, coverage = [], [], [], []
@@ -837,7 +837,6 @@ def run_neural_experiment(
         (building / "config.yaml").write_text(
             json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        input_path = Path(data_path)
         versions = {}
         for package in ("numpy", "pandas", "scikit-learn", "pyarrow", "torch"):
             try:
@@ -851,7 +850,7 @@ def run_neural_experiment(
         manifest = {
             "experiment_id": exp_id, "created_at_utc": datetime.now(UTC).isoformat(),
             "git_commit": commit, "data_file": str(input_path),
-            "data_sha256": _sha256(input_path), "python": platform.python_version(),
+            "data_sha256": contract.snapshot_sha256, "python": platform.python_version(),
             "platform": platform.platform(), "cpu": platform.processor(),
             "environment": _device_info(device), "versions": versions,
             "architecture": architecture, "strategy": strategy, "seed": seed,

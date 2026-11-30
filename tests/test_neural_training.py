@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -26,13 +27,15 @@ TZ = ZoneInfo("America/Sao_Paulo")
 
 @pytest.fixture(autouse=True)
 def allow_synthetic_snapshot_contracts(monkeypatch):
-    def resolve_synthetic(path, **_kwargs):
+    def load_synthetic(path, **_kwargs):
         columns = pd.read_csv(path, nrows=0).columns
         features = tuple(sorted(name for name in columns if name.startswith("x_")))
-        return FeatureContract("synthetic-test-snapshot", features, "synthetic-test")
+        return pd.read_csv(path), FeatureContract(
+            hashlib.sha256(path.read_bytes()).hexdigest(), features, "synthetic-test"
+        )
 
-    monkeypatch.setattr(neural_training, "contract_for_snapshot", resolve_synthetic)
-    monkeypatch.setattr(tracking, "contract_for_snapshot", resolve_synthetic)
+    monkeypatch.setattr(neural_training, "load_authorized_snapshot", load_synthetic)
+    monkeypatch.setattr(tracking, "load_authorized_snapshot", load_synthetic)
 
 
 def test_checkpoint_preprocessor_rejects_feature_or_normalizer_mismatch():

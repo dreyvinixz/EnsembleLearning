@@ -1,0 +1,436 @@
+{
+  "f0_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "f1_sha256": "ad690c5829ca412ef3468454847be5306576b80225dde968d90206dcd05b8294",
+  "f1_manifest_sha256": "c8131f733f3b7201ff4a2421f155127ad606ab755338d19e4eb9b598cbc29cbf",
+  "protocol": "docs/feature-selection-screening-v1.md",
+  "seed": 42,
+  "execution_commit": "5d2654a1491d2e360755fb1586f24f4c8600c956",
+  "single_fold_wrapper_sha256": "4302b26b032d7888a9e599e34d5aac0a7aa9c78d53e22b05c92a709a121f8564",
+  "consolidation_tool_sha256": {
+    "assembly": "d97d62eaadd8ad43af9332fed7f8607ebd4de9e12ac8d7f84143c851d7871bed",
+    "grid_audit": "b563983948789f992279070c1df96f3219e2d4278e07462c17b61ef64d8ff3b9",
+    "detail_audit": "32e861d497692beded31ff1a9795cab91e52bd1bc28df5e78f45cb084a5b3131",
+    "summary_builder": "8a0d6cf6db0dd52cc00fb5fafb0798e07373ca6ded08eb3f70f222a33a4c8113",
+    "execution_runner": "fb3521c286f00514d8a2efc85457bc41eb901b2c1ef22897e5b4857f946eb2c6"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  },
+  "classifier_parameters": {
+    "logreg": {
+      "memory": null,
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer(strategy='median')"
+        ],
+        [
+          "standardscaler",
+          "StandardScaler()"
+        ],
+        [
+          "logisticregression",
+          "LogisticRegression(class_weight='balanced', max_iter=1000, random_state=42)"
+        ]
+      ],
+      "transform_input": null,
+      "verbose": false,
+      "simpleimputer": "SimpleImputer(strategy='median')",
+      "standardscaler": "StandardScaler()",
+      "logisticregression": "LogisticRegression(class_weight='balanced', max_iter=1000, random_state=42)",
+      "simpleimputer__add_indicator": false,
+      "simpleimputer__copy": true,
+      "simpleimputer__fill_value": null,
+      "simpleimputer__keep_empty_features": false,
+      "simpleimputer__missing_values": NaN,
+      "simpleimputer__strategy": "median",
+      "standardscaler__copy": true,
+      "standardscaler__with_mean": true,
+      "standardscaler__with_std": true,
+      "logisticregression__C": 1.0,
+      "logisticregression__class_weight": "balanced",
+      "logisticregression__dual": false,
+      "logisticregression__fit_intercept": true,
+      "logisticregression__intercept_scaling": 1,
+      "logisticregression__l1_ratio": 0.0,
+      "logisticregression__max_iter": 1000,
+      "logisticregression__n_jobs": null,
+      "logisticregression__penalty": "deprecated",
+      "logisticregression__random_state": 42,
+      "logisticregression__solver": "lbfgs",
+      "logisticregression__tol": 0.0001,
+      "logisticregression__verbose": 0,
+      "logisticregression__warm_start": false
+    },
+    "xgboost": {
+      "memory": null,
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer(strategy='median')"
+        ],
+        [
+          "xgbclassifier",
+          "XGBClassifier(base_score=None, booster=None, callbacks=None,\n              colsample_bylevel=None, colsample_bynode=None,\n              colsample_bytree=None, device=None, early_stopping_rounds=None,\n              enable_categorical=True, eval_metric=None, feature_types=None,\n              feature_weights=None, gamma=None, grow_policy=None,\n              importance_type=None, interaction_constraints=None,\n              learning_rate=None, max_bin=None, max_cat_threshold=None,\n              max_cat_to_onehot=None, max_delta_step=None, max_depth=3,\n              max_leaves=None, min_child_weight=None, missing=nan,\n              monotone_constraints=None, multi_strategy=None, n_estimators=80,\n              n_jobs=1, num_parallel_tree=None, ...)"
+        ]
+      ],
+      "transform_input": null,
+      "verbose": false,
+      "simpleimputer": "SimpleImputer(strategy='median')",
+      "xgbclassifier": "XGBClassifier(base_score=None, booster=None, callbacks=None,\n              colsample_bylevel=None, colsample_bynode=None,\n              colsample_bytree=None, device=None, early_stopping_rounds=None,\n              enable_categorical=True, eval_metric=None, feature_types=None,\n              feature_weights=None, gamma=None, grow_policy=None,\n              importance_type=None, interaction_constraints=None,\n              learning_rate=None, max_bin=None, max_cat_threshold=None,\n              max_cat_to_onehot=None, max_delta_step=None, max_depth=3,\n              max_leaves=None, min_child_weight=None, missing=nan,\n              monotone_constraints=None, multi_strategy=None, n_estimators=80,\n              n_jobs=1, num_parallel_tree=None, ...)",
+      "simpleimputer__add_indicator": false,
+      "simpleimputer__copy": true,
+      "simpleimputer__fill_value": null,
+      "simpleimputer__keep_empty_features": false,
+      "simpleimputer__missing_values": NaN,
+      "simpleimputer__strategy": "median",
+      "xgbclassifier__objective": "binary:logistic",
+      "xgbclassifier__base_score": null,
+      "xgbclassifier__booster": null,
+      "xgbclassifier__callbacks": null,
+      "xgbclassifier__colsample_bylevel": null,
+      "xgbclassifier__colsample_bynode": null,
+      "xgbclassifier__colsample_bytree": null,
+      "xgbclassifier__device": null,
+      "xgbclassifier__early_stopping_rounds": null,
+      "xgbclassifier__enable_categorical": true,
+      "xgbclassifier__eval_metric": null,
+      "xgbclassifier__feature_types": null,
+      "xgbclassifier__feature_weights": null,
+      "xgbclassifier__gamma": null,
+      "xgbclassifier__grow_policy": null,
+      "xgbclassifier__importance_type": null,
+      "xgbclassifier__interaction_constraints": null,
+      "xgbclassifier__learning_rate": null,
+      "xgbclassifier__max_bin": null,
+      "xgbclassifier__max_cat_threshold": null,
+      "xgbclassifier__max_cat_to_onehot": null,
+      "xgbclassifier__max_delta_step": null,
+      "xgbclassifier__max_depth": 3,
+      "xgbclassifier__max_leaves": null,
+      "xgbclassifier__min_child_weight": null,
+      "xgbclassifier__missing": NaN,
+      "xgbclassifier__monotone_constraints": null,
+      "xgbclassifier__multi_strategy": null,
+      "xgbclassifier__n_estimators": 80,
+      "xgbclassifier__n_jobs": 1,
+      "xgbclassifier__num_parallel_tree": null,
+      "xgbclassifier__random_state": 42,
+      "xgbclassifier__reg_alpha": null,
+      "xgbclassifier__reg_lambda": null,
+      "xgbclassifier__sampling_method": null,
+      "xgbclassifier__scale_pos_weight": null,
+      "xgbclassifier__subsample": null,
+      "xgbclassifier__tree_method": null,
+      "xgbclassifier__validate_parameters": null,
+      "xgbclassifier__verbosity": null
+    }
+  },
+  "pca_classifier_parameters": {
+    "logreg": {
+      "C": 1.0,
+      "class_weight": "balanced",
+      "dual": false,
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "l1_ratio": 0.0,
+      "max_iter": 1000,
+      "n_jobs": null,
+      "penalty": "deprecated",
+      "random_state": 42,
+      "solver": "lbfgs",
+      "tol": 0.0001,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "xgboost": {
+      "objective": "binary:logistic",
+      "base_score": null,
+      "booster": null,
+      "callbacks": null,
+      "colsample_bylevel": null,
+      "colsample_bynode": null,
+      "colsample_bytree": null,
+      "device": null,
+      "early_stopping_rounds": null,
+      "enable_categorical": true,
+      "eval_metric": null,
+      "feature_types": null,
+      "feature_weights": null,
+      "gamma": null,
+      "grow_policy": null,
+      "importance_type": null,
+      "interaction_constraints": null,
+      "learning_rate": null,
+      "max_bin": null,
+      "max_cat_threshold": null,
+      "max_cat_to_onehot": null,
+      "max_delta_step": null,
+      "max_depth": 3,
+      "max_leaves": null,
+      "min_child_weight": null,
+      "missing": NaN,
+      "monotone_constraints": null,
+      "multi_strategy": null,
+      "n_estimators": 80,
+      "n_jobs": 1,
+      "num_parallel_tree": null,
+      "random_state": 42,
+      "reg_alpha": null,
+      "reg_lambda": null,
+      "sampling_method": null,
+      "scale_pos_weight": null,
+      "subsample": null,
+      "tree_method": null,
+      "validate_parameters": null,
+      "verbosity": null
+    }
+  },
+  "fold_sources": {
+    "fold01": "/home/ginfolab/feature-selection-screening-v1",
+    "fold02": "/home/ginfolab/feature-selection-screening-v1",
+    "fold03": "/home/ginfolab/feature-selection-screening-v1-fold03",
+    "fold04": "/home/ginfolab/feature-selection-screening-v1-fold04"
+  },
+  "server_output_directory": "/home/ginfolab/feature-selection-screening-v1-assembled-v6",
+  "source_snapshot_hashes": {
+    "/home/ginfolab/feature-selection-screening-v1": {
+      "metrics_by_candidate.csv": "c4d488fe2ee4b154434218e3a65cc85ad07954ae9742995021f1903e93c6163a",
+      "selected_features_by_fold.csv": "57a8a72ce28d5153a947ee2a63e8a63d6feaa55c081a95f340f2abbaed7eb5f4",
+      "runtime.csv": "c602e578efee83c94965e04d20a1c669f1d7a90e979bccd6220d5122b08d743f",
+      "pca_explained_variance.csv": "fd9d13012d20dc7ddebd2284c8d3ce7c8d096c83101bc719a79742e7b499c7bc",
+      "split_digests.json": "a2c926d90ba72b80c458efd77c77f92f6231b512b8ec8f7de59239435c42ec00"
+    },
+    "/home/ginfolab/feature-selection-screening-v1-fold03": {
+      "metrics_by_candidate.csv": "bda8a0a68e4d0c9db78da547d61a2a86435a68e04078f68c56d9d61bccafb821",
+      "selected_features_by_fold.csv": "7e9b4ee1dd85b42f97e6ba47401407041ef690c4916ceeca48d69cae1b2a643e",
+      "runtime.csv": "4195776ba8ff5146214d3107fe7f4bbac08ec329cf740126e23ac2db2ad79b7b",
+      "pca_explained_variance.csv": "0de6efc7dc540a535426feb713a288b23817db4e8a761321b81e058ba57d4c65",
+      "split_digests.json": "960b983306b9dd191e6db33d45bc28cfc3d91356da8453ecaf2f78ef604da60a",
+      "manifest.json": "3df823f76089fbae15f5c0896f2e228cd328b69f42c7723cdd33cf98dfd97de6"
+    },
+    "/home/ginfolab/feature-selection-screening-v1-fold04": {
+      "metrics_by_candidate.csv": "fb36c2fa1de6c13d92026fb4647c84f8014eda03932115f37edc21e779aaf18d",
+      "selected_features_by_fold.csv": "6b3d34aa72f70db1e55fcc8273c444c736116ad69b955c01df70791015c2b43a",
+      "runtime.csv": "d0dcb23776555f3e0b343398160eab64d5a717f3691883404e954fe81f65ea72",
+      "pca_explained_variance.csv": "661fc2d1b78d2a6cd11aeffdd2f99b9b2f26e4c2feba2bf6d20211260860aa79",
+      "split_digests.json": "6add39fecdcc542d248f31829c98928c0a66d6529be53f51d94bb7f8432adf4c",
+      "manifest.json": "a3cad7c8e33e7d726473bcc9d20de28909105c26ccd05908a144f75533e4dbae"
+    }
+  },
+  "source_snapshot_copies": [
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1",
+      "path": "evidence/source_snapshots/original/metrics_by_candidate.csv",
+      "sha256": "c4d488fe2ee4b154434218e3a65cc85ad07954ae9742995021f1903e93c6163a"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1",
+      "path": "evidence/source_snapshots/original/selected_features_by_fold.csv",
+      "sha256": "57a8a72ce28d5153a947ee2a63e8a63d6feaa55c081a95f340f2abbaed7eb5f4"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1",
+      "path": "evidence/source_snapshots/original/runtime.csv",
+      "sha256": "c602e578efee83c94965e04d20a1c669f1d7a90e979bccd6220d5122b08d743f"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1",
+      "path": "evidence/source_snapshots/original/pca_explained_variance.csv",
+      "sha256": "fd9d13012d20dc7ddebd2284c8d3ce7c8d096c83101bc719a79742e7b499c7bc"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1",
+      "path": "evidence/source_snapshots/original/split_digests.json",
+      "sha256": "a2c926d90ba72b80c458efd77c77f92f6231b512b8ec8f7de59239435c42ec00"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold03",
+      "path": "evidence/source_snapshots/fold03/metrics_by_candidate.csv",
+      "sha256": "bda8a0a68e4d0c9db78da547d61a2a86435a68e04078f68c56d9d61bccafb821"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold03",
+      "path": "evidence/source_snapshots/fold03/selected_features_by_fold.csv",
+      "sha256": "7e9b4ee1dd85b42f97e6ba47401407041ef690c4916ceeca48d69cae1b2a643e"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold03",
+      "path": "evidence/source_snapshots/fold03/runtime.csv",
+      "sha256": "4195776ba8ff5146214d3107fe7f4bbac08ec329cf740126e23ac2db2ad79b7b"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold03",
+      "path": "evidence/source_snapshots/fold03/pca_explained_variance.csv",
+      "sha256": "0de6efc7dc540a535426feb713a288b23817db4e8a761321b81e058ba57d4c65"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold03",
+      "path": "evidence/source_snapshots/fold03/split_digests.json",
+      "sha256": "960b983306b9dd191e6db33d45bc28cfc3d91356da8453ecaf2f78ef604da60a"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold03",
+      "path": "evidence/source_snapshots/fold03/manifest.json",
+      "sha256": "3df823f76089fbae15f5c0896f2e228cd328b69f42c7723cdd33cf98dfd97de6"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold04",
+      "path": "evidence/source_snapshots/fold04/metrics_by_candidate.csv",
+      "sha256": "fb36c2fa1de6c13d92026fb4647c84f8014eda03932115f37edc21e779aaf18d"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold04",
+      "path": "evidence/source_snapshots/fold04/selected_features_by_fold.csv",
+      "sha256": "6b3d34aa72f70db1e55fcc8273c444c736116ad69b955c01df70791015c2b43a"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold04",
+      "path": "evidence/source_snapshots/fold04/runtime.csv",
+      "sha256": "d0dcb23776555f3e0b343398160eab64d5a717f3691883404e954fe81f65ea72"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold04",
+      "path": "evidence/source_snapshots/fold04/pca_explained_variance.csv",
+      "sha256": "661fc2d1b78d2a6cd11aeffdd2f99b9b2f26e4c2feba2bf6d20211260860aa79"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold04",
+      "path": "evidence/source_snapshots/fold04/split_digests.json",
+      "sha256": "6add39fecdcc542d248f31829c98928c0a66d6529be53f51d94bb7f8432adf4c"
+    },
+    {
+      "source": "/home/ginfolab/feature-selection-screening-v1-fold04",
+      "path": "evidence/source_snapshots/fold04/manifest.json",
+      "sha256": "a3cad7c8e33e7d726473bcc9d20de28909105c26ccd05908a144f75533e4dbae"
+    }
+  ],
+  "candidate_blockers": [
+    {
+      "fold": "fold01",
+      "horizon_minutes": 5,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold01",
+      "horizon_minutes": 10,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold01",
+      "horizon_minutes": 15,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold02",
+      "horizon_minutes": 5,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold02",
+      "horizon_minutes": 10,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold02",
+      "horizon_minutes": 15,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold03",
+      "horizon_minutes": 5,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold03",
+      "horizon_minutes": 10,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold03",
+      "horizon_minutes": 15,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold04",
+      "horizon_minutes": 5,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold04",
+      "horizon_minutes": 10,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    },
+    {
+      "fold": "fold04",
+      "horizon_minutes": 15,
+      "representation": "F3_boruta",
+      "method": "boruta",
+      "configuration": "{\"max_iter\":30,\"n_estimators\":100}",
+      "selector_blocker": "selector_not_converged_within_budget; only confirmed support was scored; tentative features excluded"
+    }
+  ],
+  "fitted_manifest_path": "/home/ginfolab/feature-selection-screening-v1-assembled-v6/fitted/fitted_manifest.json",
+  "fitted_manifest_sha256": "c0cfcf73495ca1209f0587d2458253bc2f229bf486fbd55ba61da8a904d8efed",
+  "historical_b0_availability": "NOT_EVALUATED",
+  "aggregate_artifacts": {
+    "REPORT.md": "ca3a321a21199f50919e8eafb4042f5d166daceb4127f8d28aa25d3a2daacff5",
+    "RESUMO.md": "5133eb07af620892a60cd7bf2daf57c0f732a8e78c9a03f1ba6612d4f1e6657e",
+    "boruta_features_by_fold.csv": "b302f5944bec31fb98a79a06b4f4f97ef6de1502c7cfff35f78b78c08d3102b6",
+    "candidate_choices_by_fold.json": "c047b2350d5ece739e9548bac6e245506b77606682c5fc4e3cc535e77bb2e8e5",
+    "figures/horizon_subset_comparison.png": "9a25609fbf8ca213574a43ce9f43e99d6c6cf6f89f926fbcb7d90bc312acfd65",
+    "figures/mcc_by_candidate.png": "039feab1deaaf9e4485c2353b47a7ae2d512400c7ae34c5c7754c9204b776c2e",
+    "figures/pca_explained_variance.png": "eec5003d6998ee8abf0305ef7f4d1c32f8650fa05ed3526015d2a200905f43b4",
+    "figures/selection_frequency.png": "0cac4a83070eb71c11a576f5fd64a009a873af07de859232f861f5b608144852",
+    "horizon_subset_comparison.csv": "3e34710f08a812c8b6779e615a06f43a2429a173ca5a063d23b49cb5e157262f",
+    "metrics_by_candidate.csv": "bd9ece5f855e4825b49bb8663528c00108d408dbdef7e06bc4138364fa2ae7bd",
+    "pca_explained_variance.csv": "780e7981725aef1a0065a9cff1267cd8d36f8d911a983223bef4209a60769ef7",
+    "runtime.csv": "6dc6e6dfb1c62036df347b07b803085c02cd7e3da6664df5300b7e480b60f4f4",
+    "selected_features_by_fold.csv": "d513c14d87180fdc9a089cd52e81847565fb7ad1d1d07c922a636932267db241",
+    "selection_stability.csv": "8dd5a3ae69450f19c7db6dabb23482efd687cc50d304b895f57fbf42400ac284",
+    "selection_stability_pairwise.csv": "f633d959b3c7ca06ba3f8187d477565bb91f5ea6b9b1a3c48e9ee8b55fc35938",
+    "split_digests.json": "16dcf416b9533a5c8756018bee75be2fa11945507ff0bba7744c49693701b7f6"
+  },
+  "audit_artifacts": {
+    "audit.json": "3bf58ce1ce23f23cb35fa943ad16e9bc294785dec7ec0c77ba7dac1001789d47",
+    "audit_details.json": "9443d64c09050d06802a3ba0288418c53448af1ef2c3033929a271043aec3e5f"
+  }
+}

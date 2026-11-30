@@ -1,0 +1,218 @@
+[
+  {
+    "fold": "fold01",
+    "horizon_minutes": 5,
+    "representation": "F3_mRMR",
+    "method": "mrmr",
+    "classifier": "logreg",
+    "configuration": "{\"k\":10,\"selector_target_minutes\":5}",
+    "validation_mcc": 0.5414964918137237
+  },
+  {
+    "fold": "fold01",
+    "horizon_minutes": 5,
+    "representation": "F2_MI_shared10",
+    "method": "mutual_information",
+    "classifier": "xgboost",
+    "configuration": "{\"k\":10,\"selector_target_minutes\":10}",
+    "validation_mcc": 0.5219206140420328
+  },
+  {
+    "fold": "fold01",
+    "horizon_minutes": 10,
+    "representation": "F2_MI_shared10",
+    "method": "mutual_information",
+    "classifier": "logreg",
+    "configuration": "{\"k\":30,\"selector_target_minutes\":10}",
+    "validation_mcc": 0.5137131067085953
+  },
+  {
+    "fold": "fold01",
+    "horizon_minutes": 10,
+    "representation": "F2_MI_shared10",
+    "method": "mutual_information",
+    "classifier": "xgboost",
+    "configuration": "{\"k\":10,\"selector_target_minutes\":10}",
+    "validation_mcc": 0.5019620888342254
+  },
+  {
+    "fold": "fold01",
+    "horizon_minutes": 15,
+    "representation": "F3_mRMR",
+    "method": "mrmr",
+    "classifier": "logreg",
+    "configuration": "{\"k\":10,\"selector_target_minutes\":15}",
+    "validation_mcc": 0.5141077818487816
+  },
+  {
+    "fold": "fold01",
+    "horizon_minutes": 15,
+    "representation": "F3_MI",
+    "method": "mutual_information",
+    "classifier": "xgboost",
+    "configuration": "{\"k\":10,\"selector_target_minutes\":15}",
+    "validation_mcc": 0.4721843144192363
+  },
+  {
+    "fold": "fold02",
+    "horizon_minutes": 5,
+    "representation": "F0",
+    "method": "none",
+    "classifier": "logreg",
+    "configuration": "{}",
+    "validation_mcc": 0.5158255036923521
+  },
+  {
+    "fold": "fold02",
+    "horizon_minutes": 5,
+    "representation": "F3_MI",
+    "method": "mutual_information",
+    "classifier": "xgboost",
+    "configuration": "{\"k\":10,\"selector_target_minutes\":5}",
+    "validation_mcc": 0.5124342033169942
+  },
+  {
+    "fold": "fold02",
+    "horizon_minutes": 10,
+    "representation": "F3_rfe",
+    "method": "rfe",
+    "classifier": "logreg",
+    "configuration": "{\"C\":1.0,\"k\":10}",
+    "validation_mcc": 0.4649588637494747
+  },
+  {
+    "fold": "fold02",
+    "horizon_minutes": 10,
+    "representation": "F3_mRMR",
+    "method": "mrmr",
+    "classifier": "xgboost",
+    "configuration": "{\"k\":10,\"selector_target_minutes\":10}",
+    "validation_mcc": 0.4663692160177972
+  },
+  {
+    "fold": "fold02",
+    "horizon_minutes": 15,
+    "representation": "F3_MI",
+    "method": "mutual_information",
+    "classifier": "logreg",
+    "configuration": "{\"k\":21,\"selector_target_minutes\":15}",
+    "validation_mcc": 0.4417028824420292
+  },
+  {
+    "fold": "fold02",
+    "horizon_minutes": 15,
+    "representation": "F3_rfe",
+    "method": "rfe",
+    "classifier": "xgboost",
+    "configuration": "{\"C\":1.0,\"k\":30}",
+    "validation_mcc": 0.4509798217438113
+  },
+  {
+    "fold": "fold03",
+    "horizon_minutes": 5,
+    "representation": "F3_MI",
+    "method": "mutual_information",
+    "classifier": "logreg",
+    "configuration": "{\"k\":10,\"selector_target_minutes\":5}",
+    "validation_mcc": 0.5572147500797366
+  },
+  {
+    "fold": "fold03",
+    "horizon_minutes": 5,
+    "representation": "F3_rfe",
+    "method": "rfe",
+    "classifier": "xgboost",
+    "configuration": "{\"C\":1.0,\"k\":10}",
+    "validation_mcc": 0.5405511508123775
+  },
+  {
+    "fold": "fold03",
+    "horizon_minutes": 10,
+    "representation": "F5_PCA",
+    "method": "pca",
+    "classifier": "logreg",
+    "configuration": "{\"n_components\":30}",
+    "validation_mcc": 0.4897722033722789
+  },
+  {
+    "fold": "fold03",
+    "horizon_minutes": 10,
+    "representation": "F3_l1",
+    "method": "l1",
+    "classifier": "xgboost",
+    "configuration": "{\"C\":0.01,\"max_iter\":1000,\"tol\":1e-08}",
+    "validation_mcc": 0.492604986088515
+  },
+  {
+    "fold": "fold03",
+    "horizon_minutes": 15,
+    "representation": "F5_PCA",
+    "method": "pca",
+    "classifier": "logreg",
+    "configuration": "{\"n_components\":10}",
+    "validation_mcc": 0.4890853799130227
+  },
+  {
+    "fold": "fold03",
+    "horizon_minutes": 15,
+    "representation": "F2_MI_shared10",
+    "method": "mutual_information",
+    "classifier": "xgboost",
+    "configuration": "{\"k\":10,\"selector_target_minutes\":10}",
+    "validation_mcc": 0.4836654551089276
+  },
+  {
+    "fold": "fold04",
+    "horizon_minutes": 5,
+    "representation": "F3_rfe",
+    "method": "rfe",
+    "classifier": "logreg",
+    "configuration": "{\"C\":1.0,\"k\":21}",
+    "validation_mcc": 0.5143017916818737
+  },
+  {
+    "fold": "fold04",
+    "horizon_minutes": 5,
+    "representation": "F3_mRMR",
+    "method": "mrmr",
+    "classifier": "xgboost",
+    "configuration": "{\"k\":30,\"selector_target_minutes\":5}",
+    "validation_mcc": 0.5164964545430272
+  },
+  {
+    "fold": "fold04",
+    "horizon_minutes": 10,
+    "representation": "F3_rfe",
+    "method": "rfe",
+    "classifier": "logreg",
+    "configuration": "{\"C\":1.0,\"k\":10}",
+    "validation_mcc": 0.4654790621223093
+  },
+  {
+    "fold": "fold04",
+    "horizon_minutes": 10,
+    "representation": "F3_rfe",
+    "method": "rfe",
+    "classifier": "xgboost",
+    "configuration": "{\"C\":1.0,\"k\":10}",
+    "validation_mcc": 0.4618642581381618
+  },
+  {
+    "fold": "fold04",
+    "horizon_minutes": 15,
+    "representation": "F2_MI_shared10",
+    "method": "mutual_information",
+    "classifier": "logreg",
+    "configuration": "{\"k\":10,\"selector_target_minutes\":10}",
+    "validation_mcc": 0.4683415231617729
+  },
+  {
+    "fold": "fold04",
+    "horizon_minutes": 15,
+    "representation": "F3_MI",
+    "method": "mutual_information",
+    "classifier": "xgboost",
+    "configuration": "{\"k\":30,\"selector_target_minutes\":15}",
+    "validation_mcc": 0.4650287331273202
+  }
+]
