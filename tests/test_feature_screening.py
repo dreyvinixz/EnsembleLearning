@@ -337,6 +337,7 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
     assert assembly.audit(output)["status"] == "FAIL"
     assert json.loads((output / "manifest.json").read_text())["fold_sources"]["fold03"] == str(sources[1])
     assert len(json.loads((output / "manifest.json").read_text())["consolidation_tool_sha256"]) == 4
+    assert "max_iter" in json.loads((output / "manifest.json").read_text())["pca_classifier_parameters"]["logreg"]
     wrapper.write_text("unexpected wrapper", encoding="utf-8")
     with pytest.raises(ValueError, match="Unexpected single-fold execution wrapper"):
         assembly.assemble(*sources, tmp_path / "rejected", inputs)

@@ -199,6 +199,10 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
             name: json.loads(json.dumps(make_classical_model(name, 42).get_params(deep=True), default=str))
             for name in ("logreg", "xgboost")
         },
+        "pca_classifier_parameters": {
+            name: json.loads(json.dumps(make_classical_model(name, 42)[-1].get_params(deep=True), default=str))
+            for name in ("logreg", "xgboost")
+        },
         "fold_sources": {fold: str(path) for fold, path in sources.items()},
         "source_snapshot_hashes": provenance, "fitted_manifest_path": str(fitted_manifest),
         "fitted_manifest_sha256": sha256(fitted_manifest),
