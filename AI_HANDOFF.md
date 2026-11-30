@@ -5,7 +5,8 @@
 - Branch: `feat/multiscale-feature-selection-v1`, sobre `24324476aa09c822090613a9f71aecef420b6864`. Commit de implementação `3abaf36` (`feat: add snapshot-bound multiscale feature selection`). Implementados contratos F0/F1 vinculados a hashes e ordem, integração da matriz explícita nos runners clássico walk-forward e neural, seis seletores/extrator (MI, mRMR, L1, RFE, Boruta e PCA), protocolo F0–F5 e testes sintéticos. PCA sequencial opera por candle, conserva tempo e máscara e zera slots ausentes após projeção.
 - Verificação local: suíte completa `pytest` passou com 80 passed e 7 skipped; `ruff check src tests` passou. Um teste opcional de PCA sequencial dependente de PyTorch foi pulado porque PyTorch não está instalado neste ambiente. Há avisos de depreciação do scikit-learn e de `Timedelta` nos testes/ambiente.
 - Limites: nenhum seletor foi ajustado em dados reais; a matriz F2–F5 não foi executada; junho não foi consultado; não houve escrita em BovDB/QuantBase. Disponibilidade histórica B0 continua `NOT_EVALUATED`, sem alegação de ganho experimental ou novidade DAME. A edição preexistente do usuário em `TASK.md` foi preservada e ficará fora do commit da tarefa.
-- Referências: `docs/feature-selection-protocol.md` e seção Task D em `docs/roadmap.md`. Push e CI remoto ainda pendentes; não iniciar Task E nem mesclar.
+- Publicação: PR #15 aberto para `main` em `https://github.com/dreyvinixz/EnsembleLearning/pull/15`. O head publicado no momento da abertura era `6780fa7`; quatro checks remotos (pytest/neural em dois workflows) estavam pendentes na última consulta. O checkout local acompanha `origin/feat/multiscale-feature-selection-v1`; `TASK.md` segue como modificação local não staged e fora do PR.
+- Referências: `docs/feature-selection-protocol.md` e seção Task D em `docs/roadmap.md`. Verificar os checks após o último push; não iniciar Task E nem mesclar.
 
 ## Integração de arquiteturas — 2026-11-23
 
