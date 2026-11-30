@@ -2,12 +2,14 @@
 
 Repositório de pesquisa para investigar como a qualidade e a discordância dos rótulos de tendência em 5, 10 e 15 minutos se relacionam com a generalização de modelos independentes, multitarefa e ensembles. O título e o nome DAME são provisórios.
 
-**Estado:** fase 0 com validador de dados, holdout cronológico e baseline independente executável; modelos GRU apenas definidos (não treinados). Sem dataset BovDB conectado, sem experimentos reais executados e sem resultados validados. A definição do B0 ainda precisa ser auditada.
+**Estado:** pesquisa em desenvolvimento, com protocolo WIN mensal de um contrato por mês e execuções exploratórias no servidor Linux. A matriz mensal de cinco baselines clássicos e 16 redes foi recuperada após correção do normalizador de inferência; ver o [relatório de auditoria](reports/monthly-v1-corrected/REPORT.md). A Fase 11 permanece parcial: a disponibilidade histórica de B0 não foi comprovada e o gate global de leakage está `NOT_EVALUATED`. Maio é validação de desenvolvimento; junho segue reservado e não foi acessado.
 
 ## Navegação
 
 - [Plano e etapas](docs/roadmap.md): sequência, critérios de passagem e pendências.
 - [Protocolo experimental](docs/protocol.md): hipóteses, comparação, avaliação temporal, métricas e inferência.
+- [Pré-validação dos modelos](docs/model-pre-validation.md): evidências aceitas, gates abertos e próximos passos.
+- [Correção da normalização neural](docs/neural-normalization-correction.md): falha, recuperação e impacto quantitativo.
 - [Dados e rótulos](docs/data-contract.md): proveniência, disponibilidade temporal e referência independente.
 - [Métodos](docs/methods.md): controles, ensembles, DAME e ablações.
 - [Matriz de experimentos](experiments/experiment-matrix.csv): escopo proposto e status.

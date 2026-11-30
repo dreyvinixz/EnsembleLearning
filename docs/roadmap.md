@@ -98,3 +98,24 @@ A matriz pós-refit e o bootstrap pareado estão em `reports/stage12/refit-2026-
 Os ensembles usam probabilidades pós-refit: pesos uniformes em Voting/Seed Ensemble; metamodelo cronológico treinado apenas em folds OOF anteriores para Stacking; Logistic Regression com blocos móveis de cinco sessões para Block Bagging. Maio é somente validação e junho não foi acessado. ICs pareados usam 5.000 bootstraps por sessão sem correção de multiplicidade; resultados são exploratórios. Ver `docs/protocol.md` e os relatórios por método.
 
 Figuras de MCC e acurácia na mesma população OOF março–abril e validação de maio estão em `figures/stage12-mcc-2026-11-23.png` e `figures/stage12-accuracy-2026-11-23.png`, com PDFs vetoriais e dados/manifesto em `reports/stage12/paired-metrics-2026-11-23/`.
+
+## Correção do normalizador e critérios da Fase 11 — 2026-11-30
+
+A auditoria posterior encontrou incompatibilidade entre o normalizador usado
+no refit e o aplicado na inferência externa. A correção foi implementada e as
+16 execuções mensais foram recuperadas por inferência dos checkpoints, sem
+retreinamento. A reprodução das probabilidades originais teve erro máximo 0;
+saídas corrigidas e agregados ficaram em raízes separadas e os resultados
+históricos foram preservados. Ver o relatório auditável em
+`reports/monthly-v1-corrected/REPORT.md`.
+
+A Fase 11 permanece **parcial**, portanto a tarefa ainda não atende todos os
+critérios de aceitação. O gate `no_leakage_violation` está
+`NOT_EVALUATED`: o horário de disponibilidade B0 às 18:02 é simulado, não
+observado historicamente. Também faltam curvas diagnósticas por época com
+métricas comparáveis de treino interno e validação interna; os diagnósticos de
+checkpoints disponíveis são descritivos. Ainda não foram produzidos nesta
+auditoria o paired max-T corrigido nem a comparação legada atualizada, e o CI
+remoto deve ser conferido após publicação. Nenhuma dessas lacunas pode ser
+preenchida inferindo evidência ausente. Junho continua inacessível e a branch
+experimental não deve ser mesclada automaticamente.

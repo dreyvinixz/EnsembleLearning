@@ -298,9 +298,98 @@ every change; do not push results invented from synthetic fixtures.
 
 ## Resultados da reexecução WIN mensal v1
 
+**Investigação aberta:** revisão posterior identificou inconsistência entre a
+normalização do refit e da inferência externa. As métricas neurais históricas
+abaixo estão sob suspeita e não devem ser usadas para seleção até recuperação
+e validação. A correção do runner está em andamento; não confundir essa falha
+de pré-processamento com prova de vazamento de dados.
+
+Em inspeção somente leitura no Linux, os 16 experimentos mensais e 16 legados
+pós-refit têm, respectivamente, 12 checkpoints `refit_best` por execução
+Independent e 4 por execução MTL; todos os checkpoints inspecionados possuem
+um campo `normalizer` não vazio. Isso não verifica sua correspondência com as
+previsões originais nem a compatibilidade dos demais metadados. O teste
+sintético de regressão falhou no modo refit no código original (sem refit
+passou) e ambos passaram com a correção local. A recuperação e seu inventário
+detalhado continuam pendentes.
+Os commits registrados nos manifestos mensais (`201e09d`) e legados
+(`6fa1ea6`) foram inspecionados no Git: ambos constroem o dataset de previsão
+com `normalizer` interno. Para execuções com refit comprovado, essa é evidência
+do caminho defeituoso, não apenas associação por arquitetura. O impacto por
+execução ainda depende de recuperar e comparar as probabilidades.
+Inventário agregado em `/tmp/ensemble-normalizer-test-v1/inventory.csv`:
+32 execuções, 256 checkpoints (128 por hash de snapshot), todos com campo de
+normalizador presente e `test_june_accessed=false` no manifesto. Contagens por
+execução: 16 × 12 Independent e 16 × 4 MTL. A contagem e presença não validam
+os valores dos normalizadores nem a reprodução das previsões.
+Recuperação piloto MLP seed 42: Independent e MTL reproduziram as previsões
+originais com erro máximo 0,0; reexecuções corrigidas completas coincidiram com
+as probabilidades corrigidas recuperadas em 105.297 chaves cada, erro máximo
+0,0. Tolerância definida antes da reprodução: 1e-5. Referências em
+`/tmp/ensemble-normalizer-test-v1/reference-runs/` não têm commit Git por
+serem executadas em cópia isolada; SHA-256 do `neural_training.py` usado é
+`652ad4a501d960bec0a83e266d2c835321a8524814d9d5f67e152a4bbfe9d340`, igual
+ao arquivo local no momento da verificação. Script de recuperação SHA-256
+`7464dd66a077ea5de8436ff9fe5c218acf99e511c8503bb2514f90f2e0f2e5d9`.
+Faltam testes adicionais e validação por execução antes de tratar a matriz
+completa como recuperada.
+O lote de recuperação mensal parou em `EXP_313E6B5DA9` (LSTM Independent,
+seed 43): erro máximo de reprodução antiga `0.0004646778106689453`, acima da
+tolerância prévia `1e-5`. Quatro execuções anteriores ao erro têm saídas em
+`/home/ginfolab/ensemble-monthly-v1-ZC7osGrG/repo/results/monthly-v1-normalizer-corrected/`;
+nenhuma conclusão de validade global. Não prosseguir com o lote ou métricas
+corrigidas até investigar determinismo, versões, configuração de hardware e
+identidade dos checkpoints. Preservar todas as saídas e fontes existentes.
+A repetição após aplicar ao script de recuperação `_seed`, cuDNN determinístico
+e configuração TF32 registrada no experimento reproduziu a execução LSTM
+Independent seed 43 com erro máximo 0,0. Isso aponta para a diferença de
+configuração de inferência como causa da falha observada; a tolerância 1e-5
+não foi alterada. A execução bem-sucedida está em
+`/tmp/ensemble-normalizer-test-v1/retry-deterministic-lstm43/`.
+
 - Na branch `research/win-monthly-baselines-v1` foram executados cinco baselines e 16 redes (MLP/CNN1D/LSTM/GRU × Independent/MTL × seeds 42/43). Cada método tem 105.297 previsões; auditoria das 21 fontes confirmou as mesmas chaves e `y_true` nas âncoras esperadas e `test_june_accessed=false` em todos os manifestos. Snapshot SHA-256 `f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff`.
 - Baselines: Majority 5,14 s; Logistic Regression 9,96 s; Random Forest 67,65 s; HistGradientBoosting 6,88 s; XGBoost 7,30 s. LR reproduz seed/configuração histórica; demais usam parâmetros fixos documentados em `docs/plano-baselines-win-mensal-v1.md`; sem busca em maio/junho.
 - Max-T pareado por sessão, 5.000 draws seed 42, 21 métodos por família: `results/monthly-v1/paired/max-t.csv` e manifesto no Linux. Tabelas/figuras em `results/monthly-v1/summary-v2/` incluem MCC, accuracy e curvas internas. Resumo das redes é média descritiva das duas seeds; resultados OOF fev–abr são separados de validação maio.
+
+### Correção do normalizador e estado de aceitação — 2026-11-30
+
+- Corrigido o pré-processamento de inferência: o refit usa o normalizador
+  ajustado no bloco completo permitido; sem refit, usa o normalizador do treino
+  interno. Checkpoints agora validam ordem de features, parâmetros numéricos e
+  hash determinístico. Testes de regressão cobrem os dois modos e a divergência
+  entre normalizadores em fixture sintética.
+- Inventário verificável: 32 execuções (16 mensais e 16 legadas), 256
+  checkpoints refit; 128 checkpoints mensais foram recuperados por inferência
+  em 16 runs, sem treinamento. A reprodução das probabilidades antigas teve
+  erro máximo 0, as chaves e `y_true` coincidiram e cada execução corrigida
+  contém 105.297 previsões. Resultados originais não foram sobrescritos.
+- Auditoria quantitativa: 96 contrastes pareados run×horizonte×partição,
+  bootstrap por sessão com 5.000 amostras (seed 42) e ajuste de Holm. As
+  variações de MCC foram mistas; não há evidência de melhora geral. Um contraste
+  isolado sobreviveu Holm, conforme detalhado em
+  `reports/monthly-v1-corrected/REPORT.md`.
+- Testes reais de invariância temporal do gerador de features passaram. O gate
+  agregado de ausência de leakage permanece `NOT_EVALUATED`, pois a
+  disponibilidade histórica dos rótulos B0 às 18:02 não foi observada; não
+  apresentar a hipótese simulada como fato.
+- Fase 11 ainda parcial: faltam métricas diagnósticas internas por época para
+  curvas válidas, paired max-T corrigido, atualização da comparação legado-
+  mensal e confirmação do CI remoto depois do push. Diagnósticos de checkpoints
+  não substituem curvas por época. A suíte isolada Linux passou (`91 passed`,
+  54 avisos de depreciação); Ruff nos arquivos ativos/alterados, compileall e
+  `git diff --check` passaram. Varredura de todos os scripts históricos tem 17
+  apontamentos em arquivos não alterados.
+- Agregados e figuras locais em `reports/monthly-v1-corrected/` e
+  `figures/monthly-v1-corrected/`; checkpoints e previsões individuais não
+  foram copiados para o repositório. Os diretórios de resultados do servidor
+  original e da recuperação permanecem separados. Nenhum dado de junho foi
+  consultado; sem DAME e sem merge.
+- Documentação canônica atualizada em README, protocolo, implementação,
+  roadmap, handoff e novos documentos de pré-validação/correção neural.
+- Commits locais desta rodada: `cdfcae9` (normalização e regressão), `b92c262`
+  (recuperação e auditorias). Falta commit do relatório/agregados e push desta
+  rodada; após publicar, conferir CI remoto. Continuar mantendo abertas as
+  pendências de evidência descritas acima.
 - Comparação LR legado vs mensal: previsões completas 170.100 vs 105.297; 105.297 chaves comuns, 61,9% do legado e 100% da população mensal; `y_true` igual na interseção. MCC comum legado→mensal: 5m 0,5240→0,5134; 10m 0,4783→0,4513; 15m 0,4587→0,4274. Artefatos `legacy-comparison/` no Linux. Métricas das populações completas mantidas distintas; não interpretar a diferença como efeito causal isolado do protocolo.
 - Estes são resultados exploratórios de classificação B0. A disponibilidade pós-sessão é simulada e não observada historicamente; não há inferência de PnL nem evidência confirmatória. Junho segue bloqueado; DAME e benchmarks externos não foram executados.
 - Validação final local: 21 testes direcionados passaram; Ruff nos quatro scripts novos e dois testes passou. Linux `pip check` está limpo. `summary-v2/` contém tabelas e PNG/PDF (MCC, accuracy, curvas internas); `legacy-comparison/` contém interseção e métricas completas/comuns. Os manifests e hashes dos artefatos estão ao lado dos resultados no host.

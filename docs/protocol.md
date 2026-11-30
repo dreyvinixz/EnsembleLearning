@@ -79,6 +79,25 @@ cronológicas são condicionais a essa hipótese conservadora, que não equivale
 timestamps históricos observados. Features e timestamp de fechamento precisam
 continuar vinculados ao manifesto auditado.
 
+## Correção do pré-processamento neural — 2026-11-30
+
+Foi corrigida uma divergência no protocolo de inferência pós-refit. O modelo
+refitado em todo o bloco de treino permitido agora recebe features transformadas
+pelo normalizador ajustado nesse mesmo bloco. No modo sem refit, modelo e
+inferência usam o normalizador do treino interno. Em ambos os modos, o OOF e a
+avaliação externa não participam do ajuste do pré-processador. A compatibilidade
+de checkpoint valida ordem de features, parâmetros numéricos, escala positiva e
+hash determinístico; detalhes e resultados estão em
+`docs/neural-normalization-correction.md`.
+
+As 16 execuções mensais foram recuperadas dos checkpoints existentes, sem
+retreinamento, preservando resultados anteriores. A reprodução das
+probabilidades originais teve erro máximo 0, com as mesmas chaves e `y_true`.
+O impacto corrigido foi misto e exploratório; não constitui evidência de ganho
+geral. A disponibilidade de B0 às 18:02 continua sendo uma hipótese simulada.
+Logo, o gate agregado de ausência de leakage permanece
+`NOT_EVALUATED`, e os resultados não são confirmatórios nem indicam PnL.
+
 ## Pergunta e hipóteses
 
 Como qualidade, consistência e discordância dos rótulos multiescala influenciam generalização e comparação entre estratégias? H1: a diferença de desempenho entre métodos varia com a estratégia de rotulagem (interação, sem direção presumida). H2: MTL pode apresentar transferência positiva ou negativa por horizonte. H3: combinação adaptativa pode melhorar uma métrica pré-especificada em relação a controles simples. São hipóteses, não resultados; definir estimandos, métrica principal e limiares antes do teste.

@@ -232,6 +232,24 @@ sequências ou treinador neural. A execução de testes usa dados sintéticos.
 6. Investigar DAME somente após evidência e revisão de originalidade.
 7. Calibração, inferência pareada por pregão, ablações e robustez externa.
 
+## Estado atualizado: normalização e auditoria WIN mensal — 2026-11-30
+
+O estado histórico descrito nas seções anteriores foi atualizado: o pipeline
+neural causal e a matriz de 16 execuções já existem e foram executados na
+população WIN mensal. Uma incompatibilidade entre normalização do refit e
+inferência externa foi corrigida; a correção e recuperação estão em
+`docs/neural-normalization-correction.md`. Os resultados originais foram
+preservados e as novas saídas corrigidas foram produzidas em diretório distinto
+no servidor Linux.
+
+Os agregados auditados incluem cinco baselines e 16 runs neurais, mas não
+autorizam seleção final. A correção produziu mudanças de MCC positivas e
+negativas. O gate histórico de disponibilidade de rótulos continua
+`NOT_EVALUATED`, pois a liberação simulada às 18:02 não foi observada. Não há
+curvas internas por época recuperáveis dos checkpoints antigos; diagnósticos
+de checkpoints são apenas descritivos. Consulte
+`docs/model-pre-validation.md` para o status dos critérios e pendências.
+
 ## Resultados Stage 12 após refit — 2026-11-23
 
 A matriz nova de 16 execuções e a auditoria pareada estão documentadas em `reports/stage12/refit-2026-11-23/`. Todas as execuções produziram 170.100 previsões, com igualdade completa de população e classes em relação ao baseline. A avaliação reporta MCC médio sobre duas seeds; não há vencedor global. OOF contém 44.702 observações por escala em 59 sessões, e maio 11.998 por escala em 17 sessões. Foram usados 5.000 bootstraps pareados de sessão, sem correção de multiplicidade; portanto, conclusões continuam exploratórias. Junho não foi acessado.
