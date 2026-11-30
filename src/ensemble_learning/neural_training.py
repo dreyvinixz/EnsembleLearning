@@ -22,10 +22,10 @@ from torch.utils.data import DataLoader, Dataset
 
 from ensemble_learning import HORIZONS
 from ensemble_learning.contracts import (
-    feature_columns,
     latest_label_confirmation,
     validate_sequence_frame,
 )
+from ensemble_learning.feature_contract import contract_for_snapshot, explicit_feature_matrix
 from ensemble_learning.sequence_models import (
     NEURAL_ARCHITECTURES,
     IndependentSequenceClassifier,
@@ -37,7 +37,7 @@ from ensemble_learning.tracking import (
     classification_metrics,
     walk_forward_folds,
 )
-from ensemble_learning.validation import validate_feature_allowlist, validate_label_availability
+from ensemble_learning.validation import validate_label_availability
 
 STRATEGIES = ("independent", "mtl")
 
@@ -633,8 +633,10 @@ def run_neural_experiment(
     dates = frame.session_date.astype(str)
     if dates.min() < "2026-01-01" or dates.max() > "2026-05-31":
         raise ValueError("Neural development input must contain Jan-May 2026 only; June is reserved")
-    columns = feature_columns(frame)
-    validate_feature_allowlist(columns, columns)
+    contract = contract_for_snapshot(
+        Path(data_path), manifest=Path(__file__).resolve().parents[2] / "reports/win_f1_v2/manifest.json"
+    )
+    columns = list(explicit_feature_matrix(frame, contract).columns)
     target_columns = [f"y_{horizon}m" for horizon in HORIZONS]
     if not frame[target_columns].notna().all(axis=1).any():
         raise ValueError("No common complete B0 target rows exist for the three scales")
@@ -815,6 +817,8 @@ def run_neural_experiment(
             "architecture": architecture, "strategy": strategy, "seed": seed,
             "window_minutes": window_minutes, "minimum_observed_candles": min_observed,
             "first_decision_local": "10:00", "features": columns,
+            "feature_contract_id": contract.contract_id,
+            "feature_contract_snapshot_sha256": contract.snapshot_sha256,
             "mask_channel": "1 if source candle observed in slot, otherwise 0",
             "horizons": list(HORIZONS), "hidden_size": hidden_size,
             "epochs": epochs, "early_stopping_patience": patience,

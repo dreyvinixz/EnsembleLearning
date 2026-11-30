@@ -124,3 +124,11 @@ experimental não deve ser mesclada automaticamente.
 ## Consolidação F0 corrigido — 2026-11-30
 
 A rodada diagnóstica separada concluiu 16 execuções e produziu curvas internas por época; o max-T pareado corrigido para 21 métodos também foi calculado. Os agregados, figuras e detalhes estão em `reports/monthly-v1-corrected/REPORT.md`. A disponibilidade histórica real de B0 permanece `NOT_EVALUATED`; verificações causais e temporais são condicionais às hipóteses documentadas. A divergência legada de 174.189 versus 170.100 previsões permanece no backlog, sem substituir o histórico. O CI do commit anterior `2f7f7a8` passou; conferir o commit final após publicação.
+
+## Task D — seleção e extração multiescala — 2026-11-30
+
+A implementação inicial está isolada na branch `feat/multiscale-feature-selection-v1`, derivada do commit `24324476aa09c822090613a9f71aecef420b6864`. `feature_contract.py` vincula F0 ao hash do snapshot e preserva sua ordem histórica; F1 exige hash do CSV, hash do manifesto confiável, correspondência do snapshot e allowlist ordenada. A entrada dos runners clássico walk-forward e neural usa essa matriz explícita e rejeita datas de junho, atributos ausentes/adicionais ou duplicados e nomes retrospectivos/alvos.
+
+`feature_selection.py` oferece Mutual Information, mRMR, L1 Logistic Regression, RFE, Boruta e PCA com imputação e ajuste apenas dentro de `fit`; as transformações são congeladas. PCA mantém o eixo temporal e o canal de máscara. O protocolo em `docs/feature-selection-protocol.md` define F0–F5, parâmetros iniciais e orçamento futuro. Isso é implementação e teste sintético, não resultado experimental: nenhum seletor ou classificador foi ajustado em snapshot real, nenhuma matriz F2–F5 foi executada e junho não foi consultado. A evidência histórica de disponibilidade B0 continua `NOT_EVALUATED`.
+
+Validação local em Windows: `pytest -q` com basetemp no workspace passou (80 passed, 7 skipped); `ruff check src tests` passou. O teste sintético de PCA sequencial foi pulado porque PyTorch opcional não está instalado neste ambiente. CI remoto do commit publicado ainda precisa ser conferido.
