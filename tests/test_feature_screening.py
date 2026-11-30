@@ -41,6 +41,8 @@ def test_summary_records_each_feature_and_fold_local_tiebreak(tmp_path, monkeypa
     assert stability.loc["x_a", "selection_frequency"] == 1.0
     assert stability.loc["x_b", "selection_frequency"] == 0.5
     assert stability.loc["x_a", "cross_fold_mean_jaccard"] == pytest.approx(1 / 3)
+    pairwise = pd.read_csv(tmp_path / "selection_stability_pairwise.csv")
+    assert pairwise.loc[0, "jaccard"] == pytest.approx(1 / 3)
     choices = json.loads((tmp_path / "candidate_choices_by_fold.json").read_text())
     assert json.loads(choices[0]["configuration"]) == {"k": 1}
 

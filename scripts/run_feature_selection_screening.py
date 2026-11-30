@@ -457,7 +457,7 @@ def run(output: Path):
     }
     for relative in (
         "REPORT.md", "metrics_by_candidate.csv", "selected_features_by_fold.csv",
-        "selection_stability.csv", "pca_explained_variance.csv",
+        "selection_stability.csv", "selection_stability_pairwise.csv", "pca_explained_variance.csv",
         "candidate_choices_by_fold.json", "runtime.csv", "split_digests.json",
         "horizon_subset_comparison.csv", "figures/mcc_by_candidate.png",
         "figures/selection_frequency.png", "figures/pca_explained_variance.png",
@@ -476,12 +476,24 @@ def build_summaries(output: Path):
     selection_keys = ["fold", "horizon_minutes", "representation", "method", "configuration"]
     selections = selections.drop_duplicates(selection_keys).copy()
     stability = []
+    pairwise_stability = []
     for (horizon, representation, method, config), group in selections.groupby(
         ["horizon_minutes", "representation", "method", "configuration"], sort=True
     ):
         supports = {row.fold: set(row.features_list) for _, row in group.iterrows()}
         folds = sorted(supports)
         pairwise = [jaccard(supports[a], supports[b]) for i, a in enumerate(folds) for b in folds[i + 1:]]
+        for i, left in enumerate(folds):
+            for right in folds[i + 1:]:
+                pairwise_stability.append({
+                    "horizon_minutes": horizon, "representation": representation,
+                    "method": method, "configuration": config,
+                    "fold_left": left, "fold_right": right,
+                    "left_support": len(supports[left]), "right_support": len(supports[right]),
+                    "intersection": len(supports[left] & supports[right]),
+                    "union": len(supports[left] | supports[right]),
+                    "jaccard": jaccard(supports[left], supports[right]),
+                })
         union_features = sorted(set().union(*supports.values())) if supports else []
         defined_pairwise = [value for value in pairwise if value is not None]
         for feature in union_features:
@@ -495,6 +507,7 @@ def build_summaries(output: Path):
                 "n_folds": len(supports),
             })
     pd.DataFrame(stability).to_csv(output / "selection_stability.csv", index=False)
+    pd.DataFrame(pairwise_stability).to_csv(output / "selection_stability_pairwise.csv", index=False)
     choices = []
     eligible = metrics.loc[(metrics.status == "ok") & metrics.validation_mcc.notna()].copy()
     eligible["candidate_id"] = (
