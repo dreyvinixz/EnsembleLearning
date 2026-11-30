@@ -567,6 +567,12 @@ def write_report(output, metrics, choices):
         "A escolha é exploratória e não estabelece generalização ou rentabilidade em operações.",
         ("F2 compartilha o ranking MI do alvo de 10 minutos; F3 é específico por alvo; "
         "F4 usa a média dos rankings normalizados; F5 usa PCA sem alvo."),
+        ("Os tempos de seletores compartilhados aparecem em cada candidato que os reutiliza e não devem ser somados. "
+        "Em F4, o tempo zero não inclui os três ajustes MI reutilizados, cujos tempos constam em F3; "
+        "o tempo da média dos rankings não foi medido separadamente."),
+        ("O estado de convergência registrado para RFE cobre seu estimador final; "
+        "as iterações intermediárias não foram registradas individualmente."),
+        "Em F5, os classificadores recebem componentes já padronizados pelo PCA, sem segundo StandardScaler.",
         "Quando disponível, `boruta_features_by_fold.csv` registra atributos confirmados, rejeitados e tentativos.",
         "Os hashes das fontes e dos objetos ajustados estão em `manifest.json`.", "",
     ])
@@ -581,19 +587,41 @@ def plot_outputs(output, metrics, selections):
     figures = output / "figures"
     figures.mkdir(exist_ok=True)
     valid = metrics.loc[metrics.status == "ok"].copy()
-    valid["candidate"] = valid.representation + " " + valid.configuration
-    fig, ax = plt.subplots(figsize=(16, 7))
-    valid.boxplot(column="validation_mcc", by="candidate", rot=80, ax=ax)
-    fig.suptitle(""); ax.set_title("Internal validation MCC by configuration"); fig.tight_layout()
+    def candidate_label(row):
+        config = json.loads(row.configuration)
+        representation = row.representation.replace("_MI_shared10", " MI 10m")
+        representation = representation.replace("_MI_average_rank", " MI média")
+        representation = representation.replace("_", " ")
+        if "k" in config:
+            representation += f" k={config['k']}"
+        if "C" in config and row.method == "l1":
+            representation += f" C={config['C']}"
+        if "n_components" in config:
+            representation += f" n={config['n_components']}"
+        if "selector_target_minutes" in config and row.representation.startswith("F3"):
+            representation += f" alvo={config['selector_target_minutes']}m"
+        return representation
+
+    valid["candidate"] = valid.apply(candidate_label, axis=1)
+    fig, ax = plt.subplots(figsize=(12, max(7, valid.candidate.nunique() * 0.32)))
+    valid.boxplot(column="validation_mcc", by="candidate", vert=False, ax=ax)
+    fig.suptitle("")
+    ax.set_title("MCC de validação interna por configuração\nDistribuição entre folds, horizontes e classificadores")
+    ax.set_xlabel("MCC")
+    ax.set_ylabel("")
+    fig.tight_layout()
     fig.savefig(figures / "mcc_by_candidate.png", dpi=160); plt.close(fig)
     stability = pd.read_csv(output / "selection_stability.csv")
-    stability.loc[stability.feature.str.startswith("x_")].groupby("feature").selection_frequency.mean().sort_values(
+    selected_stability = stability.loc[
+        stability.feature.str.startswith("x_") & ~stability.representation.isin(["F0", "F1", "F5_PCA"])
+    ]
+    selected_stability.groupby("feature").selection_frequency.mean().sort_values(
         ascending=False
     ).head(25).plot.bar(
         figsize=(11, 5)
     )
-    plt.ylabel("Mean fold selection frequency")
-    plt.title("Feature selection frequency across candidate supports"); plt.tight_layout()
+    plt.ylabel("Frequência média entre folds")
+    plt.title("Frequência de seleção nos candidatos F2–F4"); plt.tight_layout()
     plt.savefig(figures / "selection_frequency.png", dpi=160); plt.close()
     variance = pd.read_csv(output / "pca_explained_variance.csv")
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -623,9 +651,27 @@ def plot_outputs(output, metrics, selections):
             })
     pd.DataFrame(rows).to_csv(output / "horizon_subset_comparison.csv", index=False)
     if rows:
-        pd.DataFrame(rows).set_index("fold")[["5m_10m", "5m_15m", "10m_15m"]].plot.bar(figsize=(10, 5))
-        plt.ylabel("Jaccard similarity"); plt.tight_layout()
-        plt.savefig(figures / "horizon_subset_comparison.png", dpi=160); plt.close()
+        table = pd.DataFrame(rows)
+        table = table.loc[table.representation.str.startswith("F3")]
+        pairs = ["5m_10m", "5m_15m", "10m_15m"]
+        averaged = table.groupby(["representation", "method", "configuration"], sort=True)[pairs].mean()
+        labels = [candidate_label(pd.Series({"representation": rep, "method": method, "configuration": cfg}))
+                  for rep, method, cfg in averaged.index]
+        values = averaged.to_numpy(float)
+        fig, ax = plt.subplots(figsize=(8, max(4, len(labels) * 0.38)))
+        plot = ax.imshow(values, vmin=0, vmax=1, cmap="Blues", aspect="auto")
+        ax.set_xticks(range(3), ["5m × 10m", "5m × 15m", "10m × 15m"])
+        ax.set_yticks(range(len(labels)), labels)
+        ax.set_title("Similaridade Jaccard entre horizontes — F3\nMédia dos folds disponíveis")
+        for y in range(len(labels)):
+            for x in range(3):
+                value = values[y, x]
+                ax.text(x, y, f"{value:.2f}" if np.isfinite(value) else "—", ha="center", va="center",
+                        color="white" if np.isfinite(value) and value > 0.6 else "black")
+        fig.colorbar(plot, ax=ax, label="Jaccard", fraction=0.046, pad=0.04)
+        fig.tight_layout()
+        fig.savefig(figures / "horizon_subset_comparison.png", dpi=160)
+        plt.close(fig)
 
 
 def main():
