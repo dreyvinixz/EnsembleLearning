@@ -188,6 +188,9 @@ def test_screening_audit_checks_matrix_keys_and_fitted_hashes(tmp_path):
     rows[0]["train_key_sha256"] = "wrong"
     pd.DataFrame(rows).to_csv(metrics, index=False)
     assert any("inconsistent train_key_sha256" in x for x in audit(tmp_path)["failures"])
+    rows[0]["train_key_sha256"] = "train"
+    pd.DataFrame([*rows, rows[0]]).to_csv(metrics, index=False)
+    assert any("incomplete classifiers" in x for x in audit(tmp_path)["failures"])
 
 
 def test_consolidation_checks_source_hash_and_preserves_original(tmp_path, monkeypatch):

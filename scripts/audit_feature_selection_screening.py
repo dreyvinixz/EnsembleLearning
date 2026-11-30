@@ -41,9 +41,12 @@ def audit_grid(metrics: pd.DataFrame, folds=("fold01", "fold02", "fold03", "fold
                     failures.append(f"{fold}/{horizon}/{representation}: expected {configs} configurations")
                 for config, candidate in rows.groupby("configuration"):
                     if set(candidate.status) == {"blocked"}:
+                        if len(candidate) != 1:
+                            failures.append(f"{fold}/{horizon}/{representation}/{config}: duplicate blockers")
                         if "blocker" not in candidate or candidate.blocker.isna().any():
                             failures.append(f"{fold}/{horizon}/{representation}/{config}: missing blocker")
-                    elif set(candidate.classifier) != {"logreg", "xgboost"} or set(candidate.status) != {"ok"}:
+                    elif (len(candidate) != 2 or set(candidate.classifier) != {"logreg", "xgboost"}
+                          or set(candidate.status) != {"ok"}):
                         failures.append(f"{fold}/{horizon}/{representation}/{config}: incomplete classifiers")
     return failures
 
