@@ -221,6 +221,25 @@ def test_consolidation_checks_source_hash_and_preserves_original(tmp_path, monke
     sys.modules.pop("consolidate_feature_screening", None)
 
 
+def test_fold_assembly_refuses_existing_or_nested_destination(tmp_path, monkeypatch):
+    import importlib
+    import sys
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    module = importlib.import_module("assemble_feature_screening_folds")
+    source = tmp_path / "source"
+    source.mkdir()
+    fold03 = tmp_path / "fold03"
+    fold04 = tmp_path / "fold04"
+    with pytest.raises(ValueError, match="Destination must be new"):
+        module.assemble(source, fold03, fold04, source / "nested", source)
+    with pytest.raises(ValueError, match="Destination must be new"):
+        module.assemble(source, fold03, fold04, source, source)
+    assert list(source.iterdir()) == []
+    sys.modules.pop("assemble_feature_screening_folds", None)
+
+
 def development_context():
     rows = []
     current = date(2026, 1, 2)

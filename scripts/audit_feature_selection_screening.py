@@ -27,13 +27,9 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def audit(output: Path) -> dict:
+def audit_grid(metrics: pd.DataFrame, folds=("fold01", "fold02", "fold03", "fold04")) -> list[str]:
     failures = []
-    missing = [name for name in REQUIRED if not (output / name).is_file()]
-    if missing:
-        return {"status": "INCOMPLETE", "missing_files": missing, "failures": []}
-    metrics = pd.read_csv(output / "metrics_by_candidate.csv")
-    for fold in ("fold01", "fold02", "fold03", "fold04"):
+    for fold in folds:
         for horizon in (5, 10, 15):
             group = metrics.loc[(metrics.fold == fold) & (metrics.horizon_minutes == horizon)]
             for key in ("n_train", "n_validation", "train_key_sha256", "validation_key_sha256"):
@@ -49,6 +45,15 @@ def audit(output: Path) -> dict:
                             failures.append(f"{fold}/{horizon}/{representation}/{config}: missing blocker")
                     elif set(candidate.classifier) != {"logreg", "xgboost"} or set(candidate.status) != {"ok"}:
                         failures.append(f"{fold}/{horizon}/{representation}/{config}: incomplete classifiers")
+    return failures
+
+
+def audit(output: Path) -> dict:
+    missing = [name for name in REQUIRED if not (output / name).is_file()]
+    if missing:
+        return {"status": "INCOMPLETE", "missing_files": missing, "failures": []}
+    metrics = pd.read_csv(output / "metrics_by_candidate.csv")
+    failures = audit_grid(metrics)
     manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
     for relative, expected in manifest.get("aggregate_artifacts", {}).items():
         path = output / relative
