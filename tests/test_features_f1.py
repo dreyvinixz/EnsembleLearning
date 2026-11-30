@@ -33,6 +33,38 @@ def test_formula_values_and_warmup():
     assert result.loc[20, "x_cci_14"] == pytest.approx(6.5 / (0.015 * 3.5))
 
 
+def test_exponential_macd_bollinger_and_directional_formulas():
+    source = market()
+    result = make_f1_features(source)
+    close = source.close.to_numpy()
+
+    def ema(values, alpha):
+        series = [values[0]]
+        for value in values[1:]:
+            series.append(alpha * value + (1 - alpha) * series[-1])
+        return np.array(series)
+
+    ema5 = ema(close, 2 / 6)
+    macd = ema(close, 2 / 13) - ema(close, 2 / 27)
+    signal = ema(macd[25:], 2 / 10)
+    pos = 70
+    assert result.loc[pos, "x_ema_distance_5"] == pytest.approx(close[pos] / ema5[pos] - 1)
+    assert result.loc[pos, "x_macd_line"] == pytest.approx(macd[pos] / close[pos])
+    assert result.loc[pos, "x_macd_signal"] == pytest.approx(signal[pos - 25] / close[pos])
+    assert result.loc[pos, "x_macd_histogram"] == pytest.approx(
+        (macd[pos] - signal[pos - 25]) / close[pos]
+    )
+    window = close[pos - 19:pos + 1]
+    assert result.loc[pos, "x_bollinger_width"] == pytest.approx(4 * window.std() / window.mean())
+    assert result.loc[pos, "x_bollinger_percent_b"] == pytest.approx(
+        (close[pos] - (window.mean() - 2 * window.std())) / (4 * window.std())
+    )
+    assert result.loc[pos, "x_plus_di_14"] > 0
+    assert result.loc[pos, "x_minus_di_14"] == 0
+    assert result.loc[pos, "x_adx_14"] == pytest.approx(100)
+    assert result.loc[pos, "x_stochastic_d_3"] == pytest.approx(100 * 14 / 15)
+
+
 def test_truncation_future_perturbation_and_group_isolation():
     a = market()
     b = market().assign(instrument="OTHER", close=lambda x: x.close * 3)

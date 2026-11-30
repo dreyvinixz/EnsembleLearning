@@ -427,3 +427,8 @@ ignorados, 58 avisos após corrigir o caminho temporário; Ruff passou em src,
 testes e gerador. Testes individuais das fórmulas ainda não cobrem exaustivamente
 todos os indicadores; CI remoto e publicação da branch seguem pendentes.
 O snapshot permanece fora do Git e junho continua reservado.
+
+Complemento: testes analíticos adicionais cobrem EMA, linha/sinal/histograma
+MACD, bandas, DI/ADX e estocástico; cinco testes F1 direcionados passaram.
+A branch foi publicada; CI do commit `cf65071` estava em execução no momento
+da consulta. Consultar novamente o CI do HEAD após publicar este complemento.
