@@ -39,5 +39,6 @@ sequência usa 60 minutos de relógio. A especificação e o dicionário estão 
 unidades operacionais, mas não prova a árvore usada na execução histórica.
 A liberação B0 às 18:02 continua simulada e não observada historicamente; este
 trabalho não elimina esse gate. Não se acessaram bancos de origem ou junho,
-nem se executou treinamento ou seleção de features. CI remoto ainda deve ser
-confirmado após publicação.
+nem se executou treinamento ou seleção de features. O CI remoto do commit
+`3818f3b` passou nos jobs pytest/Ruff e neural (GitHub Actions run
+`46462009939`); o commit posterior apenas registra este resultado.

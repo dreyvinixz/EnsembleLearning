@@ -432,3 +432,7 @@ Complemento: testes analíticos adicionais cobrem EMA, linha/sinal/histograma
 MACD, bandas, DI/ADX e estocástico; cinco testes F1 direcionados passaram.
 A branch foi publicada; CI do commit `cf65071` estava em execução no momento
 da consulta. Consultar novamente o CI do HEAD após publicar este complemento.
+
+O CI remoto do commit `3818f3b` passou nos jobs pytest/Ruff e neural:
+GitHub Actions run `46462009939`. A atualização seguinte contém apenas
+documentação deste resultado; verificar o CI do HEAD de documentação após push.
