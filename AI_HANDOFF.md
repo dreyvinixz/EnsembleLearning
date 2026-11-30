@@ -436,3 +436,9 @@ da consulta. Consultar novamente o CI do HEAD após publicar este complemento.
 O CI remoto do commit `3818f3b` passou nos jobs pytest/Ruff e neural:
 GitHub Actions run `46462009939`. A atualização seguinte contém apenas
 documentação deste resultado; verificar o CI do HEAD de documentação após push.
+
+O CI do commit `3f97bd8` passou nos jobs pytest e neural (run `46462317353`).
+O manifesto e a cobertura em `reports/win_f1_v1/` são o registro preliminar
+do commit `396862e`, preservado para rastreabilidade; a referência revisada
+continua em `reports/win_f1_v2/`. `TASK.md` registra a especificação recebida.
+Os snapshots continuam fora do Git.
