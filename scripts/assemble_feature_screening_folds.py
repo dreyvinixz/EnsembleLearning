@@ -146,7 +146,8 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
         "historical_b0_availability": "NOT_EVALUATED",
         "aggregate_artifacts": {
             path.relative_to(destination).as_posix(): sha256(path)
-            for path in sorted(destination.rglob("*")) if path.is_file() and fitted_dir not in path.parents
+            for path in sorted(destination.rglob("*"))
+            if path.is_file() and fitted_dir not in path.parents and path.name not in {"manifest.json", "audit.json"}
         },
     }
     (destination / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

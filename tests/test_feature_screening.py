@@ -240,6 +240,86 @@ def test_fold_assembly_refuses_existing_or_nested_destination(tmp_path, monkeypa
     sys.modules.pop("assemble_feature_screening_folds", None)
 
 
+def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
+    import importlib
+    import importlib.metadata
+    import json
+    import sys
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    assembly = importlib.import_module("assemble_feature_screening_folds")
+    from audit_feature_selection_screening import EXPECTED, REQUIRED
+
+    monkeypatch.setattr(assembly.subprocess, "check_output", lambda *a, **k:
+                        "5d2654a1491d2e360755fb1586f24f4c8600c956\n")
+    monkeypatch.setattr(assembly.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0))
+    inputs = tmp_path / "inputs"
+    for key, relative in (
+        ("f0_sha256", "data/processed/win_2026_single_contract_sequence_jan_may_v1.csv"),
+        ("f1_sha256", "data/processed/win_2026_single_contract_sequence_jan_may_f1_v2.csv"),
+        ("f1_manifest_sha256", "reports/win_f1_v2/manifest.json"),
+    ):
+        path = inputs / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(key, encoding="utf-8")
+        monkeypatch.setitem(assembly.PINNED, key, assembly.sha256(path))
+    sources = [tmp_path / name for name in ("original", "parallel03", "parallel04")]
+    for source, folds in zip(sources, (("fold01", "fold02", "fold03"), ("fold03",), ("fold04",)), strict=True):
+        source.mkdir()
+        fitted = source / "fitted"
+        fitted.mkdir()
+        rows, splits, pca, selected, runtimes = [], [], [], [], []
+        for fold in folds:
+            pca.append({"fold": fold, "component": 1})
+            artifact = fitted / f"{fold}.joblib"
+            artifact.write_bytes(fold.encode())
+            artifact.with_suffix(".json").write_text(json.dumps({"fold": fold}), encoding="utf-8")
+            for horizon in (5, 10, 15):
+                split = {"fold": fold, "horizon_minutes": horizon, "f0_f1_keys_equal": True,
+                         "n_train": 10, "n_validation": 5, "train_key_sha256": "train",
+                         "validation_key_sha256": "val"}
+                splits.append(split)
+                for representation, (method, count) in EXPECTED.items():
+                    for config in range(count):
+                        for classifier in ("logreg", "xgboost"):
+                            rows.append({**split, "representation": representation, "method": method,
+                                         "configuration": str(config), "classifier": classifier, "status": "ok"})
+                            selected.append({"fold": fold, "selected_features": "[]"})
+                            runtimes.append({"fold": fold, "method": method})
+        for name, data in (("metrics_by_candidate.csv", rows), ("selected_features_by_fold.csv", selected),
+                           ("runtime.csv", runtimes), ("pca_explained_variance.csv", pca)):
+            pd.DataFrame(data).to_csv(source / name, index=False)
+        (source / "split_digests.json").write_text(json.dumps(splits), encoding="utf-8")
+        fitted_manifest = fitted / "fitted_manifest.json"
+        fitted_manifest.write_text(json.dumps({"artifacts": [
+            {"path": p.name, "sha256": assembly.sha256(p)} for p in fitted.glob("*.joblib")
+        ]}), encoding="utf-8")
+        manifest = {**assembly.PINNED,
+                    "packages": {name: importlib.metadata.version(name) for name in
+                                 ("numpy", "pandas", "scikit-learn", "xgboost", "scipy", "joblib")},
+                    "aggregate_artifacts": {}, "fitted_manifest_path": str(fitted_manifest),
+                    "fitted_manifest_sha256": assembly.sha256(fitted_manifest)}
+        (source / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    def fake_summaries(destination):
+        for name in REQUIRED:
+            path = destination / name
+            if not path.exists():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("synthetic", encoding="utf-8")
+
+    monkeypatch.setattr(assembly, "build_summaries", fake_summaries)
+    output = tmp_path / "assembled"
+    assembly.assemble(*sources, output, inputs)
+    result = pd.read_csv(output / "metrics_by_candidate.csv")
+    assert result.groupby("fold").size().nunique() == 1
+    assert json.loads((output / "audit.json").read_text())["status"] == "PASS"
+    assert json.loads((output / "manifest.json").read_text())["fold_sources"]["fold03"] == str(sources[1])
+    sys.modules.pop("assemble_feature_screening_folds", None)
+
+
 def development_context():
     rows = []
     current = date(2026, 1, 2)
