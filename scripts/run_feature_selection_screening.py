@@ -532,16 +532,18 @@ def build_summaries(output: Path):
 def write_report(output, metrics, choices):
     completed = metrics.loc[metrics.status == "ok"]
     blocked = metrics.loc[metrics.status == "blocked"]
+    folds = sorted(metrics.fold.dropna().unique())
     lines = [
-        "# Task E1 — internal feature-selection screening", "",
-        "Exploratory development-only screen using four expanding Jan–Apr blocks and chronological inner validation.",
-        "No external OOF blocks, May, June, source databases, neural training, or PnL evaluation were used.",
-        "Historical B0 label availability remains NOT_EVALUATED. Results are not confirmatory.", "",
-        (f"Classifier results: {len(completed)}; blocked candidate records: {len(blocked)}; "
-         f"fold-local choices recorded: {len(choices)}."), "",
-        "## Fold-local candidate choices", "",
-        "Ranked by internal validation MCC; ties favor fewer dimensions and then candidate ID.", "",
-        "| Fold | Horizon (min) | Classifier | Representation | Method | Configuration | Validation MCC |",
+        "# Task E1 — triagem interna de seleção de atributos", "",
+        (f"Triagem exploratória de desenvolvimento com {len(folds)} blocos expansivos "
+         f"({', '.join(folds)}) de janeiro a abril e validação interna cronológica."),
+        "Não foram usados blocos OOF externos, maio, junho, bancos de origem, treinamento neural ou avaliação de PnL.",
+        "A disponibilidade histórica dos rótulos B0 permanece `NOT_EVALUATED`. Os resultados não são confirmatórios.", "",
+        (f"Resultados de classificadores: {len(completed)}; registros de candidatos bloqueados: {len(blocked)}; "
+         f"escolhas por fold: {len(choices)}."), "",
+        "## Escolhas de candidatos por fold", "",
+        "Ordenação por MCC de validação interna; empates favorecem menor dimensão e depois o identificador do candidato.", "",
+        "| Fold | Horizonte (min) | Classificador | Representação | Método | Configuração | MCC de validação |",
         "| --- | ---: | --- | --- | --- | --- | ---: |",
     ]
     for item in choices:
@@ -551,21 +553,22 @@ def write_report(output, metrics, choices):
             f"{item['representation']} | {item['method']} | `{config}` | {item['validation_mcc']:.4f} |"
         )
     if not blocked.empty:
-        lines.extend(["", "## Blocked candidates", ""])
+        lines.extend(["", "## Candidatos bloqueados", ""])
         for _, row in blocked.iterrows():
             lines.append(
                 f"- {row['fold']}, {int(row['horizon_minutes'])}m, {row['method']}, "
                 f"`{row['configuration']}`: {row.get('blocker', 'unspecified')}"
             )
     lines.extend([
-        "", "## Sample counts", "",
-        "Counts and key digests are recorded per candidate in metrics_by_candidate.csv and split_digests.json.",
-        "F0/F1 source identities and the train/validation date fence are recorded in the manifest.", "",
-        "## Interpretation limits", "",
-        "The primary ranking criterion is internal-validation MCC. Candidate selection is exploratory and does not establish generalization or trading profitability.",
-        "F2 shares the MI ranking trained on the 10-minute target; F3 is target-specific; F4 averages normalized MI ranks; F5 PCA is target-free.",
-        "When available, boruta_features_by_fold.csv records confirmed, rejected and tentative features.",
-        "See manifest.json for source hashes and fitted artifact hashes.", "",
+        "", "## Contagem e rastreabilidade", "",
+        "Contagens e hashes das chaves por candidato estão em `metrics_by_candidate.csv` e `split_digests.json`.",
+        "O manifesto registra os hashes das fontes F0/F1 e a proveniência dos folds.", "",
+        "## Limites de interpretação", "",
+        "A escolha é exploratória e não estabelece generalização ou rentabilidade em operações.",
+        ("F2 compartilha o ranking MI do alvo de 10 minutos; F3 é específico por alvo; "
+        "F4 usa a média dos rankings normalizados; F5 usa PCA sem alvo."),
+        "Quando disponível, `boruta_features_by_fold.csv` registra atributos confirmados, rejeitados e tentativos.",
+        "Os hashes das fontes e dos objetos ajustados estão em `manifest.json`.", "",
     ])
     (output / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
 
