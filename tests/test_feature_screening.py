@@ -77,6 +77,64 @@ def test_candidate_fit_persists_metrics_and_selector(tmp_path):
     np.testing.assert_allclose(restored.transform(data.iloc[60:]), validation)
 
 
+def test_screening_runner_synthetic_one_fold(tmp_path, monkeypatch):
+    import numpy as np
+
+    from ensemble_learning.feature_contract import FeatureContract
+    from ensemble_learning.feature_selection import Selector
+    from scripts import run_feature_selection_screening as runner
+
+    rng = np.random.default_rng(42)
+    names = tuple(f"x_{i:02d}" for i in range(51))
+    rows = []
+    for day in pd.date_range("2026-01-05", periods=6, freq="B"):
+        session = day.strftime("%Y-%m-%d")
+        for decision in pd.date_range(day + pd.Timedelta(hours=12, minutes=1), periods=80, freq="min", tz="UTC"):
+            values = rng.normal(size=51)
+            row = {"instrument": "SYNTH", "session_date": session,
+                   "decision_time": decision, "features_available_at": decision}
+            row.update(dict(zip(names, values, strict=True)))
+            for h in (5, 10, 15):
+                row[f"y_{h}m"] = int(values[0] + rng.normal() > 0)
+                row[f"label_info_end_{h}m"] = decision
+                row[f"label_known_at_{h}m"] = decision
+            rows.append(row)
+    data = pd.DataFrame(rows)
+    c0 = FeatureContract("synthetic-f0", names[:21], "synthetic-f0")
+    c1 = FeatureContract("synthetic-f1", names, "synthetic-f1")
+    fold = InternalFold(
+        fold="fold01", allowed_context=data, fit_context=data[data.session_date < "2026-01-12"],
+        validation_context=data[data.session_date == "2026-01-12"],
+        outer_cutoff=pd.Timestamp("2026-02-01", tz="UTC"),
+        inner_cutoff=pd.Timestamp("2026-01-12", tz="UTC"), validation_sessions=("2026-01-12",),
+    )
+    monkeypatch.setattr(runner, "load_development_snapshots", lambda: (
+        data, data, data.loc[:, list(names[:21])], data.loc[:, list(names)], c0, c1
+    ))
+    monkeypatch.setattr(runner, "build_internal_folds", lambda _: (fold,))
+    monkeypatch.setattr(runner, "TOP_K", (10,))
+    monkeypatch.setattr(runner, "CLASSIFIERS", ("logreg",))
+    monkeypatch.setattr(runner, "plot_outputs", lambda *args: None)
+    monkeypatch.setattr(runner, "sha256", lambda _: "synthetic-hash")
+
+    def quick_boruta(self, x, y):
+        self.confirmed_ = self.features_in[:2]
+        self.rejected_ = self.features_in[2:]
+        self.tentative_ = ()
+        self.iterations_run_ = self.max_iter
+        self.converged_ = True
+        return (0, 1)
+
+    monkeypatch.setattr(Selector, "_boruta", quick_boruta)
+    output = tmp_path / "synthetic-screen"
+    runner.run(output)
+    metrics = pd.read_csv(output / "metrics_by_candidate.csv")
+    assert set(metrics.method) == {"none", "pca", "mutual_information", "mrmr", "l1", "rfe", "boruta"}
+    assert set(metrics.horizon_minutes) == {5, 10, 15}
+    assert len(pd.read_csv(output / "pca_explained_variance.csv")) == 30
+    assert (output / "manifest.json").is_file()
+
+
 def development_context():
     rows = []
     current = date(2026, 1, 2)
