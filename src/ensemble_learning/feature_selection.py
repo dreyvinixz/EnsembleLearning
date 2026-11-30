@@ -17,13 +17,13 @@ class Selector:
     """Deterministic selectors with frozen imputation and selected columns."""
 
     def __init__(self, method: str, *, seed: int = 42, top_k: int | None = None,
-                 C: float = 1.0, step: float = 1, max_iter: int = 100,
+                 C: float = 1.0, step: int = 1, max_iter: int = 100,
                  n_components: int | None = None, tol: float = 1e-8,
                  contract: FeatureContract | None = None):
         if method not in {"mutual_information", "mrmr", "l1", "rfe", "boruta", "pca"}:
             raise ValueError("Unsupported feature method")
-        if max_iter < 1 or C <= 0 or step < 1 or tol < 0:
-            raise ValueError("max_iter, C, step and tol must be positive (tol may be zero)")
+        if max_iter < 1 or C <= 0 or not isinstance(step, int) or step < 1 or tol < 0:
+            raise ValueError("max_iter, C, step and tol must be positive; step must be an integer")
         self.method, self.seed, self.top_k = method, seed, top_k
         self.C, self.step, self.max_iter = C, step, max_iter
         self.n_components, self.tol = n_components, tol
@@ -51,6 +51,7 @@ class Selector:
         if self.method == "mutual_information":
             scores = mutual_info_classif(x, y, discrete_features=False, n_neighbors=3,
                                          random_state=self.seed)
+            scores[np.std(x, axis=0) == 0] = 0.0
             order = np.lexsort((np.arange(len(names)), -scores))
             chosen = self._top(order, len(names))
             self.relevance_ = dict(zip(names, scores.tolist(), strict=True))
@@ -58,6 +59,7 @@ class Selector:
         elif self.method == "mrmr":
             relevance = mutual_info_classif(x, y, discrete_features=False, n_neighbors=3,
                                             random_state=self.seed)
+            relevance[np.std(x, axis=0) == 0] = 0.0
             chosen = self._mrmr(x, relevance)
             self.relevance_ = dict(zip(names, relevance.tolist(), strict=True))
         elif self.method == "l1":

@@ -38,9 +38,14 @@ def test_selectors_reproducible_and_frozen(method, data):
 def test_boruta_reports_decisions_without_backfill(data):
     frame, y, contract = data
     model = Selector("boruta", seed=11, max_iter=8, contract=contract).fit(frame, y)
+    repeated = Selector("boruta", seed=11, max_iter=8, contract=contract).fit(frame, y)
     assert set(model.confirmed_) | set(model.rejected_) | set(model.tentative_) == set(frame.columns)
     assert set(model.confirmed_).isdisjoint(model.rejected_)
     assert model.parameters_["seed"] == 11
+    assert model.parameters_["iterations_run"] == 8
+    assert model.confirmed_ == repeated.confirmed_
+    assert model.rejected_ == repeated.rejected_
+    assert model.tentative_ == repeated.tentative_
     assert len(model.features_out_) == len(model.confirmed_)
 
 
@@ -48,6 +53,7 @@ def test_pca_keeps_time_and_mask(data):
     torch = pytest.importorskip("torch")
     frame, _y, contract = data
     model = Selector("pca", n_components=3, contract=contract).fit(frame)
+    repeated = Selector("pca", n_components=3, contract=contract).fit(frame)
     tensor = torch.randn(2, 60, frame.shape[1] + 1)
     tensor[:, 4, -1] = 0
     result = model.transform_sequences(tensor)
@@ -56,6 +62,29 @@ def test_pca_keeps_time_and_mask(data):
     assert torch.count_nonzero(result[:, 4, :-1]) == 0
     assert model.pca_.whiten is False
     assert len(model.cumulative_explained_variance_) == 3
+    np.testing.assert_allclose(model.loadings_, repeated.loadings_)
+    torch.testing.assert_close(result, repeated.transform_sequences(tensor))
+
+
+def test_mutual_information_and_mrmr_ties_use_canonical_order():
+    frame = pd.DataFrame({"x_a": np.ones(40), "x_z": np.ones(40)})
+    y = pd.Series([0, 1] * 20)
+    contract = FeatureContract("a" * 64, tuple(frame.columns), "ties")
+    for method in ("mutual_information", "mrmr"):
+        model = Selector(method, top_k=1, contract=contract).fit(frame, y)
+        assert model.features_out_ == ("x_a",)
+
+
+def test_mrmr_penalizes_a_duplicate_of_the_selected_feature():
+    rng = np.random.default_rng(19)
+    signal = rng.normal(size=240)
+    frame = pd.DataFrame({"x_a": signal, "x_b": rng.normal(size=len(signal)), "x_copy": signal})
+    y = pd.Series((signal > 0).astype(int))
+    contract = FeatureContract("a" * 64, tuple(frame.columns), "redundancy")
+    model = Selector("mrmr", top_k=2, contract=contract).fit(frame, y)
+    assert model.features_out_[0] in {"x_a", "x_copy"}
+    assert "x_b" in model.features_out_
+    assert not {"x_a", "x_copy"}.issubset(model.features_out_)
 
 
 def test_invalid_cardinality_and_labels_rejected(data):
@@ -64,5 +93,7 @@ def test_invalid_cardinality_and_labels_rejected(data):
         Selector("mutual_information", top_k=0, contract=contract).fit(frame, y)
     with pytest.raises(ValueError):
         Selector("pca", n_components=100, contract=contract).fit(frame, y)
+    with pytest.raises(ValueError, match="integer"):
+        Selector("rfe", top_k=2, step=1.5, contract=contract)
     with pytest.raises(ValueError):
         Selector("l1", contract=contract).fit(frame, pd.Series(np.zeros(len(y))))
