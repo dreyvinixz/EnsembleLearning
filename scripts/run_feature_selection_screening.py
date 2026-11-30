@@ -530,17 +530,42 @@ def build_summaries(output: Path):
 
 
 def write_report(output, metrics, choices):
+    completed = metrics.loc[metrics.status == "ok"]
+    blocked = metrics.loc[metrics.status == "blocked"]
     lines = [
         "# Task E1 — internal feature-selection screening", "",
         "Exploratory development-only screen using four expanding Jan–Apr blocks and chronological inner validation.",
         "No external OOF blocks, May, June, source databases, neural training, or PnL evaluation were used.",
         "Historical B0 label availability remains NOT_EVALUATED. Results are not confirmatory.", "",
-        f"Candidates with metrics: {len(metrics)}; fold-local choices recorded: {len(choices)}.", "",
+        (f"Classifier results: {len(completed)}; blocked candidate records: {len(blocked)}; "
+         f"fold-local choices recorded: {len(choices)}."), "",
+        "## Fold-local candidate choices", "",
+        "Ranked by internal validation MCC; ties favor fewer dimensions and then candidate ID.", "",
+        "| Fold | Horizon (min) | Classifier | Representation | Method | Configuration | Validation MCC |",
+        "| --- | ---: | --- | --- | --- | --- | ---: |",
+    ]
+    for item in choices:
+        config = item["configuration"].replace("|", "\\|")
+        lines.append(
+            f"| {item['fold']} | {item['horizon_minutes']} | {item['classifier']} | "
+            f"{item['representation']} | {item['method']} | `{config}` | {item['validation_mcc']:.4f} |"
+        )
+    if not blocked.empty:
+        lines.extend(["", "## Blocked candidates", ""])
+        for _, row in blocked.iterrows():
+            lines.append(
+                f"- {row['fold']}, {int(row['horizon_minutes'])}m, {row['method']}, "
+                f"`{row['configuration']}`: {row.get('blocker', 'unspecified')}"
+            )
+    lines.extend([
+        "", "## Sample counts", "",
+        "Counts and key digests are recorded per candidate in metrics_by_candidate.csv and split_digests.json.",
+        "F0/F1 source identities and the train/validation date fence are recorded in the manifest.", "",
         "## Interpretation limits", "",
         "The primary ranking criterion is internal-validation MCC. Candidate selection is exploratory and does not establish generalization or trading profitability.",
         "F2 shares the MI ranking trained on the 10-minute target; F3 is target-specific; F4 averages normalized MI ranks; F5 PCA is target-free.",
         "See manifest.json for source hashes and fitted artifact hashes.", "",
-    ]
+    ])
     (output / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -551,9 +576,11 @@ def plot_outputs(output, metrics, selections):
         raise RuntimeError("matplotlib is required to create the frozen E1 figures") from exc
     figures = output / "figures"
     figures.mkdir(exist_ok=True)
-    fig, ax = plt.subplots(figsize=(11, 6))
-    metrics.boxplot(column="validation_mcc", by=["representation", "method"], rot=65, ax=ax)
-    fig.suptitle(""); ax.set_title("Internal validation MCC by representation/method"); fig.tight_layout()
+    valid = metrics.loc[metrics.status == "ok"].copy()
+    valid["candidate"] = valid.representation + " " + valid.configuration
+    fig, ax = plt.subplots(figsize=(16, 7))
+    valid.boxplot(column="validation_mcc", by="candidate", rot=80, ax=ax)
+    fig.suptitle(""); ax.set_title("Internal validation MCC by configuration"); fig.tight_layout()
     fig.savefig(figures / "mcc_by_candidate.png", dpi=160); plt.close(fig)
     stability = pd.read_csv(output / "selection_stability.csv")
     stability.loc[stability.feature.str.startswith("x_")].groupby("feature").selection_frequency.mean().sort_values(
