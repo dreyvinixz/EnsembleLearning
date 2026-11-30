@@ -30,10 +30,10 @@ from sklearn.metrics import (
 from ensemble_learning import HORIZONS
 from ensemble_learning.baselines import make_classical_model
 from ensemble_learning.contracts import (
-    feature_columns,
     latest_label_confirmation,
     validate_sequence_frame,
 )
+from ensemble_learning.feature_contract import contract_for_snapshot, explicit_feature_matrix
 from ensemble_learning.sequences import build_causal_windows, summarize_eligibility
 from ensemble_learning.validation import validate_label_availability
 
@@ -138,7 +138,10 @@ def run_walk_forward(frame: pd.DataFrame, *, model_name="logreg", seed=42,
     results_root.mkdir(parents=True,exist_ok=True)
     work_dir = results_root / ("." + exp_id + ".building")
     work_dir.mkdir(parents=True, exist_ok=False)
-    cols = feature_columns(frame); rows=[]; summaries=[]
+    contract = contract_for_snapshot(
+        Path(data_path), manifest=Path(__file__).resolve().parents[2] / "reports/win_f1_v2/manifest.json"
+    )
+    cols = list(explicit_feature_matrix(frame, contract).columns); rows=[]; summaries=[]
     started=time.perf_counter()
     history=[]; model_params={}
     model_dir=work_dir/"checkpoints"; model_dir.mkdir()
@@ -207,6 +210,8 @@ def run_walk_forward(frame: pd.DataFrame, *, model_name="logreg", seed=42,
     duration=time.perf_counter()-started
     config={"model":model_name,"seed":seed,"folds":"expanding_jan_apr_oof_plus_may_validation",
         "features":cols,"primary_metric":"MCC (provisional)","threshold":.5,
+        "feature_contract_id":contract.contract_id,
+        "feature_contract_snapshot_sha256":contract.snapshot_sha256,
         "classical_hyperparameters":model_params,"early_stopping":False}
     (work_dir/"config.yaml").write_text(json.dumps(config,indent=2,default=str),encoding="utf-8")
     try: commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()

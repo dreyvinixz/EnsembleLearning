@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -5,6 +6,7 @@ import pandas as pd
 import pytest
 from sklearn.metrics import matthews_corrcoef
 
+from ensemble_learning import feature_contract
 from ensemble_learning.contracts import validate_frame
 from ensemble_learning.tracking import _session_bootstrap_ci, run_walk_forward, walk_forward_folds
 
@@ -45,10 +47,11 @@ def _development_frame():
     return pd.DataFrame(rows)
 
 
-def test_walk_forward_creates_reproducible_artifacts_without_june(tmp_path):
+def test_walk_forward_creates_reproducible_artifacts_without_june(tmp_path, monkeypatch):
     raw = _development_frame()
     csv = tmp_path / "dev.csv"
     raw.to_csv(csv, index=False)
+    monkeypatch.setattr(feature_contract, "F0_SHA256", hashlib.sha256(csv.read_bytes()).hexdigest())
     frame = validate_frame(pd.read_csv(csv))
     folds = walk_forward_folds(frame)
     assert [fold["fold"] for fold in folds] == ["fold01", "fold02", "fold03", "fold04"]

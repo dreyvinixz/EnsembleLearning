@@ -7,8 +7,9 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from ensemble_learning import neural_training
+from ensemble_learning import neural_training, tracking
 from ensemble_learning.contracts import validate_sequence_frame  # noqa: E402, RUF100
+from ensemble_learning.feature_contract import FeatureContract  # noqa: E402, RUF100
 from ensemble_learning.neural_training import (  # noqa: E402, RUF100
     _training_validation_split,
     _WindowDataset,
@@ -21,6 +22,17 @@ from ensemble_learning.sequences import CausalWindows  # noqa: E402, RUF100
 from ensemble_learning.tracking import run_walk_forward  # noqa: E402, RUF100
 
 TZ = ZoneInfo("America/Sao_Paulo")
+
+
+@pytest.fixture(autouse=True)
+def allow_synthetic_snapshot_contracts(monkeypatch):
+    def resolve_synthetic(path, **_kwargs):
+        columns = pd.read_csv(path, nrows=0).columns
+        features = tuple(sorted(name for name in columns if name.startswith("x_")))
+        return FeatureContract("synthetic-test-snapshot", features, "synthetic-test")
+
+    monkeypatch.setattr(neural_training, "contract_for_snapshot", resolve_synthetic)
+    monkeypatch.setattr(tracking, "contract_for_snapshot", resolve_synthetic)
 
 
 def test_checkpoint_preprocessor_rejects_feature_or_normalizer_mismatch():
