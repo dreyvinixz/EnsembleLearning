@@ -29,7 +29,7 @@ The normalization correction, monthly recovery, metric recalculation, and baseli
 | Functional MPGA layer | PASS WITH OPEN GATE | 160 required checks are `PASS`; 16 `no_leakage_violation` checks remain `NOT_EVALUATED`. No combined score is used. |
 | Aggregated reports and figures | PARTIAL | Aggregate tables and nine figure families are versioned here. No per-epoch learning curves were fabricated. |
 | Documentation | PASS | README, protocol, implementation, roadmap, handoff, model pre-validation and normalization correction docs are updated. |
-| CI and remote branch | PENDING | Local Linux suite and static checks passed; GitHub CI must be checked after publishing the commits. |
+| CI and remote branch | CI NOT AVAILABLE | Branch published at `6c47a5f`; GitHub combined commit status returned no status entries (`statuses: []`). No PR was opened. Local Linux suite/static checks are not a substitute for remote CI. |
 | June and merge constraints | PASS | Snapshot and all evaluated artifacts are January–May; no June labels/data were read and no merge was performed. |
 
 ## Experimental evidence

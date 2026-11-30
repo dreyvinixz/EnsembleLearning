@@ -388,8 +388,9 @@ não foi alterada. A execução bem-sucedida está em
   roadmap, handoff e novos documentos de pré-validação/correção neural.
 - Commits desta rodada: `cdfcae9` (normalização e regressão), `b92c262`
   (recuperação e auditorias), `4c3b84a` (relatórios, figuras e documentação).
-  Branch está quatro commits à frente do upstream incluindo este registro;
-  publicar a branch e conferir CI remoto. Continuar mantendo abertas as
+  Registro adicional de publicação em `6c47a5f`. A branch foi publicada até
+  esse SHA; a API de status combinado retornou `statuses: []` e não foi aberto
+  PR, então não há CI remoto reportado. Continuar mantendo abertas as
   pendências de evidência descritas acima.
 - Comparação LR legado vs mensal: previsões completas 170.100 vs 105.297; 105.297 chaves comuns, 61,9% do legado e 100% da população mensal; `y_true` igual na interseção. MCC comum legado→mensal: 5m 0,5240→0,5134; 10m 0,4783→0,4513; 15m 0,4587→0,4274. Artefatos `legacy-comparison/` no Linux. Métricas das populações completas mantidas distintas; não interpretar a diferença como efeito causal isolado do protocolo.
 - Estes são resultados exploratórios de classificação B0. A disponibilidade pós-sessão é simulada e não observada historicamente; não há inferência de PnL nem evidência confirmatória. Junho segue bloqueado; DAME e benchmarks externos não foram executados.

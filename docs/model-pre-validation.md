@@ -41,8 +41,9 @@ Resultados, hashes e detalhes quantitativos estão em
    sem misturar com recuperação.
 3. **Estatística complementar:** paired max-T corrigido não foi recalculado; a
    comparação legado-mensal não foi atualizada para a correção.
-4. **CI remoto:** conferir a execução da branch após publicação. A verificação
-   local/Linux não substitui o CI remoto.
+4. **CI remoto:** a branch foi publicada, mas o status combinado do commit no
+   GitHub não retornou checks (`statuses: []`); nenhum PR foi aberto. A
+   verificação local/Linux não substitui o CI remoto.
 ## Decisão
 
 Não declarar a tarefa ou Fase 11 concluída enquanto os critérios obrigatórios
