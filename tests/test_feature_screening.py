@@ -331,6 +331,7 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
     (output / "audit_details.json").write_text("tampered", encoding="utf-8")
     assert assembly.audit(output)["status"] == "FAIL"
     assert json.loads((output / "manifest.json").read_text())["fold_sources"]["fold03"] == str(sources[1])
+    assert len(json.loads((output / "manifest.json").read_text())["consolidation_tool_sha256"]) == 4
     sys.modules.pop("assemble_feature_screening_folds", None)
 
 

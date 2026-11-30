@@ -8,7 +8,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import audit_feature_screening_results
+import audit_feature_selection_screening
 import pandas as pd
+import run_feature_selection_screening
 from audit_feature_screening_results import audit_details
 from audit_feature_selection_screening import audit, audit_grid, sha256
 from run_feature_selection_screening import build_summaries, make_classical_model
@@ -139,6 +142,12 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
     manifest = {
         **PINNED, "protocol": "docs/feature-selection-screening-v1.md", "seed": 42,
         "execution_commit": commit,
+        "consolidation_tool_sha256": {
+            "assembly": sha256(Path(__file__)),
+            "grid_audit": sha256(Path(audit_feature_selection_screening.__file__)),
+            "detail_audit": sha256(Path(audit_feature_screening_results.__file__)),
+            "summaries": sha256(Path(run_feature_selection_screening.__file__)),
+        },
         "packages": {name: importlib.metadata.version(name) for name in
                      ("numpy", "pandas", "scikit-learn", "xgboost", "scipy", "joblib")},
         "classifier_parameters": {
