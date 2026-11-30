@@ -401,3 +401,17 @@ não foi alterada. A execução bem-sucedida está em
 ## Consolidação F0 corrigido — 2026-11-30
 
 A rodada diagnóstica separada concluiu 16 execuções e produziu curvas internas por época; o max-T pareado corrigido para 21 métodos também foi calculado. Os agregados, figuras e detalhes estão em `reports/monthly-v1-corrected/REPORT.md`. A disponibilidade histórica real de B0 permanece `NOT_EVALUATED`; verificações causais e temporais são condicionais às hipóteses documentadas. A divergência legada de 174.189 versus 170.100 previsões permanece no backlog, sem substituir o histórico. O CI do commit anterior `2f7f7a8` passou; conferir o commit final após publicação.
+
+## Task B — F1 em andamento — 2026-11-30
+
+Branch `feat/multiscale-feature-engineering-v1` criada a partir de `fb9a54c`;
+`TASK.md` não rastreado foi preservado. Tailscale e SSH a `ginfolab-maquinario`
+responderam. O CSV F0 local tem o SHA-256 esperado; o manifesto do Parquet de
+mercado limita a extração a maio e registra 51.058 candles. Bancos de origem
+não foram consultados. `docs/feature-engineering-f1.md` registra as convenções
+antes da geração; o código BovDB atualmente inspecionado define quantidade,
+notional e média ponderada, sem provar a versão histórica executada.
+O gerador, indicadores e testes sintéticos foram iniciados. A geração F1,
+igualdade após serialização, cobertura por fold, suíte completa, CI e publicação
+continuam pendentes até seus respectivos resultados serem registrados. Junho
+permanece reservado; nenhum treinamento foi realizado nesta etapa.
