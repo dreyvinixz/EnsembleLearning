@@ -17,11 +17,15 @@ constraints.
 | #10 | Expanding walk-forward, classical baseline, shared metrics, immutable tracking and individual predictions | Implemented; exploratory Logistic Regression run on Linux; June untouched |
 | #11 | MLP/CNN/LSTM/GRU, independent per-scale and shared three-head MTL, causal sequences, early stopping, checkpoints | Integrated in PR #11; exact population/y_true pairing, full purged-block refit, CI green, and 16 post-refit GPU runs audited |
 | #12 | Audit existing runs, paired statistics, Voting, seed ensemble, temporal block bagging and OOF stacking | Merged to main (`528b74f`); development experiments executed, exploratory |
-| #12.1 | Neural diagnostics, complementarity, feature/contract ablations, statistical correction and external-benchmark plan | Active on `research/stage12.1-diagnostics`; figures and descriptive complementarity complete; feature ablation implemented but not run; Linux access unavailable |
+| #12.1 | Neural diagnostics, complementarity, feature/contract ablations, statistical correction and external-benchmark plan | Historical development on `research/stage12.1-diagnostics`; figures and descriptive complementarity complete; feature ablation implemented but not run; Linux access verified 2026-11-30 |
 | #13 | Reproduce/adapt selected open-source benchmarks after protocol and license review | Specification only in `docs/stage13-external-benchmarks.md`; no model implemented |
 | Final evaluation | Freeze protocol after development and May validation; train permitted final models and evaluate June once | Reserved; must not be used for debugging, tuning or selection |
 
 ## Reexecução para o universo de um contrato mensal
+
+Auditoria e comandos preparados em `docs/auditoria-reexecucao-win-mensal-2026-11-30.md`.
+O snapshot foi validado localmente e copiado com hash verificado para uma área
+isolada no Linux; nenhum treinamento da nova população foi iniciado.
 
 O roster desta revisão é WING26 (jan), WINJ26 (fev–mar), WINM26 (abr–mai) e
 WINQ26 (jun). Junho permanece fora do novo snapshot; o CSV foi cortado em
