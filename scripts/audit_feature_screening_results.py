@@ -36,10 +36,13 @@ def audit_metrics(metrics: pd.DataFrame) -> list[str]:
     return errors
 
 
-def audit_details(output: Path) -> dict:
+def audit_details(output: Path, folds=("fold01", "fold02", "fold03", "fold04")) -> dict:
     metrics = pd.read_csv(output / "metrics_by_candidate.csv")
     selections = pd.read_csv(output / "selected_features_by_fold.csv")
     pca = pd.read_csv(output / "pca_explained_variance.csv")
+    metrics = metrics.loc[metrics.fold.isin(folds)]
+    selections = selections.loc[selections.fold.isin(folds)]
+    pca = pca.loc[pca.fold.isin(folds)]
     errors = audit_metrics(metrics)
     keys = ["fold", "horizon_minutes", "representation", "method", "configuration"]
     supports = {}
@@ -63,7 +66,7 @@ def audit_details(output: Path) -> dict:
         for key, group in shared.groupby(["fold", "configuration"]):
             if group.horizon_minutes.nunique() != 3 or group.selected_features.nunique() != 1:
                 errors.append(f"Shared support differs across horizons: {representation}/{key}")
-    for fold in ("fold01", "fold02", "fold03", "fold04"):
+    for fold in folds:
         group = pca.loc[pca.fold == fold].sort_values("component")
         if group.component.tolist() != list(range(1, 31)):
             errors.append(f"Missing PCA components: {fold}")
