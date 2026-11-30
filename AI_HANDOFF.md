@@ -415,3 +415,15 @@ O gerador, indicadores e testes sintéticos foram iniciados. A geração F1,
 igualdade após serialização, cobertura por fold, suíte completa, CI e publicação
 continuam pendentes até seus respectivos resultados serem registrados. Junho
 permanece reservado; nenhum treinamento foi realizado nesta etapa.
+
+Atualização: F1 v2 gerado no commit `11d1775`, com SHA-256
+`ad690c5829ca412ef3468454847be5306576b80225dde968d90206dcd05b8294`;
+o F1 v1 preliminar foi preservado e ambos têm hash igual. A releitura confirma
+igualdade exata das colunas F0, 51.058 linhas, 44.925 âncoras e 105.297
+chaves de avaliação. Cobertura por fold, manifesto e limites em
+`reports/win_f1_v2/REPORT.md`. Não houve feature inteiramente ausente no
+contexto de treinamento de qualquer fold. Suíte Windows: 69 passaram, 5
+ignorados, 58 avisos após corrigir o caminho temporário; Ruff passou em src,
+testes e gerador. Testes individuais das fórmulas ainda não cobrem exaustivamente
+todos os indicadores; CI remoto e publicação da branch seguem pendentes.
+O snapshot permanece fora do Git e junho continua reservado.
