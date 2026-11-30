@@ -86,7 +86,8 @@ def audit(output: Path) -> dict:
     metrics = pd.read_csv(output / "metrics_by_candidate.csv")
     failures = audit_grid(metrics)
     manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
-    for relative, expected in manifest.get("aggregate_artifacts", {}).items():
+    hashes = {**manifest.get("aggregate_artifacts", {}), **manifest.get("audit_artifacts", {})}
+    for relative, expected in hashes.items():
         path = output / relative
         if not path.is_file() or sha256(path) != expected:
             failures.append(f"aggregate hash mismatch: {relative}")

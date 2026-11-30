@@ -320,11 +320,16 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
                 path.write_text("synthetic", encoding="utf-8")
 
     monkeypatch.setattr(assembly, "build_summaries", fake_summaries)
+    monkeypatch.setattr(assembly, "audit_details", lambda _: {"status": "PASS", "failures": []})
     output = tmp_path / "assembled"
     assembly.assemble(*sources, output, inputs)
     result = pd.read_csv(output / "metrics_by_candidate.csv")
     assert result.groupby("fold").size().nunique() == 1
     assert json.loads((output / "audit.json").read_text())["status"] == "PASS"
+    assert json.loads((output / "audit_details.json").read_text())["status"] == "PASS"
+    assert assembly.audit(output)["status"] == "PASS"
+    (output / "audit_details.json").write_text("tampered", encoding="utf-8")
+    assert assembly.audit(output)["status"] == "FAIL"
     assert json.loads((output / "manifest.json").read_text())["fold_sources"]["fold03"] == str(sources[1])
     sys.modules.pop("assemble_feature_screening_folds", None)
 

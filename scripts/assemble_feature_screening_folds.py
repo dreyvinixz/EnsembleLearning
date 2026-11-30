@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import pandas as pd
+from audit_feature_screening_results import audit_details
 from audit_feature_selection_screening import audit, audit_grid, sha256
 from run_feature_selection_screening import build_summaries, make_classical_model
 
@@ -159,6 +160,14 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
     (destination / "audit.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     if result["status"] != "PASS":
         raise ValueError(f"Assembled results failed audit: {result['failures']}")
+    detail = audit_details(destination)
+    (destination / "audit_details.json").write_text(json.dumps(detail, indent=2), encoding="utf-8")
+    if detail["status"] != "PASS":
+        raise ValueError(f"Assembled results failed detailed audit: {detail['failures']}")
+    manifest["audit_artifacts"] = {
+        name: sha256(destination / name) for name in ("audit.json", "audit_details.json")
+    }
+    (destination / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
 
 def main():
