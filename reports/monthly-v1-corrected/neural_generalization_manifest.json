@@ -1,0 +1,12 @@
+{
+  "neural_run_count": 16,
+  "run_fold_horizon_rows": 192,
+  "snapshots_sha256": [
+    "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff"
+  ],
+  "checkpoint_count": 128,
+  "june_accessed": false,
+  "training_performed": false,
+  "interpretation": "Checkpoint-state in-sample metrics are descriptive; no universal gap threshold is applied.",
+  "epoch_curves": "Not reconstructed; historical checkpoints do not preserve diagnostic states for every epoch."
+}

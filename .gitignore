@@ -17,6 +17,7 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.pytest*/
 .ipynb_checkpoints/
 
 .ruff_cache/

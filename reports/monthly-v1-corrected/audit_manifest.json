@@ -1,0 +1,161 @@
+{
+  "monthly_runs": [
+    {
+      "run": "EXP_034EDB6F1F",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "fb6c00e861180ecc88d359ce0980c37ffd64fffe8d1361c7b2b35831227e815f"
+    },
+    {
+      "run": "EXP_1A13480788",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "90062634a92fb577dae7279c22cca14afed83e47e7a99127be318f38dfccef0b"
+    },
+    {
+      "run": "EXP_20180537F4",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "39b2cdb891ebe7788cd616a523635a098d1b783ea2e4b3a6ca4798feedf6d63c"
+    },
+    {
+      "run": "EXP_211FC94BA1",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "4bf57cde01c901832fd7e484ab412aeb3402c30f66b9dbaae5df3c8bbb0bf566"
+    },
+    {
+      "run": "EXP_313E6B5DA9",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "7ac4ff00bcbe0eeedbbf04fbaacf374f935fa4d6da2bcf2c9c5b9458bff3be7e"
+    },
+    {
+      "run": "EXP_362D05D22F",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "06fea10deb2f5f4b3aed52f223f7e101479424687b963ab90599e86bde76ce48"
+    },
+    {
+      "run": "EXP_4879E565C3",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "b3cff825e20314e505ce43531f3e52bced658e7c3da4b18551c2341a40ef94c9"
+    },
+    {
+      "run": "EXP_56CA6049FD",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "263ce2f5f8ad14141493fcce1c2ec08b1bc9614f11e2463883e62fe6f64e0181"
+    },
+    {
+      "run": "EXP_6153A2ECBF",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "1d5f2a5e1fa284f84d16e4258a8305b166edb4b273f9910a86aac38620ef56fd"
+    },
+    {
+      "run": "EXP_634379ECB6",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "173dc895f13ff769e8bdd19ada79eb6f015f52e2edc400a36dc23400bb921750"
+    },
+    {
+      "run": "EXP_ABE328A230",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "9ce699e755de440828739960fbeb472e3b0070d155f812963744d9ce51e88900"
+    },
+    {
+      "run": "EXP_D8B4B73F65",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "d3d7efaf66cacf449b045ecc1c03a306dfcb431e656e67ad928d372a58120a99"
+    },
+    {
+      "run": "EXP_DC9231B9EC",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "b7dc9a3c67ee27af045be0ad4c0b0d2f60490f7d764fcef904d53b102311aa35"
+    },
+    {
+      "run": "EXP_DCFAFA808F",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "915c18d5b60cb9017924104d459210d589229c5f4a51b1268bc96e242086f2bc"
+    },
+    {
+      "run": "EXP_DE7F4B20B8",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "f8365ddd3eb5d41e4452aa30e2aef595aa4a096c6e36b8cd4206abe218163d59"
+    },
+    {
+      "run": "EXP_F1CF901D21",
+      "rows": 105297,
+      "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+      "original_reproduction_max_abs_error": 0.0,
+      "recovery_sha256": "c04b027cecef25d0ef0645fadfd73a2807a018f9077d10bba9c9ddde1b228e0f"
+    }
+  ],
+  "run_count": 16,
+  "expected_predictions_per_run": 105297,
+  "keys": [
+    "instrument",
+    "session_date",
+    "decision_time",
+    "scale",
+    "fold"
+  ],
+  "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "feature_count": 21,
+  "features_match_snapshot_and_run_manifests": true,
+  "feature_columns": [
+    "x_average_close_gap",
+    "x_body_fraction",
+    "x_close_location",
+    "x_close_vs_sma_15bars",
+    "x_close_vs_sma_30bars",
+    "x_close_vs_sma_5bars",
+    "x_close_vs_sma_60bars",
+    "x_log_amount",
+    "x_log_business",
+    "x_log_volume",
+    "x_log_volume_zscore_30bars",
+    "x_range_fraction",
+    "x_return_15bars",
+    "x_return_1bar",
+    "x_return_30bars",
+    "x_return_5bars",
+    "x_return_60bars",
+    "x_return_volatility_15bars",
+    "x_return_volatility_30bars",
+    "x_return_volatility_5bars",
+    "x_return_volatility_60bars"
+  ],
+  "feature_causality_basis": "snapshot features plus real-generator truncation and future-perturbation test",
+  "bootstrap": {
+    "unit": "session",
+    "draws": 5000,
+    "seed": 42,
+    "endpoint": "paired delta MCC",
+    "multiplicity": "Holm; 48 contrasts per partition"
+  },
+  "audit_script_sha256": "a150a69fc196233cf717d467fa43df50edd491be9d893bc520e780d2f3a0aeb3",
+  "june_accessed": false
+}

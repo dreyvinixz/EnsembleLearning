@@ -63,10 +63,13 @@ excluindo validação e OOF; este é o comportamento padrão. A decisão de épo
 vem somente da validação interna. Comparações anteriores sem refit são
 exploratórias e precisam ser refeitas antes de seleção de modelos.
 
-Não estão cobertos pela implementação atual: treino final em junho, seleção
-congelada após maio, Voting/Seed Ensemble/Block Bagging/Stacking, boosting no
-walk-forward completo, calibração pós-treino, regime, predição seletiva,
-comparações estatísticas pareadas ou DAME. Brier/Log Loss/ECE são registrados,
+Voting/Seed Ensemble, Block Bagging, Stacking e comparações pareadas foram
+implementados e executados exploratoriamente na população anterior, como na
+atualização Stage 12 abaixo; ainda não foram reexecutados na população mensal.
+Continuam pendentes: treino final em junho, seleção congelada após maio,
+calibração pós-treino, regime, predição seletiva e DAME. Outros modelos
+clássicos estão disponíveis no walk-forward, mas não há nesta auditoria prova
+de execução comparável anterior para eles. Brier/Log Loss/ECE são registrados,
 mas calibração ainda é diagnóstica. Os números de folds descrevem partições,
 não resultados; cada arquitetura/estratégia usa uma seed por padrão.
 
@@ -75,6 +78,25 @@ snapshot atual simula a liberação B0 após a sessão. Portanto, as separaçõe
 cronológicas são condicionais a essa hipótese conservadora, que não equivale a
 timestamps históricos observados. Features e timestamp de fechamento precisam
 continuar vinculados ao manifesto auditado.
+
+## Correção do pré-processamento neural — 2026-11-30
+
+Foi corrigida uma divergência no protocolo de inferência pós-refit. O modelo
+refitado em todo o bloco de treino permitido agora recebe features transformadas
+pelo normalizador ajustado nesse mesmo bloco. No modo sem refit, modelo e
+inferência usam o normalizador do treino interno. Em ambos os modos, o OOF e a
+avaliação externa não participam do ajuste do pré-processador. A compatibilidade
+de checkpoint valida ordem de features, parâmetros numéricos, escala positiva e
+hash determinístico; detalhes e resultados estão em
+`docs/neural-normalization-correction.md`.
+
+As 16 execuções mensais foram recuperadas dos checkpoints existentes, sem
+retreinamento, preservando resultados anteriores. A reprodução das
+probabilidades originais teve erro máximo 0, com as mesmas chaves e `y_true`.
+O impacto corrigido foi misto e exploratório; não constitui evidência de ganho
+geral. A disponibilidade de B0 às 18:02 continua sendo uma hipótese simulada.
+Logo, o gate agregado de ausência de leakage permanece
+`NOT_EVALUATED`, e os resultados não são confirmatórios nem indicam PnL.
 
 ## Pergunta e hipóteses
 

@@ -35,6 +35,7 @@ from ensemble_learning.contracts import (
     validate_sequence_frame,
 )
 from ensemble_learning.sequences import build_causal_windows, summarize_eligibility
+from ensemble_learning.validation import validate_label_availability
 
 
 def _sha(path: Path) -> str:
@@ -58,6 +59,7 @@ def walk_forward_folds(frame: pd.DataFrame, *, start_month: int = 2, end_month: 
         unavailable = latest_label_confirmation(train).ge(cutoff)
         targets = [f"y_{h}m" for h in HORIZONS]
         train.loc[unavailable, targets] = np.nan
+        validate_label_availability(train, cutoff)
         if not train[targets].notna().all(axis=1).any():
             continue
         folds.append({"fold": f"fold{month-1:02d}", "train": train, "oof": test,

@@ -286,4 +286,184 @@ every change; do not push results invented from synthetic fixtures.
 - Base nova local gerada somente até 31/05/2026: 100 pregões agendados, 51.058 candles/targets, 21 features, três rótulos B0; 44.925 âncoras conjuntas com 60m/48 e três alvos. Três pregões de maio (13, 21, 25) não têm candles. CSV e Parquet estão ignorados pelo Git; hashes/manifests e métricas agregadas em `reports/win_single_contract_v1/`. Junho não foi consultado para a base.
 - Preservada a figura histórica `contratos-win-selecao25-janela80-2026.png` e gerada nova `contratos-win-contrato-mensal-v1.png`/PDF. A figura inclui cobertura WINQ26 de junho existente na fonte de cobertura visual (21 dias com janela); isso não inclui junho no snapshot. O comparativo antigo/novo mede apenas população: 63.517 → 44.925 âncoras conjuntas (-29,3%), sem comparar métricas de modelo.
 - Baselines, Independent, MTL e métodos Stage 12 já existentes devem ser reexecutados sobre a nova população; nenhum modelo foi treinado. Ressalvas de disponibilidade de B0/vintage e plano em `docs/relatorio-protocolo-win-mensal-v1.md`.
+
+## Auditoria de reexecução mensal — 2026-11-30
+
+- Checkout local `audit/win-monthly-rerun`, baseado em `ad82d6d5409f1f011db8fc8c13f268ceb20476fe`; alterações desta auditoria ainda não commitadas. Preservadas branches e alterações preexistentes no Linux. O relatório e os comandos não executados estão em `docs/auditoria-reexecucao-win-mensal-2026-11-30.md`.
+- CSV local e cópia isolada Linux conferidos com SHA-256 `f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff`: 51.058 linhas, 21 features, três B0 e 44.925 âncoras. Script `scripts/audit_monthly_rerun.py` conferiu datas, roster jan–mai, isolamento de todas as janelas e fronteiras de folds externos e internos. Não há dados de junho no CSV; não foram consultados bancos ou executados treinos.
+- Linux RTX 5060 Ti: CUDA disponível e multiplicação testada; `pip check` sem conflitos; checkout extraído isoladamente do commit passou 76 testes, 2 skips, 20 avisos e Ruff `src tests`. Snapshot e extração permanecem em `/tmp/ensemble-monthly-audit-3HEopt1p`; não é checkout Git e não deve produzir manifestos finais. Validação depende da hipótese simulada de liberação B0 pós-sessão, não de confirmação histórica.
+- Próximo passo após revisão da auditoria: preparar checkout Git isolado com esta auditoria, revalidar hash e usar comandos documentados para LR seed 42 e matriz neural seeds 42/43, sem sobrescrever resultados. Parear chaves e classes antes de comparar; não usar junho nem expandir para DAME.
+- Continuação: o commit preexistente `117c817` da branch de auditoria contém TAR temporário e remoções de artefatos históricos de teste. A branch experimental `research/win-monthly-baselines-v1` parte de `ad82d6d` e incorpora seletivamente apenas a documentação e o script da auditoria, preservando os artefatos do commit-base; a branch preexistente não foi reescrita. Teste direcionado verifica rejeição de CSV com hash divergente. Não incluir TAR, snapshots, bancos ou diretórios temporários no novo commit.
 - Testes locais no checkout da PR: 53 passed, 5 skipped; `ruff check src tests` passou após corrigir três violações em dois testes existentes. `ruff check .` ainda encontra 17 avisos em scripts históricos fora de `src/tests`. Hashes de dataset, manifestos, roster e figura conferidos. PR #13 está aberto sobre `origin/main`; os dois workflows pytest/neural passaram no commit `a71ec23`. Não fazer merge sem aprovação.
+
+## Resultados da reexecução WIN mensal v1
+
+**Investigação aberta:** revisão posterior identificou inconsistência entre a
+normalização do refit e da inferência externa. As métricas neurais históricas
+abaixo estão sob suspeita e não devem ser usadas para seleção até recuperação
+e validação. A correção do runner está em andamento; não confundir essa falha
+de pré-processamento com prova de vazamento de dados.
+
+Em inspeção somente leitura no Linux, os 16 experimentos mensais e 16 legados
+pós-refit têm, respectivamente, 12 checkpoints `refit_best` por execução
+Independent e 4 por execução MTL; todos os checkpoints inspecionados possuem
+um campo `normalizer` não vazio. Isso não verifica sua correspondência com as
+previsões originais nem a compatibilidade dos demais metadados. O teste
+sintético de regressão falhou no modo refit no código original (sem refit
+passou) e ambos passaram com a correção local. A recuperação e seu inventário
+detalhado continuam pendentes.
+Os commits registrados nos manifestos mensais (`201e09d`) e legados
+(`6fa1ea6`) foram inspecionados no Git: ambos constroem o dataset de previsão
+com `normalizer` interno. Para execuções com refit comprovado, essa é evidência
+do caminho defeituoso, não apenas associação por arquitetura. O impacto por
+execução ainda depende de recuperar e comparar as probabilidades.
+Inventário agregado em `/tmp/ensemble-normalizer-test-v1/inventory.csv`:
+32 execuções, 256 checkpoints (128 por hash de snapshot), todos com campo de
+normalizador presente e `test_june_accessed=false` no manifesto. Contagens por
+execução: 16 × 12 Independent e 16 × 4 MTL. A contagem e presença não validam
+os valores dos normalizadores nem a reprodução das previsões.
+Recuperação piloto MLP seed 42: Independent e MTL reproduziram as previsões
+originais com erro máximo 0,0; reexecuções corrigidas completas coincidiram com
+as probabilidades corrigidas recuperadas em 105.297 chaves cada, erro máximo
+0,0. Tolerância definida antes da reprodução: 1e-5. Referências em
+`/tmp/ensemble-normalizer-test-v1/reference-runs/` não têm commit Git por
+serem executadas em cópia isolada; SHA-256 do `neural_training.py` usado é
+`652ad4a501d960bec0a83e266d2c835321a8524814d9d5f67e152a4bbfe9d340`, igual
+ao arquivo local no momento da verificação. Script de recuperação SHA-256
+`7464dd66a077ea5de8436ff9fe5c218acf99e511c8503bb2514f90f2e0f2e5d9`.
+Faltam testes adicionais e validação por execução antes de tratar a matriz
+completa como recuperada.
+O lote de recuperação mensal parou em `EXP_313E6B5DA9` (LSTM Independent,
+seed 43): erro máximo de reprodução antiga `0.0004646778106689453`, acima da
+tolerância prévia `1e-5`. Quatro execuções anteriores ao erro têm saídas em
+`/home/ginfolab/ensemble-monthly-v1-ZC7osGrG/repo/results/monthly-v1-normalizer-corrected/`;
+nenhuma conclusão de validade global. Não prosseguir com o lote ou métricas
+corrigidas até investigar determinismo, versões, configuração de hardware e
+identidade dos checkpoints. Preservar todas as saídas e fontes existentes.
+A repetição após aplicar ao script de recuperação `_seed`, cuDNN determinístico
+e configuração TF32 registrada no experimento reproduziu a execução LSTM
+Independent seed 43 com erro máximo 0,0. Isso aponta para a diferença de
+configuração de inferência como causa da falha observada; a tolerância 1e-5
+não foi alterada. A execução bem-sucedida está em
+`/tmp/ensemble-normalizer-test-v1/retry-deterministic-lstm43/`.
+
+- Na branch `research/win-monthly-baselines-v1` foram executados cinco baselines e 16 redes (MLP/CNN1D/LSTM/GRU × Independent/MTL × seeds 42/43). Cada método tem 105.297 previsões; auditoria das 21 fontes confirmou as mesmas chaves e `y_true` nas âncoras esperadas e `test_june_accessed=false` em todos os manifestos. Snapshot SHA-256 `f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff`.
+- Baselines: Majority 5,14 s; Logistic Regression 9,96 s; Random Forest 67,65 s; HistGradientBoosting 6,88 s; XGBoost 7,30 s. LR reproduz seed/configuração histórica; demais usam parâmetros fixos documentados em `docs/plano-baselines-win-mensal-v1.md`; sem busca em maio/junho.
+- Max-T pareado por sessão, 5.000 draws seed 42, 21 métodos por família: `results/monthly-v1/paired/max-t.csv` e manifesto no Linux. Tabelas/figuras em `results/monthly-v1/summary-v2/` incluem MCC, accuracy e curvas internas. Resumo das redes é média descritiva das duas seeds; resultados OOF fev–abr são separados de validação maio.
+
+### Correção do normalizador e estado de aceitação — 2026-11-30
+
+- Corrigido o pré-processamento de inferência: o refit usa o normalizador
+  ajustado no bloco completo permitido; sem refit, usa o normalizador do treino
+  interno. Checkpoints agora validam ordem de features, parâmetros numéricos e
+  hash determinístico. Testes de regressão cobrem os dois modos e a divergência
+  entre normalizadores em fixture sintética.
+- Inventário verificável: 32 execuções (16 mensais e 16 legadas), 256
+  checkpoints refit; 128 checkpoints mensais foram recuperados por inferência
+  em 16 runs, sem treinamento. A reprodução das probabilidades antigas teve
+  erro máximo 0, as chaves e `y_true` coincidiram e cada execução corrigida
+  contém 105.297 previsões. Resultados originais não foram sobrescritos.
+- Auditoria quantitativa: 96 contrastes pareados run×horizonte×partição,
+  bootstrap por sessão com 5.000 amostras (seed 42) e ajuste de Holm. As
+  variações de MCC foram mistas; não há evidência de melhora geral. Um contraste
+  isolado sobreviveu Holm, conforme detalhado em
+  `reports/monthly-v1-corrected/REPORT.md`.
+- Testes reais de invariância temporal do gerador de features passaram. O gate
+  agregado de ausência de leakage permanece `NOT_EVALUATED`, pois a
+  disponibilidade histórica dos rótulos B0 às 18:02 não foi observada; não
+  apresentar a hipótese simulada como fato.
+- Fase 11 ainda parcial: faltam métricas diagnósticas internas por época para
+  curvas válidas, paired max-T corrigido, atualização da comparação legado-
+  mensal e confirmação do CI remoto depois do push. Diagnósticos de checkpoints
+  não substituem curvas por época. A suíte isolada Linux passou (`91 passed`,
+  54 avisos de depreciação); Ruff nos arquivos ativos/alterados, compileall e
+  `git diff --check` passaram. Varredura de todos os scripts históricos tem 17
+  apontamentos em arquivos não alterados.
+- Agregados e figuras locais em `reports/monthly-v1-corrected/` e
+  `figures/monthly-v1-corrected/`; checkpoints e previsões individuais não
+  foram copiados para o repositório. Os diretórios de resultados do servidor
+  original e da recuperação permanecem separados. Nenhum dado de junho foi
+  consultado; sem DAME e sem merge.
+- Documentação canônica atualizada em README, protocolo, implementação,
+  roadmap, handoff e novos documentos de pré-validação/correção neural.
+- Commits desta rodada: `cdfcae9` (normalização e regressão), `b92c262`
+  (recuperação e auditorias), `4c3b84a` (relatórios, figuras e documentação).
+  Registro adicional de publicação em `6c47a5f`. A branch foi publicada até
+  esse SHA; a API de status combinado retornou `statuses: []` e não foi aberto
+  PR, então não há CI remoto reportado. Continuar mantendo abertas as
+  pendências de evidência descritas acima.
+- Comparação LR legado vs mensal: previsões completas 170.100 vs 105.297; 105.297 chaves comuns, 61,9% do legado e 100% da população mensal; `y_true` igual na interseção. MCC comum legado→mensal: 5m 0,5240→0,5134; 10m 0,4783→0,4513; 15m 0,4587→0,4274. Artefatos `legacy-comparison/` no Linux. Métricas das populações completas mantidas distintas; não interpretar a diferença como efeito causal isolado do protocolo.
+- Estes são resultados exploratórios de classificação B0. A disponibilidade pós-sessão é simulada e não observada historicamente; não há inferência de PnL nem evidência confirmatória. Junho segue bloqueado; DAME e benchmarks externos não foram executados.
+- Validação final local: 21 testes direcionados passaram; Ruff nos quatro scripts novos e dois testes passou. Linux `pip check` está limpo. `summary-v2/` contém tabelas e PNG/PDF (MCC, accuracy, curvas internas); `legacy-comparison/` contém interseção e métricas completas/comuns. Os manifests e hashes dos artefatos estão ao lado dos resultados no host.
+- Os scripts `validate_monthly_predictions.py`, `summarize_monthly_v1.py` e `compare_legacy_monthly.py`, mais o teste de divergência de rótulo, foram adicionados nesta branch. Diretórios `.pytest-*` locais permanecem apenas no workspace não rastreado e não entram no commit.
+
+
+## Consolidação F0 corrigido — 2026-11-30
+
+A rodada diagnóstica separada concluiu 16 execuções e produziu curvas internas por época; o max-T pareado corrigido para 21 métodos também foi calculado. Os agregados, figuras e detalhes estão em `reports/monthly-v1-corrected/REPORT.md`. A disponibilidade histórica real de B0 permanece `NOT_EVALUATED`; verificações causais e temporais são condicionais às hipóteses documentadas. A divergência legada de 174.189 versus 170.100 previsões permanece no backlog, sem substituir o histórico. O CI do commit anterior `2f7f7a8` passou; conferir o commit final após publicação.
+
+## Task B — F1 em andamento — 2026-11-30
+
+Branch `feat/multiscale-feature-engineering-v1` criada a partir de `fb9a54c`;
+`TASK.md` não rastreado foi preservado. Tailscale e SSH a `ginfolab-maquinario`
+responderam. O CSV F0 local tem o SHA-256 esperado; o manifesto do Parquet de
+mercado limita a extração a maio e registra 51.058 candles. Bancos de origem
+não foram consultados. `docs/feature-engineering-f1.md` registra as convenções
+antes da geração; o código BovDB atualmente inspecionado define quantidade,
+notional e média ponderada, sem provar a versão histórica executada.
+O gerador, indicadores e testes sintéticos foram iniciados. A geração F1,
+igualdade após serialização, cobertura por fold, suíte completa, CI e publicação
+continuam pendentes até seus respectivos resultados serem registrados. Junho
+permanece reservado; nenhum treinamento foi realizado nesta etapa.
+
+Atualização: F1 v2 gerado no commit `11d1775`, com SHA-256
+`ad690c5829ca412ef3468454847be5306576b80225dde968d90206dcd05b8294`;
+o F1 v1 preliminar foi preservado e ambos têm hash igual. A releitura confirma
+igualdade exata das colunas F0, 51.058 linhas, 44.925 âncoras e 105.297
+chaves de avaliação. Cobertura por fold, manifesto e limites em
+`reports/win_f1_v2/REPORT.md`. Não houve feature inteiramente ausente no
+contexto de treinamento de qualquer fold. Suíte Windows: 69 passaram, 5
+ignorados, 58 avisos após corrigir o caminho temporário; Ruff passou em src,
+testes e gerador. Testes individuais das fórmulas ainda não cobrem exaustivamente
+todos os indicadores; CI remoto e publicação da branch seguem pendentes.
+O snapshot permanece fora do Git e junho continua reservado.
+
+Complemento: testes analíticos adicionais cobrem EMA, linha/sinal/histograma
+MACD, bandas, DI/ADX e estocástico; cinco testes F1 direcionados passaram.
+A branch foi publicada; CI do commit `cf65071` estava em execução no momento
+da consulta. Consultar novamente o CI do HEAD após publicar este complemento.
+
+O CI remoto do commit `3818f3b` passou nos jobs pytest/Ruff e neural:
+GitHub Actions run `46462009939`. A atualização seguinte contém apenas
+documentação deste resultado; verificar o CI do HEAD de documentação após push.
+
+O CI do commit `3f97bd8` passou nos jobs pytest e neural (run `46462317353`).
+O manifesto e a cobertura em `reports/win_f1_v1/` são o registro preliminar
+do commit `396862e`, preservado para rastreabilidade; a referência revisada
+continua em `reports/win_f1_v2/`. `TASK.md` registra a especificação recebida.
+Os snapshots continuam fora do Git.
+
+## Task C — auditoria complementar F1 — 2026-11-30
+
+Partiu-se do commit `8604f7f`, igual ao remoto, com CI pytest e neural aprovado;
+o SHA-256 do snapshot F1 v2 corresponde ao manifesto. Em 97 sessões, foram
+verificados 291 instantes quanto a truncamento, perturbação futura e máscara
+de lacunas; 97 testes de isolamento por sessão e contrato; e 1.531.740 valores
+F1 contra o gerador. Resultado PASS sob tolerância 1e-10. Nenhum acesso a
+junho/bancos de origem, treinamento ou seleção foi realizado.
+
+`reports/win_f1_v2/audit/REPORT.md` e `revision2/` registram cobertura efetiva
+das âncoras e janelas por split, matrizes/heatmaps e redundância somente no
+treino. Nenhuma feature inteira ausente, infinita ou de variância zero nas
+populações analisadas. Encontrada pendência concreta para futuros runners:
+`validate_feature_allowlist(columns, columns)` no neural é tautológico e não
+valida a ordem autorizada do manifesto; `feature_columns` usa ordem alfabética,
+diferente da ordem no manifesto F1. A matriz de entrada e a máscara foram
+testadas sinteticamente com 51 atributos; não é GO para seleção até adaptar
+o contrato e demais validadores fixados em F0. B0 continua NOT_EVALUATED.
+
+Validação: 12 testes direcionados Windows, 1 teste de contagem e 2 testes
+sintéticos Linux passaram; Ruff dos novos arquivos passou. A auditoria usa
+derivações de CSV/Parquet já autorizados e preserva F0/F1. O diretório de teste
+`/tmp/f1-audit-code-xIKqO2Ek` contém cópia temporária somente de código e teste;
+nenhum dataset foi copiado para ele. Verificar CI do commit de publicação.

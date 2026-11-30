@@ -37,6 +37,7 @@ from ensemble_learning.tracking import (
     classification_metrics,
     walk_forward_folds,
 )
+from ensemble_learning.validation import validate_feature_allowlist, validate_label_availability
 
 STRATEGIES = ("independent", "mtl")
 
@@ -78,6 +79,7 @@ def _training_validation_split(
     first_validation_decision = validation.decision_time.min()
     unavailable = latest_label_confirmation(fit).ge(first_validation_decision)
     fit.loc[unavailable, [f"y_{h}m" for h in HORIZONS]] = np.nan
+    validate_label_availability(fit, first_validation_decision)
     if fit.session_date.nunique() == 0 or validation.session_date.nunique() == 0:
         raise ValueError("Purging leaves an empty internal train or validation partition")
     return fit, validation
@@ -104,6 +106,33 @@ def _transform_features(frame: pd.DataFrame, columns: list[str], normalizer) -> 
     if not np.isfinite(values).all():
         raise ValueError("Feature normalization produced non-finite values")
     return values.astype(np.float32)
+
+
+def normalizer_sha256(columns: list[str], normalizer: dict) -> str:
+    """Hash the ordered feature names and exact serialized numeric parameters."""
+    payload = {"feature_columns": list(columns), "normalizer": normalizer}
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def validate_checkpoint_preprocessor(checkpoint: dict, columns: list[str], normalizer: dict) -> None:
+    """Reject a preprocessor that does not match the checkpoint's weights."""
+    if checkpoint.get("feature_columns") != columns:
+        raise ValueError("Checkpoint feature order is incompatible")
+    stored = checkpoint.get("normalizer")
+    if not isinstance(stored, dict) or stored != normalizer:
+        raise ValueError("Checkpoint normalizer is missing or incompatible")
+    for name in ("median", "mean", "scale"):
+        values = np.asarray(stored.get(name, []), dtype=float)
+        if values.shape != (len(columns),) or not np.isfinite(values).all():
+            raise ValueError(f"Checkpoint normalizer {name} is invalid")
+        if name == "scale" and (values <= 0).any():
+            raise ValueError("Checkpoint normalizer scale must be positive")
+    expected_hash = normalizer_sha256(columns, normalizer)
+    stored_hash = checkpoint.get("normalizer_sha256")
+    if stored_hash is not None and stored_hash != expected_hash:
+        raise ValueError("Checkpoint normalizer hash is incompatible")
 
 
 class _WindowDataset(Dataset):
@@ -228,6 +257,7 @@ def _train_one_fold(
     architecture: str,
     strategy: str,
     fold_name: str,
+    experiment_id: str,
     fit_dataset: _WindowDataset,
     full_train_dataset: _WindowDataset,
     early_validation_dataset: _WindowDataset,
@@ -246,6 +276,7 @@ def _train_one_fold(
     checkpoint_dir: Path,
     columns: list[str],
     normalizer,
+    snapshot_sha256: str,
     precision: str,
     num_workers: int,
     compile_model: bool,
@@ -284,6 +315,11 @@ def _train_one_fold(
         early_validation_dataset, batch_size=batch_size, shuffle=False,
         num_workers=num_workers, pin_memory=device.type == "cuda",
         persistent_workers=num_workers > 0,
+    )
+    diagnostic_train_loader = DataLoader(
+        fit_dataset, batch_size=batch_size, shuffle=False,
+        num_workers=num_workers, pin_memory=device.type == "cuda",
+        persistent_workers=num_workers > 0, drop_last=False,
     )
     prediction_loader = DataLoader(
         prediction_dataset, batch_size=batch_size, shuffle=False,
@@ -326,8 +362,15 @@ def _train_one_fold(
         validation = _evaluate(
             model, validation_loader, strategy=strategy, target_list=target_list, device=device
         )
+        diagnostic_train = _evaluate(
+            model, diagnostic_train_loader, strategy=strategy,
+            target_list=target_list, device=device,
+        )
         mean_validation_loss = float(np.mean([result["loss"] for result in validation.values()]))
         train_loss = train_loss_sum / max(train_count, 1)
+        diagnostic_train_loss_mean = float(np.mean(
+            [result["loss"] for result in diagnostic_train.values()]
+        ))
         epoch_seconds = time.perf_counter() - epoch_start
         improved = mean_validation_loss < best_loss - 1e-8
         if improved:
@@ -338,8 +381,13 @@ def _train_one_fold(
                 "state_dict": best_state, "architecture": architecture, "strategy": strategy,
                 "target_protocol": "b0_retrospective", "target_list": target_list,
                 "feature_columns": columns, "normalizer": normalizer,
+                "normalizer_sha256": normalizer_sha256(columns, normalizer),
                 "window_minutes": window_minutes, "minimum_observed": 48,
-                "best_epoch": best_epoch, "seed": seed,
+                "input_size": len(columns) + 1, "missing_candle_mask": "last_input_channel_is_1_when_present",
+                "imputation": "training_median_then_training_mean_std",
+                "best_epoch": best_epoch, "selected_epoch_count": best_epoch,
+                "phase": "inner_early_stopping_best", "fold": fold_name,
+                "seed": seed, "snapshot_sha256": snapshot_sha256,
             }, best_path)
         else:
             stale_epochs += 1
@@ -349,12 +397,39 @@ def _train_one_fold(
 
         for horizon, result in validation.items():
             metric = classification_metrics(result["y_true"], result["p_up"])
+            train_result = diagnostic_train[horizon]
+            train_metric = classification_metrics(train_result["y_true"], train_result["p_up"])
             history.append({
                 "fold": fold_name, "architecture": architecture, "strategy": strategy,
-                "seed": seed, "horizon": horizon, "epoch": epoch,
-                "train_loss": train_loss, "validation_loss": result["loss"],
-                "validation_mcc": metric["mcc"],
+                "experiment_id": experiment_id, "seed": seed, "horizon": horizon,
+                "epoch": epoch, "phase": "inner_early_stopping",
+                "n_train": len(fit_dataset), "n_validation": len(early_validation_dataset),
+                "train_loss": train_loss, "optimization_train_loss": train_loss,
+                "optimization_loss_aggregation": "mean_weighted_cross_entropy_across_tasks",
+                "mtl_diagnostic_train_loss_mean": (
+                    diagnostic_train_loss_mean if strategy == "mtl" else None
+                ),
+                "mtl_diagnostic_validation_loss_mean": (
+                    mean_validation_loss if strategy == "mtl" else None
+                ),
+                "diagnostic_loss_aggregation": "arithmetic_mean_of_unweighted_per_sample_horizon_losses",
+                "diagnostic_train_loss": train_result["loss"],
+                "diagnostic_validation_loss": result["loss"],
+                "validation_loss": result["loss"],
+                "train_mcc": train_metric["mcc"], "validation_mcc": metric["mcc"],
+                "train_accuracy": train_metric["accuracy"],
                 "validation_accuracy": metric["accuracy"],
+                "train_macro_f1": train_metric["macro_f1"],
+                "validation_macro_f1": metric["macro_f1"],
+                "train_log_loss": train_metric["log_loss"],
+                "validation_log_loss": metric["log_loss"],
+                "train_brier": train_metric["brier"], "validation_brier": metric["brier"],
+                "train_ece": train_metric["ece_10_bins"],
+                "validation_ece": metric["ece_10_bins"],
+                "generalization_gap_mcc": train_metric["mcc"] - metric["mcc"],
+                "generalization_gap_accuracy": train_metric["accuracy"] - metric["accuracy"],
+                "generalization_gap_loss": result["loss"] - train_result["loss"],
+                "generalization_gap_ece": metric["ece_10_bins"] - train_metric["ece_10_bins"],
                 "learning_rate": optimizer.param_groups[0]["lr"],
                 "epoch_seconds": epoch_seconds, "best_epoch_so_far": best_epoch,
             })
@@ -424,10 +499,22 @@ def _train_one_fold(
                 count += len(features)
             refit_history.append({
                 "fold": fold_name, "architecture": architecture,
-                "strategy": strategy, "seed": seed, "phase": "full_block_refit",
-                "epoch": epoch_index, "train_loss": loss_sum / max(count, 1),
-                "validation_loss": None, "validation_mcc": None,
-                "validation_accuracy": None,
+                "experiment_id": experiment_id, "strategy": strategy, "seed": seed,
+                "horizon": "+".join(f"{h}m" for h in target_list),
+                "phase": "full_block_refit", "epoch": epoch_index,
+                "n_train": len(full_train_dataset), "n_validation": 0,
+                "train_loss": loss_sum / max(count, 1),
+                "optimization_train_loss": loss_sum / max(count, 1),
+                "diagnostic_train_loss": None, "diagnostic_validation_loss": None,
+                "train_mcc": None, "validation_mcc": None,
+                "train_accuracy": None, "validation_accuracy": None,
+                "train_macro_f1": None, "validation_macro_f1": None,
+                "train_log_loss": None, "validation_log_loss": None,
+                "train_brier": None, "validation_brier": None,
+                "train_ece": None, "validation_ece": None,
+                "generalization_gap_mcc": None, "generalization_gap_accuracy": None,
+                "generalization_gap_loss": None, "generalization_gap_ece": None,
+                "validation_loss": None,
                 "learning_rate": refit_optimizer.param_groups[0]["lr"],
                 "epoch_seconds": time.perf_counter() - epoch_started,
                 "selected_epoch_count": best_epoch,
@@ -442,16 +529,26 @@ def _train_one_fold(
             "strategy": strategy, "target_protocol": "b0_retrospective",
             "target_list": target_list, "feature_columns": columns,
             "normalizer": getattr(full_train_dataset, "normalizer", None),
+            "normalizer_sha256": normalizer_sha256(
+                columns, getattr(full_train_dataset, "normalizer", None)
+            ),
             "window_minutes": window_minutes, "minimum_observed": 48,
+            "input_size": input_size, "missing_candle_mask": "last_input_channel_is_1_when_present",
+            "imputation": "training_median_then_training_mean_std",
             "selected_epoch_count": best_epoch, "seed": seed,
+            "phase": "full_purged_fold_train_refit", "fold": fold_name,
+            "snapshot_sha256": snapshot_sha256,
             "training_partition": "complete_purged_fold_train",
         }
         torch.save(checkpoint_payload, refit_best_path)
         torch.save({"state_dict": refit_state, "epoch": best_epoch}, refit_last_path)
+        validate_checkpoint_preprocessor(checkpoint_payload, columns, prediction_dataset.normalizer)
         refit_uncompiled_model.to(device)
         prediction_model = refit_model
         history.extend(refit_history)
     else:
+        checkpoint_payload = torch.load(best_path, map_location="cpu", weights_only=True)
+        validate_checkpoint_preprocessor(checkpoint_payload, columns, prediction_dataset.normalizer)
         uncompiled_model.load_state_dict(best_state)
         uncompiled_model.to(device)
         prediction_model = model
@@ -537,6 +634,7 @@ def run_neural_experiment(
     if dates.min() < "2026-01-01" or dates.max() > "2026-05-31":
         raise ValueError("Neural development input must contain Jan-May 2026 only; June is reserved")
     columns = feature_columns(frame)
+    validate_feature_allowlist(columns, columns)
     target_columns = [f"y_{horizon}m" for horizon in HORIZONS]
     if not frame[target_columns].notna().all(axis=1).any():
         raise ValueError("No common complete B0 target rows exist for the three scales")
@@ -570,6 +668,7 @@ def run_neural_experiment(
     try:
         if device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(device)
+        snapshot_sha256 = _sha256(Path(data_path))
         folds = walk_forward_folds(frame)
         target_list = list(HORIZONS)
         predictions, histories, fits, coverage = [], [], [], []
@@ -580,6 +679,7 @@ def run_neural_experiment(
             )
             normalizer = _fit_normalizer(fit_context, columns)
             full_train_normalizer = _fit_normalizer(fold["train"], columns)
+            prediction_normalizer = full_train_normalizer if refit_after_early_stopping else normalizer
             target_runs = [[horizon] for horizon in HORIZONS] if strategy == "independent" else [target_list]
             for run_targets in target_runs:
                 output_targets = [f"y_{horizon}m" for horizon in run_targets]
@@ -600,7 +700,7 @@ def run_neural_experiment(
                 )
                 prediction_dataset, prediction_windows = _build_dataset(
                     fold["oof"], columns=columns, anchor_targets=target_columns,
-                    output_targets=output_targets, normalizer=normalizer,
+                    output_targets=output_targets, normalizer=prediction_normalizer,
                     window_minutes=window_minutes, min_observed=min_observed,
                 )
                 if run_targets == target_runs[0]:
@@ -615,6 +715,7 @@ def run_neural_experiment(
                     torch.cuda.empty_cache()
                 fold_predictions, fold_history, fit_manifest = _train_one_fold(
                     architecture=architecture, strategy=strategy, fold_name=fold["fold"],
+                    experiment_id=exp_id,
                     fit_dataset=fit_dataset, full_train_dataset=full_train_dataset,
                     early_validation_dataset=validation_dataset,
                     prediction_dataset=prediction_dataset, target_list=run_targets,
@@ -623,6 +724,7 @@ def run_neural_experiment(
                     epochs=epochs, patience=patience, batch_size=batch_size,
                     learning_rate=learning_rate, weight_decay=weight_decay,
                     checkpoint_dir=checkpoint_dir, columns=columns, normalizer=normalizer,
+                    snapshot_sha256=snapshot_sha256,
                     precision=precision, num_workers=num_workers,
                     compile_model=compile_model, allow_tf32=allow_tf32,
                     refit_after_early_stopping=refit_after_early_stopping,

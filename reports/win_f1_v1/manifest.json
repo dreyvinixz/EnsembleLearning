@@ -1,0 +1,298 @@
+{
+  "snapshot": "win_2026_single_contract_sequence_jan_may_f1_v1.csv",
+  "snapshot_sha256": "ad690c5829ca412ef3468454847be5306576b80225dde968d90206dcd05b8294",
+  "f0_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "market_sha256": "1430e2f0139e1c2f68cc6a5acef957a4acb13f1f8a7dfeff19805a83032a15d2",
+  "market_manifest_sha256": "df8a55993ec342ad3a9143302d6d4f97ed72ed730a738e846d85c82857191961",
+  "f0_manifest_sha256": "6a4568730d78e5d2c27f13560b118d765b3dd8b2ccbcd5dd744af4686b60ae79",
+  "generation_commit": "396862e4acb1bd39748a630f21f4926bbeaef501",
+  "rows": 51058,
+  "features_ordered": [
+    "x_return_1bar",
+    "x_range_fraction",
+    "x_body_fraction",
+    "x_close_location",
+    "x_log_volume",
+    "x_log_business",
+    "x_average_close_gap",
+    "x_log_amount",
+    "x_return_5bars",
+    "x_return_15bars",
+    "x_return_30bars",
+    "x_return_60bars",
+    "x_return_volatility_5bars",
+    "x_close_vs_sma_5bars",
+    "x_return_volatility_15bars",
+    "x_close_vs_sma_15bars",
+    "x_return_volatility_30bars",
+    "x_close_vs_sma_30bars",
+    "x_return_volatility_60bars",
+    "x_close_vs_sma_60bars",
+    "x_log_volume_zscore_30bars",
+    "x_ema_distance_5",
+    "x_wma_distance_5",
+    "x_ema_distance_15",
+    "x_wma_distance_15",
+    "x_ema_distance_30",
+    "x_wma_distance_30",
+    "x_ema_distance_60",
+    "x_wma_distance_60",
+    "x_rsi_7",
+    "x_rsi_14",
+    "x_rsi_21",
+    "x_macd_line",
+    "x_macd_signal",
+    "x_macd_histogram",
+    "x_bollinger_percent_b",
+    "x_bollinger_width",
+    "x_atr_relative_7",
+    "x_atr_relative_14",
+    "x_atr_relative_21",
+    "x_adx_14",
+    "x_plus_di_14",
+    "x_minus_di_14",
+    "x_obv_change_14",
+    "x_obv_slope_14",
+    "x_vwap_distance",
+    "x_stochastic_k_14",
+    "x_stochastic_d_3",
+    "x_cci_14",
+    "x_cci_20",
+    "x_cci_30"
+  ],
+  "feature_specification": "docs/feature-engineering-f1.md",
+  "feature_specification_sha256": "175a6e08bf7d97681c42ce2f9b212282fb7ef36049934b885e1bac516cbc909c",
+  "warmup": "NaN; no row or anchor removal",
+  "feature_coverage": {
+    "x_return_1bar": {
+      "non_null": 50961,
+      "missing": 97
+    },
+    "x_range_fraction": {
+      "non_null": 51058,
+      "missing": 0
+    },
+    "x_body_fraction": {
+      "non_null": 51058,
+      "missing": 0
+    },
+    "x_close_location": {
+      "non_null": 50510,
+      "missing": 548
+    },
+    "x_log_volume": {
+      "non_null": 51058,
+      "missing": 0
+    },
+    "x_log_business": {
+      "non_null": 51058,
+      "missing": 0
+    },
+    "x_average_close_gap": {
+      "non_null": 51058,
+      "missing": 0
+    },
+    "x_log_amount": {
+      "non_null": 51058,
+      "missing": 0
+    },
+    "x_return_5bars": {
+      "non_null": 50573,
+      "missing": 485
+    },
+    "x_return_15bars": {
+      "non_null": 49603,
+      "missing": 1455
+    },
+    "x_return_30bars": {
+      "non_null": 48148,
+      "missing": 2910
+    },
+    "x_return_60bars": {
+      "non_null": 45238,
+      "missing": 5820
+    },
+    "x_return_volatility_5bars": {
+      "non_null": 50767,
+      "missing": 291
+    },
+    "x_close_vs_sma_5bars": {
+      "non_null": 50864,
+      "missing": 194
+    },
+    "x_return_volatility_15bars": {
+      "non_null": 50379,
+      "missing": 679
+    },
+    "x_close_vs_sma_15bars": {
+      "non_null": 50476,
+      "missing": 582
+    },
+    "x_return_volatility_30bars": {
+      "non_null": 49603,
+      "missing": 1455
+    },
+    "x_close_vs_sma_30bars": {
+      "non_null": 49700,
+      "missing": 1358
+    },
+    "x_return_volatility_60bars": {
+      "non_null": 48148,
+      "missing": 2910
+    },
+    "x_close_vs_sma_60bars": {
+      "non_null": 48245,
+      "missing": 2813
+    },
+    "x_log_volume_zscore_30bars": {
+      "non_null": 50185,
+      "missing": 873
+    },
+    "x_ema_distance_5": {
+      "non_null": 50670,
+      "missing": 388
+    },
+    "x_wma_distance_5": {
+      "non_null": 50670,
+      "missing": 388
+    },
+    "x_ema_distance_15": {
+      "non_null": 49700,
+      "missing": 1358
+    },
+    "x_wma_distance_15": {
+      "non_null": 49700,
+      "missing": 1358
+    },
+    "x_ema_distance_30": {
+      "non_null": 48245,
+      "missing": 2813
+    },
+    "x_wma_distance_30": {
+      "non_null": 48245,
+      "missing": 2813
+    },
+    "x_ema_distance_60": {
+      "non_null": 45335,
+      "missing": 5723
+    },
+    "x_wma_distance_60": {
+      "non_null": 45335,
+      "missing": 5723
+    },
+    "x_rsi_7": {
+      "non_null": 50379,
+      "missing": 679
+    },
+    "x_rsi_14": {
+      "non_null": 49700,
+      "missing": 1358
+    },
+    "x_rsi_21": {
+      "non_null": 49021,
+      "missing": 2037
+    },
+    "x_macd_line": {
+      "non_null": 48633,
+      "missing": 2425
+    },
+    "x_macd_signal": {
+      "non_null": 47857,
+      "missing": 3201
+    },
+    "x_macd_histogram": {
+      "non_null": 47857,
+      "missing": 3201
+    },
+    "x_bollinger_percent_b": {
+      "non_null": 49215,
+      "missing": 1843
+    },
+    "x_bollinger_width": {
+      "non_null": 49215,
+      "missing": 1843
+    },
+    "x_atr_relative_7": {
+      "non_null": 50476,
+      "missing": 582
+    },
+    "x_atr_relative_14": {
+      "non_null": 49797,
+      "missing": 1261
+    },
+    "x_atr_relative_21": {
+      "non_null": 49118,
+      "missing": 1940
+    },
+    "x_adx_14": {
+      "non_null": 48536,
+      "missing": 2522
+    },
+    "x_plus_di_14": {
+      "non_null": 49797,
+      "missing": 1261
+    },
+    "x_minus_di_14": {
+      "non_null": 49797,
+      "missing": 1261
+    },
+    "x_obv_change_14": {
+      "non_null": 49797,
+      "missing": 1261
+    },
+    "x_obv_slope_14": {
+      "non_null": 49797,
+      "missing": 1261
+    },
+    "x_vwap_distance": {
+      "non_null": 51058,
+      "missing": 0
+    },
+    "x_stochastic_k_14": {
+      "non_null": 49797,
+      "missing": 1261
+    },
+    "x_stochastic_d_3": {
+      "non_null": 49603,
+      "missing": 1455
+    },
+    "x_cci_14": {
+      "non_null": 49797,
+      "missing": 1261
+    },
+    "x_cci_20": {
+      "non_null": 49215,
+      "missing": 1843
+    },
+    "x_cci_30": {
+      "non_null": 48245,
+      "missing": 2813
+    }
+  },
+  "monthly_counts": {
+    "1": {
+      "context_rows": 11106,
+      "anchors": 9826
+    },
+    "2": {
+      "context_rows": 8989,
+      "anchors": 7858
+    },
+    "3": {
+      "context_rows": 11428,
+      "anchors": 10091
+    },
+    "4": {
+      "context_rows": 10375,
+      "anchors": 9029
+    },
+    "5": {
+      "context_rows": 9160,
+      "anchors": 8121
+    }
+  },
+  "evaluation_keys": 105297,
+  "june_accessed": false,
+  "b0_availability": "18:02 simulated; historically unobserved",
+  "population_equality": "all F0 columns, anchors, labels, and window indices equal before serialization"
+}

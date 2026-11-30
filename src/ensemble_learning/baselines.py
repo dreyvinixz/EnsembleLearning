@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -22,7 +23,7 @@ from ensemble_learning import HORIZONS
 from ensemble_learning.contracts import feature_columns
 from ensemble_learning.splits import TemporalHoldout
 
-CLASSICAL_MODELS = ("logreg", "random_forest", "hist_gradient_boosting", "xgboost")
+CLASSICAL_MODELS = ("majority", "logreg", "random_forest", "hist_gradient_boosting", "xgboost")
 
 
 def binary_metrics(y_true: np.ndarray, positive_proba: np.ndarray) -> dict[str, float]:
@@ -41,6 +42,8 @@ def binary_metrics(y_true: np.ndarray, positive_proba: np.ndarray) -> dict[str, 
 
 def make_classical_model(name: str, seed: int):
     """Fixed exploratory defaults only; selection must be done on temporal folds."""
+    if name == "majority":
+        return DummyClassifier(strategy="most_frequent")
     if name == "logreg":
         return make_pipeline(
             SimpleImputer(strategy="median"),

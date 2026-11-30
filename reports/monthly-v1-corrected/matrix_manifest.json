@@ -1,0 +1,23 @@
+{
+  "classical_baselines": [
+    "hist_gradient_boosting",
+    "logreg",
+    "majority",
+    "random_forest",
+    "xgboost"
+  ],
+  "classical_count": 5,
+  "neural_run_count": 16,
+  "unique_experiment_count": 21,
+  "unique_method_count": 21,
+  "rows": 222,
+  "states": {
+    "classical": "unchanged from monthly-v1",
+    "neural": "corrected recovered predictions"
+  },
+  "partitions": [
+    "OOF_FEB_APR",
+    "MAY_VALIDATION"
+  ],
+  "june_accessed": false
+}

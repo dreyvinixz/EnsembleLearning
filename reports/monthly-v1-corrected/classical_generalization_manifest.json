@@ -1,0 +1,16 @@
+{
+  "classical_experiments": [
+    "LR_42",
+    "hist_gradient_boosting",
+    "majority",
+    "random_forest",
+    "xgboost"
+  ],
+  "experiment_count": 5,
+  "fold_horizon_rows": 60,
+  "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "checkpoint_predictions_reproduced_atol": 1e-12,
+  "metrics_are_in_sample_and_oof": true,
+  "june_accessed": false,
+  "interpretation": "In-sample metrics are descriptive and are not model-selection evidence."
+}

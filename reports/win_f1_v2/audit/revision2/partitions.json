@@ -1,0 +1,178 @@
+[
+  {
+    "fold": "fold01",
+    "partition": "inner_train",
+    "rows": 8615,
+    "sessions": 16,
+    "start": "2026-01-02",
+    "end": "2026-01-23",
+    "anchors": 7638,
+    "slots": 458280,
+    "absent_slots": 104
+  },
+  {
+    "fold": "fold01",
+    "partition": "inner_validation",
+    "rows": 2491,
+    "sessions": 5,
+    "start": "2026-01-26",
+    "end": "2026-01-30",
+    "anchors": 2188,
+    "slots": 131280,
+    "absent_slots": 174
+  },
+  {
+    "fold": "fold01",
+    "partition": "full_train",
+    "rows": 11106,
+    "sessions": 21,
+    "start": "2026-01-02",
+    "end": "2026-01-30",
+    "anchors": 9826,
+    "slots": 589560,
+    "absent_slots": 278
+  },
+  {
+    "fold": "fold01",
+    "partition": "oof",
+    "rows": 8989,
+    "sessions": 17,
+    "start": "2026-02-02",
+    "end": "2026-02-27",
+    "anchors": 7858,
+    "slots": 471480,
+    "absent_slots": 8035
+  },
+  {
+    "fold": "fold02",
+    "partition": "inner_train",
+    "rows": 15775,
+    "sessions": 30,
+    "start": "2026-01-02",
+    "end": "2026-02-12",
+    "anchors": 13859,
+    "slots": 831540,
+    "absent_slots": 8313
+  },
+  {
+    "fold": "fold02",
+    "partition": "inner_validation",
+    "rows": 4320,
+    "sessions": 8,
+    "start": "2026-02-13",
+    "end": "2026-02-27",
+    "anchors": 3825,
+    "slots": 229500,
+    "absent_slots": 0
+  },
+  {
+    "fold": "fold02",
+    "partition": "full_train",
+    "rows": 20095,
+    "sessions": 38,
+    "start": "2026-01-02",
+    "end": "2026-02-27",
+    "anchors": 17684,
+    "slots": 1061040,
+    "absent_slots": 8313
+  },
+  {
+    "fold": "fold02",
+    "partition": "oof",
+    "rows": 11428,
+    "sessions": 22,
+    "start": "2026-03-02",
+    "end": "2026-03-31",
+    "anchors": 10091,
+    "slots": 605460,
+    "absent_slots": 132
+  },
+  {
+    "fold": "fold03",
+    "partition": "inner_train",
+    "rows": 25487,
+    "sessions": 48,
+    "start": "2026-01-02",
+    "end": "2026-03-13",
+    "anchors": 22454,
+    "slots": 1347240,
+    "absent_slots": 8328
+  },
+  {
+    "fold": "fold03",
+    "partition": "inner_validation",
+    "rows": 6036,
+    "sessions": 12,
+    "start": "2026-03-16",
+    "end": "2026-03-31",
+    "anchors": 5321,
+    "slots": 319260,
+    "absent_slots": 117
+  },
+  {
+    "fold": "fold03",
+    "partition": "full_train",
+    "rows": 31523,
+    "sessions": 60,
+    "start": "2026-01-02",
+    "end": "2026-03-31",
+    "anchors": 27775,
+    "slots": 1666500,
+    "absent_slots": 8445
+  },
+  {
+    "fold": "fold03",
+    "partition": "oof",
+    "rows": 10375,
+    "sessions": 20,
+    "start": "2026-04-01",
+    "end": "2026-04-30",
+    "anchors": 9029,
+    "slots": 541740,
+    "absent_slots": 6621
+  },
+  {
+    "fold": "fold04",
+    "partition": "inner_train",
+    "rows": 33468,
+    "sessions": 64,
+    "start": "2026-01-02",
+    "end": "2026-04-07",
+    "anchors": 29345,
+    "slots": 1760700,
+    "absent_slots": 13988
+  },
+  {
+    "fold": "fold04",
+    "partition": "inner_validation",
+    "rows": 8430,
+    "sessions": 16,
+    "start": "2026-04-08",
+    "end": "2026-04-30",
+    "anchors": 7459,
+    "slots": 447540,
+    "absent_slots": 1078
+  },
+  {
+    "fold": "fold04",
+    "partition": "full_train",
+    "rows": 41898,
+    "sessions": 80,
+    "start": "2026-01-02",
+    "end": "2026-04-30",
+    "anchors": 36804,
+    "slots": 2208240,
+    "absent_slots": 15066
+  },
+  {
+    "fold": "fold04",
+    "partition": "may_validation",
+    "rows": 9160,
+    "sessions": 17,
+    "start": "2026-05-04",
+    "end": "2026-05-29",
+    "anchors": 8121,
+    "slots": 487260,
+    "absent_slots": 36
+  }
+]

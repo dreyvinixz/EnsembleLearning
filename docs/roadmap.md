@@ -17,11 +17,15 @@ constraints.
 | #10 | Expanding walk-forward, classical baseline, shared metrics, immutable tracking and individual predictions | Implemented; exploratory Logistic Regression run on Linux; June untouched |
 | #11 | MLP/CNN/LSTM/GRU, independent per-scale and shared three-head MTL, causal sequences, early stopping, checkpoints | Integrated in PR #11; exact population/y_true pairing, full purged-block refit, CI green, and 16 post-refit GPU runs audited |
 | #12 | Audit existing runs, paired statistics, Voting, seed ensemble, temporal block bagging and OOF stacking | Merged to main (`528b74f`); development experiments executed, exploratory |
-| #12.1 | Neural diagnostics, complementarity, feature/contract ablations, statistical correction and external-benchmark plan | Active on `research/stage12.1-diagnostics`; figures and descriptive complementarity complete; feature ablation implemented but not run; Linux access unavailable |
+| #12.1 | Neural diagnostics, complementarity, feature/contract ablations, statistical correction and external-benchmark plan | Historical development on `research/stage12.1-diagnostics`; figures and descriptive complementarity complete; feature ablation implemented but not run; Linux access verified 2026-11-30 |
 | #13 | Reproduce/adapt selected open-source benchmarks after protocol and license review | Specification only in `docs/stage13-external-benchmarks.md`; no model implemented |
 | Final evaluation | Freeze protocol after development and May validation; train permitted final models and evaluate June once | Reserved; must not be used for debugging, tuning or selection |
 
 ## Reexecução para o universo de um contrato mensal
+
+Auditoria e comandos preparados em `docs/auditoria-reexecucao-win-mensal-2026-11-30.md`.
+O snapshot foi validado localmente e copiado com hash verificado para uma área
+isolada no Linux; nenhum treinamento da nova população foi iniciado.
 
 O roster desta revisão é WING26 (jan), WINJ26 (fev–mar), WINM26 (abr–mai) e
 WINQ26 (jun). Junho permanece fora do novo snapshot; o CSV foi cortado em
@@ -78,8 +82,45 @@ No claim of DAME novelty, label truth, exact future-price prediction, or PnL is
 made. Trading metrics require a separate pre-specified execution and cost model.
 Do not invent missing candles, label-known timestamps or training results.
 
+## Reexecução WIN mensal v1 — 2026-11-30
+
+Cinco baselines e a matriz neural completa de 16 execuções foram concluídos na
+população mensal, com validação de 105.297 chaves e `y_true` por método. Foram
+gerados bootstrap pareado por sessão, figuras de MCC/acurácia/curvas, e
+comparação LR legado-mensal nas 105.297 chaves comuns. Artefatos de execução
+estão no Linux em `results/monthly-v1/`; `AI_HANDOFF.md` registra hashes,
+contagens, métricas resumidas e limitações. São resultados exploratórios sob a
+hipótese simulada de disponibilidade B0. Junho permanece reservado; não houve
+DAME ou benchmark externo.
+
 A matriz pós-refit e o bootstrap pareado estão em `reports/stage12/refit-2026-11-23/`; a auditoria antiga sem refit permanece em `reports/stage12/preliminary-2026-11-23/` somente como histórico. Os 16 novos runs usam o mesmo snapshot e têm as mesmas 170.100 chaves e classes que o baseline. Resultados de Voting/Seed Ensemble, Block Bagging e Stacking estão em `reports/stage12/averaging-2026-11-23/`, `reports/stage12/block-bagging-2026-11-23/` e `reports/stage12/stacking-2026-11-23/`; os artefatos versionados contêm agregados e manifestos, sem previsões privadas completas.
 
 Os ensembles usam probabilidades pós-refit: pesos uniformes em Voting/Seed Ensemble; metamodelo cronológico treinado apenas em folds OOF anteriores para Stacking; Logistic Regression com blocos móveis de cinco sessões para Block Bagging. Maio é somente validação e junho não foi acessado. ICs pareados usam 5.000 bootstraps por sessão sem correção de multiplicidade; resultados são exploratórios. Ver `docs/protocol.md` e os relatórios por método.
 
 Figuras de MCC e acurácia na mesma população OOF março–abril e validação de maio estão em `figures/stage12-mcc-2026-11-23.png` e `figures/stage12-accuracy-2026-11-23.png`, com PDFs vetoriais e dados/manifesto em `reports/stage12/paired-metrics-2026-11-23/`.
+
+## Correção do normalizador e critérios da Fase 11 — 2026-11-30
+
+A auditoria posterior encontrou incompatibilidade entre o normalizador usado
+no refit e o aplicado na inferência externa. A correção foi implementada e as
+16 execuções mensais foram recuperadas por inferência dos checkpoints, sem
+retreinamento. A reprodução das probabilidades originais teve erro máximo 0;
+saídas corrigidas e agregados ficaram em raízes separadas e os resultados
+históricos foram preservados. Ver o relatório auditável em
+`reports/monthly-v1-corrected/REPORT.md`.
+
+A Fase 11 permanece **parcial**, portanto a tarefa ainda não atende todos os
+critérios de aceitação. O gate `no_leakage_violation` está
+`NOT_EVALUATED`: o horário de disponibilidade B0 às 18:02 é simulado, não
+observado historicamente. Também faltam curvas diagnósticas por época com
+métricas comparáveis de treino interno e validação interna; os diagnósticos de
+checkpoints disponíveis são descritivos. Ainda não foram produzidos nesta
+auditoria o paired max-T corrigido nem a comparação legada atualizada, e o CI
+remoto deve ser conferido após publicação. Nenhuma dessas lacunas pode ser
+preenchida inferindo evidência ausente. Junho continua inacessível e a branch
+experimental não deve ser mesclada automaticamente.
+
+
+## Consolidação F0 corrigido — 2026-11-30
+
+A rodada diagnóstica separada concluiu 16 execuções e produziu curvas internas por época; o max-T pareado corrigido para 21 métodos também foi calculado. Os agregados, figuras e detalhes estão em `reports/monthly-v1-corrected/REPORT.md`. A disponibilidade histórica real de B0 permanece `NOT_EVALUATED`; verificações causais e temporais são condicionais às hipóteses documentadas. A divergência legada de 174.189 versus 170.100 previsões permanece no backlog, sem substituir o histórico. O CI do commit anterior `2f7f7a8` passou; conferir o commit final após publicação.
