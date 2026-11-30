@@ -1,0 +1,588 @@
+"""Run the frozen Task E1 internal feature-selection screen.
+
+This CLI reads only the hash-pinned F0/F1 snapshots, truncates both to Jan-Apr
+before constructing any folds, and never creates external/OOF predictions.
+Use a dedicated server output directory for fitted selectors and aggregates.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import platform
+import sys
+import time
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.base import clone
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from ensemble_learning.baselines import make_classical_model
+from ensemble_learning.contracts import HORIZONS, validate_sequence_frame
+from ensemble_learning.feature_contract import (
+    explicit_feature_matrix,
+    load_authorized_snapshot,
+)
+from ensemble_learning.feature_screening import (
+    average_normalized_rankings,
+    build_internal_folds,
+    jaccard,
+    sample_key_digest,
+)
+from ensemble_learning.feature_selection import Selector
+from ensemble_learning.sequences import build_causal_windows
+from ensemble_learning.tracking import classification_metrics
+
+SEED = 42
+TOP_K = (10, 21, 30)
+CLASSIFIERS = ("logreg", "xgboost")
+F0_PATH = ROOT / "data/processed/win_2026_single_contract_sequence_jan_may_v1.csv"
+F1_PATH = ROOT / "data/processed/win_2026_single_contract_sequence_jan_may_f1_v2.csv"
+F1_MANIFEST = ROOT / "reports/win_f1_v2/manifest.json"
+DEFAULT_OUTPUT = ROOT / "reports/feature-selection-screening-v1"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_development_snapshots():
+    """Hash-verify and parse authorized snapshots, then discard May immediately."""
+    f0, c0 = load_authorized_snapshot(F0_PATH, through_session="2026-04-30")
+    f1, c1 = load_authorized_snapshot(
+        F1_PATH, manifest=F1_MANIFEST, through_session="2026-04-30"
+    )
+    f0, f1 = validate_sequence_frame(f0), validate_sequence_frame(f1)
+    f0 = f0.loc[f0.session_date.astype(str).between("2026-01-01", "2026-04-30")].copy()
+    f1 = f1.loc[f1.session_date.astype(str).between("2026-01-01", "2026-04-30")].copy()
+    f0.reset_index(drop=True, inplace=True)
+    f1.reset_index(drop=True, inplace=True)
+    keys = ["instrument", "session_date", "decision_time"]
+    identity = keys + [*(f"y_{h}m" for h in HORIZONS),
+                       *(f"label_known_at_{h}m" for h in HORIZONS),
+                       *(f"label_info_end_{h}m" for h in HORIZONS)]
+    left = f0[identity].sort_values(keys).reset_index(drop=True)
+    right = f1[identity].sort_values(keys).reset_index(drop=True)
+    pd.testing.assert_frame_equal(left, right, check_dtype=False)
+    pd.testing.assert_frame_equal(
+        f0[keys].reset_index(drop=True), f1[keys].reset_index(drop=True), check_dtype=False
+    )
+    x0 = explicit_feature_matrix(f0, c0)
+    x1 = explicit_feature_matrix(f1, c1)
+    return f0, f1, x0, x1, c0, c1
+
+
+def metric_record(y, probability):
+    result = classification_metrics(np.asarray(y, dtype=int), probability)
+    return {
+        "mcc": result["mcc"], "accuracy": result["accuracy"],
+        "macro_f1": result["macro_f1"], "brier": result["brier"],
+        "log_loss": result["log_loss"], "n": result["n"],
+    }
+
+
+def fit_candidate(
+    *, fold, horizon, representation, method, config, classifier_name,
+    selected_features, selector_fit_seconds, selector, x_train, y_train,
+    x_validation, y_validation, train_keys, validation_keys,
+    fitted_dir: Path, metrics_rows: list[dict], selections: list[dict], runtime_rows: list[dict],
+    ranking: tuple[str, ...] | None = None,
+):
+    """Fit one fixed LR/XGBoost classifier and record train/internal-val metrics."""
+    base = make_classical_model(classifier_name, SEED)
+    model = clone(base[-1]) if representation == "F5_PCA" else base
+    fit_start = time.perf_counter()
+    model.fit(x_train, y_train)
+    classifier_seconds = time.perf_counter() - fit_start
+    probability_train = model.predict_proba(x_train)[:, 1]
+    probability_val = model.predict_proba(x_validation)[:, 1]
+    train_metrics = metric_record(y_train, probability_train)
+    val_metrics = metric_record(y_validation, probability_val)
+    config_id = json.dumps(config, sort_keys=True, separators=(",", ":"))
+    metrics_rows.append({
+        "fold": fold, "horizon_minutes": horizon, "representation": representation,
+        "method": method, "configuration": config_id, "classifier": classifier_name,
+        "n_train": len(y_train), "n_validation": len(y_validation),
+        "train_key_sha256": train_keys, "validation_key_sha256": validation_keys,
+        "n_features_or_components": x_train.shape[1], "selector_fit_seconds": selector_fit_seconds,
+        "classifier_fit_seconds": classifier_seconds,
+        "train_mcc": train_metrics["mcc"], "validation_mcc": val_metrics["mcc"],
+        "generalization_gap_mcc": train_metrics["mcc"] - val_metrics["mcc"],
+        "train_accuracy": train_metrics["accuracy"], "validation_accuracy": val_metrics["accuracy"],
+        "train_macro_f1": train_metrics["macro_f1"], "validation_macro_f1": val_metrics["macro_f1"],
+        "train_brier": train_metrics["brier"], "validation_brier": val_metrics["brier"],
+        "train_log_loss": train_metrics["log_loss"], "validation_log_loss": val_metrics["log_loss"],
+        "selector_converged": getattr(selector, "converged_", None),
+        "classifier_converged": bool(np.all(estimator.n_iter_ < 1000))
+        if hasattr((estimator := model[-1] if hasattr(model, "steps") else model), "n_iter_") else None,
+        "status": "ok",
+    })
+    selections.append({
+        "fold": fold, "horizon_minutes": horizon, "representation": representation,
+        "method": method, "configuration": config_id,
+        "selected_features": json.dumps(list(selected_features)),
+        "ranking": json.dumps(list(ranking or selector_ranking(selector))),
+        "support_cardinality": len(selected_features),
+    })
+    runtime_rows.append({
+        "fold": fold, "horizon_minutes": horizon, "method": method,
+        "configuration": config_id, "classifier": classifier_name,
+        "selector_fit_seconds": selector_fit_seconds, "classifier_fit_seconds": classifier_seconds,
+    })
+    if selector is not None:
+        artifact_id = hashlib.sha256(
+            f"{fold}|{horizon}|{method}|{config_id}".encode()
+        ).hexdigest()[:20]
+        path = fitted_dir / f"{artifact_id}.joblib"
+        if not path.exists():
+            joblib.dump(selector, path, compress=3)
+        sidecar = path.with_suffix(".json")
+        if not sidecar.exists():
+            sidecar.write_text(json.dumps({
+                "fold": fold, "horizon_minutes": horizon, "method": method,
+                "configuration": config, "reused_for_classifiers": list(CLASSIFIERS),
+                "features_in": list(getattr(selector, "features_in", ())),
+                "features_out": list(getattr(selector, "features_out_", ())),
+                "selector_parameters": getattr(selector, "parameters_", {}),
+            }, indent=2), encoding="utf-8")
+
+
+def selector_ranking(selector):
+    if selector is None:
+        return ()
+    if selector.method in {"mutual_information", "mrmr"}:
+        return tuple(selector.ranking_)
+    if selector.method == "rfe":
+        return tuple(selector.features_in[i] for i in np.argsort(selector.ranking_, kind="stable"))
+    if selector.method == "l1":
+        order = sorted(selector.features_in, key=lambda n: (-selector.coefficients_[n], selector.features_in.index(n)))
+        return tuple(order)
+    if selector.method == "boruta":
+        return tuple(selector.confirmed_) + tuple(selector.tentative_) + tuple(selector.rejected_)
+    if selector.method == "pca":
+        return tuple(selector.features_in)
+    return ()
+
+
+def subset_for(splits, h):
+    train, validation = splits[h]
+    if set(np.unique(train[f"y_{h}m"])) != {0, 1}:
+        raise ValueError(f"Training target y_{h}m does not contain both classes")
+    return train, validation
+
+
+def internal_anchor_splits(fold, features, horizons=HORIZONS):
+    context = fold.allowed_context
+    keys = ["instrument", "session_date", "decision_time"]
+    result = {}
+    for h in horizons:
+        target = f"y_{h}m"
+        windows = build_causal_windows(
+            context, feature_columns=list(features.columns), target_columns=[target],
+            window_minutes=60, min_observed=48,
+        )
+        anchors = windows.anchors.copy()
+        fit_keys = set(map(tuple, fold.fit_context.loc[fold.fit_context[target].notna(), keys]
+                            .astype(str).to_numpy()))
+        val_keys = set(map(tuple, fold.validation_context.loc[
+            fold.validation_context[target].notna(), keys
+        ].astype(str).to_numpy()))
+        anchor_keys = list(map(tuple, anchors[keys].astype(str).to_numpy()))
+        train = anchors.loc[[key in fit_keys for key in anchor_keys]].copy()
+        validation = anchors.loc[[key in val_keys for key in anchor_keys]].copy()
+        result[h] = (train, validation)
+    return result
+
+
+def save_checkpoints(output, metrics, selections, runtimes):
+    pd.DataFrame(metrics).to_csv(output / "metrics_by_candidate.csv", index=False)
+    pd.DataFrame(selections).to_csv(output / "selected_features_by_fold.csv", index=False)
+    pd.DataFrame(runtimes).to_csv(output / "runtime.csv", index=False)
+
+
+def run(output: Path):
+    output.mkdir(parents=True, exist_ok=True)
+    fitted_dir = output / "fitted"
+    fitted_dir.mkdir(exist_ok=True)
+    _f0, f1, x0, x1, c0, c1 = load_development_snapshots()
+    if len(c0.features) != 21 or len(c1.features) != 51:
+        raise ValueError("Authorized F0/F1 feature counts differ from the frozen protocol")
+    folds = build_internal_folds(f1)
+    metrics, selections, runtimes, pca_rows = [], [], [], []
+    split_digests = []
+
+    for fold in folds:
+        f0_splits = internal_anchor_splits(fold, x0)
+        f1_splits = internal_anchor_splits(fold, x1)
+        splits = {}
+        for h in HORIZONS:
+            a, b = subset_for(f0_splits, h)
+            c, d = subset_for(f1_splits, h)
+            for left, right, label in ((a, c, "train"), (b, d, "validation")):
+                if sample_key_digest(left) != sample_key_digest(right):
+                    raise ValueError(f"F0/F1 {label} anchor keys differ in {fold.fold}, horizon {h}")
+            splits[h] = (a, b, c, d)
+            split_digests.append({
+                "fold": fold.fold, "horizon_minutes": h,
+                "n_train": len(a), "n_validation": len(b),
+                "train_key_sha256": sample_key_digest(a),
+                "validation_key_sha256": sample_key_digest(b),
+                "f0_f1_keys_equal": True,
+            })
+
+        # Fit the common, target-free PCA once using only shared training anchors.
+        joint_train_keys = set(splits[5][2][["instrument", "session_date", "decision_time"]]
+                              .astype(str).agg("|".join, axis=1))
+        for h in HORIZONS[1:]:
+            joint_train_keys &= set(splits[h][2][["instrument", "session_date", "decision_time"]]
+                                    .astype(str).agg("|".join, axis=1))
+        joint_train = splits[5][2].loc[
+            splits[5][2][["instrument", "session_date", "decision_time"]]
+            .astype(str).agg("|".join, axis=1).isin(joint_train_keys)
+        ]
+        pca_start = time.perf_counter()
+        pca = Selector("pca", seed=SEED, n_components=30, contract=c1).fit(x1.loc[joint_train.index])
+        pca_seconds = time.perf_counter() - pca_start
+        joblib.dump(pca, fitted_dir / f"{fold.fold}-f5-pca.joblib", compress=3)
+        (fitted_dir / f"{fold.fold}-f5-pca.json").write_text(json.dumps({
+            "fold": fold.fold, "method": "F5_PCA", "n_components_fit": 30,
+            "training_anchor_count": len(joint_train),
+            "training_anchor_sha256": sample_key_digest(joint_train),
+            "features_in": list(c1.features), "fit_seconds": pca_seconds,
+            "selector_parameters": pca.parameters_,
+        }, indent=2), encoding="utf-8")
+        variance_path = output / "pca_explained_variance.csv"
+        pca_rows.extend({
+            "fold": fold.fold, "component": i + 1,
+            "explained_variance_ratio": float(value),
+            "cumulative_explained_variance": float(pca.cumulative_explained_variance_[i]),
+            "loadings_json": json.dumps(dict(zip(c1.features, pca.loadings_[i].tolist(), strict=True))),
+        } for i, value in enumerate(pca.explained_variance_ratio_))
+
+        # Raw F0/F1 and shared PCA baselines.
+        for h in HORIZONS:
+            tr0, va0, tr1, va1 = splits[h]
+            y_train, y_val = tr1[f"y_{h}m"].to_numpy(int), va1[f"y_{h}m"].to_numpy(int)
+            train_digest, val_digest = sample_key_digest(tr1), sample_key_digest(va1)
+            for rep, matrix_train, matrix_val in (
+                ("F0", x0.loc[tr0.index], x0.loc[va0.index]),
+                ("F1", x1.loc[tr1.index], x1.loc[va1.index]),
+            ):
+                for clf in CLASSIFIERS:
+                    fit_candidate(
+                        fold=fold.fold, horizon=h, representation=rep, method="none", config={},
+                        classifier_name=clf, selected_features=tuple(matrix_train.columns),
+                        selector_fit_seconds=0.0, selector=None, x_train=matrix_train, y_train=y_train,
+                        x_validation=matrix_val, y_validation=y_val, train_keys=train_digest,
+                        validation_keys=val_digest, fitted_dir=fitted_dir, metrics_rows=metrics,
+                        selections=selections, runtime_rows=runtimes,
+                    )
+            pca_tr, pca_va = pca.transform(x1.loc[tr1.index]), pca.transform(x1.loc[va1.index])
+            for k in TOP_K:
+                cols = [f"pc_{i + 1:02d}" for i in range(k)]
+                for clf in CLASSIFIERS:
+                    fit_candidate(
+                        fold=fold.fold, horizon=h, representation="F5_PCA", method="pca",
+                        config={"n_components": k}, classifier_name=clf, selected_features=cols,
+                        selector_fit_seconds=pca_seconds, selector=pca,
+                        x_train=pca_tr[cols], y_train=y_train, x_validation=pca_va[cols],
+                        y_validation=y_val, train_keys=train_digest, validation_keys=val_digest,
+                        fitted_dir=fitted_dir, metrics_rows=metrics, selections=selections,
+                        runtime_rows=runtimes,
+                    )
+
+        # F2 shared MI ranking on the 10m target, then F3 target-specific ranks.
+        target_rankings, selector_cache = {}, {}
+        for selector_target in HORIZONS:
+            tr, _, tr1, _ = splits[selector_target]
+            y = tr1[f"y_{selector_target}m"].to_numpy(int)
+            for method in ("mutual_information", "mrmr"):
+                started = time.perf_counter()
+                fitted = Selector(method, seed=SEED, top_k=len(c1.features), contract=c1).fit(
+                    x1.loc[tr1.index], pd.Series(y, index=tr1.index)
+                )
+                seconds = time.perf_counter() - started
+                selector_cache[(selector_target, method)] = (fitted, seconds)
+                target_rankings[(selector_target, method)] = fitted.ranking_
+                for k in TOP_K:
+                    chosen = fitted.ranking_[:k]
+                    for score_h in HORIZONS:
+                        representations = []
+                        if method == "mutual_information" and selector_target == 10:
+                            representations.append("F2_MI_shared10")
+                        if score_h == selector_target:
+                            representations.append("F3_MI" if method == "mutual_information" else "F3_mRMR")
+                        if not representations:
+                            continue
+                        _, _, train1h, val1h = splits[score_h]
+                        tr_x = fitted.transform(x1.loc[train1h.index]).loc[:, list(chosen)]
+                        va_x = fitted.transform(x1.loc[val1h.index]).loc[:, list(chosen)]
+                        for rep in representations:
+                            for clf in CLASSIFIERS:
+                                fit_candidate(
+                                fold=fold.fold, horizon=score_h, representation=rep, method=method,
+                                config={"k": k, "selector_target_minutes": selector_target},
+                                classifier_name=clf, selected_features=chosen, selector_fit_seconds=seconds,
+                                selector=fitted, x_train=tr_x, y_train=train1h[f"y_{score_h}m"].to_numpy(int),
+                                x_validation=va_x, y_validation=val1h[f"y_{score_h}m"].to_numpy(int),
+                                train_keys=sample_key_digest(train1h), validation_keys=sample_key_digest(val1h),
+                                fitted_dir=fitted_dir, metrics_rows=metrics, selections=selections,
+                                runtime_rows=runtimes,
+                                )
+
+        # Remaining target-specific F3 methods. A failed/empty selector is
+        # recorded explicitly as a blocked candidate, never patched with features.
+        for h in HORIZONS:
+            _, _, tr, va = splits[h]
+            target = f"y_{h}m"
+            ytr, yva = tr[target].to_numpy(int), va[target].to_numpy(int)
+            configs = (
+                *(("l1", {"C": c, "max_iter": 1000, "tol": 1e-8}) for c in (0.01, 0.1, 1.0)),
+                *(("rfe", {"k": k, "C": 1.0}) for k in TOP_K),
+                ("boruta", {"max_iter": 30, "n_estimators": 100}),
+            )
+            for method, config in configs:
+                started = time.perf_counter()
+                try:
+                    selector = Selector(
+                        method, seed=SEED, top_k=config.get("k"), C=config.get("C", 1.0),
+                        max_iter=config.get("max_iter", 100), tol=config.get("tol", 1e-8),
+                        contract=c1,
+                    ).fit(x1.loc[tr.index], pd.Series(ytr, index=tr.index))
+                    selector_seconds = time.perf_counter() - started
+                    selected = selector.features_out_
+                    transformed_train = selector.transform(x1.loc[tr.index])
+                    transformed_val = selector.transform(x1.loc[va.index])
+                    if not selected:
+                        raise ValueError("Selector returned an empty confirmed support")
+                except ValueError as error:
+                    selector_seconds = time.perf_counter() - started
+                    metrics.append({
+                        "fold": fold.fold, "horizon_minutes": h, "representation": "F3_" + method,
+                        "method": method, "configuration": json.dumps(config, sort_keys=True),
+                        "classifier": None, "n_train": len(tr), "n_validation": len(va),
+                        "train_key_sha256": sample_key_digest(tr),
+                        "validation_key_sha256": sample_key_digest(va),
+                        "n_features_or_components": 0, "selector_fit_seconds": selector_seconds,
+                        "classifier_fit_seconds": 0.0, "status": "blocked", "blocker": str(error),
+                    })
+                    selections.append({
+                        "fold": fold.fold, "horizon_minutes": h, "representation": "F3_" + method,
+                        "method": method, "configuration": json.dumps(config, sort_keys=True),
+                        "selected_features": "[]", "ranking": "[]",
+                        "support_cardinality": 0, "status": "blocked",
+                    })
+                    runtimes.append({
+                        "fold": fold.fold, "horizon_minutes": h, "method": method,
+                        "configuration": json.dumps(config, sort_keys=True), "classifier": None,
+                        "selector_fit_seconds": selector_seconds, "classifier_fit_seconds": 0.0,
+                        "status": "blocked", "blocker": str(error),
+                    })
+                    continue
+                for clf in CLASSIFIERS:
+                    fit_candidate(
+                        fold=fold.fold, horizon=h, representation="F3_" + method, method=method,
+                        config=config, classifier_name=clf, selected_features=selected,
+                        selector_fit_seconds=selector_seconds, selector=selector,
+                        x_train=transformed_train, y_train=ytr,
+                        x_validation=transformed_val, y_validation=yva,
+                        train_keys=sample_key_digest(tr), validation_keys=sample_key_digest(va),
+                        fitted_dir=fitted_dir, metrics_rows=metrics, selections=selections,
+                        runtime_rows=runtimes,
+                    )
+
+        # F4 is shared average of the three separately fitted MI rankings.
+        f4_order, _ = average_normalized_rankings(
+            {h: target_rankings[(h, "mutual_information")] for h in HORIZONS}, c1.features
+        )
+        for h in HORIZONS:
+            tr, va, tr1, va1 = splits[h]
+            ytr, yva = tr1[f"y_{h}m"].to_numpy(int), va1[f"y_{h}m"].to_numpy(int)
+            for k in TOP_K:
+                chosen = f4_order[:k]
+                for clf in CLASSIFIERS:
+                    fit_candidate(
+                        fold=fold.fold, horizon=h, representation="F4_MI_average_rank", method="mutual_information",
+                        config={"k": k, "shared": True}, classifier_name=clf,
+                        selected_features=chosen, selector_fit_seconds=0.0, selector=None,
+                        x_train=x1.loc[tr1.index, list(chosen)], y_train=ytr,
+                        x_validation=x1.loc[va1.index, list(chosen)], y_validation=yva,
+                        train_keys=sample_key_digest(tr1), validation_keys=sample_key_digest(va1),
+                        fitted_dir=fitted_dir, metrics_rows=metrics, selections=selections,
+                        runtime_rows=runtimes, ranking=f4_order,
+                    )
+
+        save_checkpoints(output, metrics, selections, runtimes)
+        pd.DataFrame(pca_rows).to_csv(variance_path, index=False)
+        (output / "split_digests.json").write_text(json.dumps(split_digests, indent=2), encoding="utf-8")
+
+    build_summaries(output)
+    fitted_artifacts = [
+        {"path": p.name, "sha256": sha256(p)} for p in sorted(fitted_dir.glob("*.joblib"))
+    ]
+    fitted_manifest = {
+        "protocol": "docs/feature-selection-screening-v1.md",
+        "artifact_directory": str(fitted_dir.resolve()),
+        "artifacts": fitted_artifacts,
+        "metadata_sidecars": [
+            {"path": p.name, "sha256": sha256(p)} for p in sorted(fitted_dir.glob("*.json"))
+        ],
+    }
+    fitted_manifest_path = fitted_dir / "fitted_manifest.json"
+    fitted_manifest_path.write_text(json.dumps(fitted_manifest, indent=2), encoding="utf-8")
+    import importlib.metadata
+    manifest = {
+        "protocol": "docs/feature-selection-screening-v1.md",
+        "f0_sha256": sha256(F0_PATH), "f1_sha256": sha256(F1_PATH),
+        "f1_manifest_sha256": sha256(F1_MANIFEST), "seed": SEED,
+        "python": sys.version, "platform": platform.platform(),
+        "packages": {name: importlib.metadata.version(name) for name in (
+            "numpy", "pandas", "scikit-learn", "xgboost", "scipy", "joblib"
+        )},
+        "n_metric_rows": len(metrics), "n_selection_rows": len(selections),
+        "data_scope": "Jan-Apr internal train/validation only; no external OOF, May or June",
+        "historical_b0_availability": "NOT_EVALUATED",
+        "fitted_artifact_directory": str(fitted_dir.resolve()),
+        "fitted_manifest_path": str(fitted_manifest_path.resolve()),
+        "fitted_manifest_sha256": sha256(fitted_manifest_path),
+        "fitted_artifacts": fitted_artifacts,
+        "aggregate_artifacts": {},
+    }
+    for relative in (
+        "REPORT.md", "metrics_by_candidate.csv", "selected_features_by_fold.csv",
+        "selection_stability.csv", "pca_explained_variance.csv",
+        "candidate_choices_by_fold.json", "runtime.csv", "split_digests.json",
+        "horizon_subset_comparison.csv", "figures/mcc_by_candidate.png",
+        "figures/selection_frequency.png", "figures/pca_explained_variance.png",
+        "figures/horizon_subset_comparison.png",
+    ):
+        artifact = output / relative
+        if artifact.exists():
+            manifest["aggregate_artifacts"][relative] = sha256(artifact)
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+
+def build_summaries(output: Path):
+    metrics = pd.read_csv(output / "metrics_by_candidate.csv")
+    selections = pd.read_csv(output / "selected_features_by_fold.csv")
+    selections["features_list"] = selections.selected_features.map(json.loads)
+    selection_keys = ["fold", "horizon_minutes", "representation", "method", "configuration"]
+    selections = selections.drop_duplicates(selection_keys).copy()
+    stability = []
+    for (horizon, representation, method, config), group in selections.groupby(
+        ["horizon_minutes", "representation", "method", "configuration"], sort=True
+    ):
+        supports = {row.fold: set(row.features_list) for _, row in group.iterrows()}
+        folds = sorted(supports)
+        pairwise = [jaccard(supports[a], supports[b]) for i, a in enumerate(folds) for b in folds[i + 1:]]
+        union_features = sorted(set().union(*supports.values())) if supports else []
+        defined_pairwise = [value for value in pairwise if value is not None]
+        for feature in union_features:
+            count = sum(feature in support for support in supports.values())
+            stability.append({
+                "horizon_minutes": horizon, "representation": representation,
+                "method": method, "configuration": config, "feature": feature,
+                "selected_fold_count": count,
+                "selection_frequency": count / len(supports) if supports else 0.0,
+                "cross_fold_mean_jaccard": float(np.mean(defined_pairwise)) if defined_pairwise else None,
+                "n_folds": len(supports),
+            })
+    pd.DataFrame(stability).to_csv(output / "selection_stability.csv", index=False)
+    choices = []
+    for keys, group in metrics.groupby(["fold", "horizon_minutes", "representation", "method", "classifier"]):
+        best = group.sort_values(
+            ["validation_mcc", "n_features_or_components", "configuration"],
+            ascending=[False, True, True],
+        ).iloc[0]
+        choices.append({
+            "fold": keys[0], "horizon_minutes": int(keys[1]), "representation": keys[2],
+            "method": keys[3], "classifier": keys[4],
+            "configuration": best.configuration, "validation_mcc": float(best.validation_mcc),
+        })
+    (output / "candidate_choices_by_fold.json").write_text(json.dumps(choices, indent=2), encoding="utf-8")
+    write_report(output, metrics, choices)
+    plot_outputs(output, metrics, selections)
+
+
+def write_report(output, metrics, choices):
+    lines = [
+        "# Task E1 — internal feature-selection screening", "",
+        "Exploratory development-only screen using four expanding Jan–Apr blocks and chronological inner validation.",
+        "No external OOF blocks, May, June, source databases, neural training, or PnL evaluation were used.",
+        "Historical B0 label availability remains NOT_EVALUATED. Results are not confirmatory.", "",
+        f"Candidates with metrics: {len(metrics)}; fold-local choices recorded: {len(choices)}.", "",
+        "## Interpretation limits", "",
+        "The primary ranking criterion is internal-validation MCC. Candidate selection is exploratory and does not establish generalization or trading profitability.",
+        "F2 shares the MI ranking trained on the 10-minute target; F3 is target-specific; F4 averages normalized MI ranks; F5 PCA is target-free.",
+        "See manifest.json for source hashes and fitted artifact hashes.", "",
+    ]
+    (output / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def plot_outputs(output, metrics, selections):
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError as exc:
+        raise RuntimeError("matplotlib is required to create the frozen E1 figures") from exc
+    figures = output / "figures"
+    figures.mkdir(exist_ok=True)
+    fig, ax = plt.subplots(figsize=(11, 6))
+    metrics.boxplot(column="validation_mcc", by=["representation", "method"], rot=65, ax=ax)
+    fig.suptitle(""); ax.set_title("Internal validation MCC by representation/method"); fig.tight_layout()
+    fig.savefig(figures / "mcc_by_candidate.png", dpi=160); plt.close(fig)
+    stability = pd.read_csv(output / "selection_stability.csv")
+    stability.loc[stability.feature.str.startswith("x_")].groupby("feature").selection_frequency.mean().sort_values(
+        ascending=False
+    ).head(25).plot.bar(
+        figsize=(11, 5)
+    )
+    plt.ylabel("Mean fold selection frequency")
+    plt.title("Feature selection frequency across candidate supports"); plt.tight_layout()
+    plt.savefig(figures / "selection_frequency.png", dpi=160); plt.close()
+    variance = pd.read_csv(output / "pca_explained_variance.csv")
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for fold, group in variance.groupby("fold"):
+        ax.plot(group.component, group.cumulative_explained_variance, label=fold)
+    ax.set(xlabel="PCA components", ylabel="Cumulative explained variance", ylim=(0, 1.02)); ax.legend()
+    fig.tight_layout(); fig.savefig(figures / "pca_explained_variance.png", dpi=160); plt.close(fig)
+    overlap = selections.loc[selections.method.isin(
+        ["mutual_information", "mrmr", "l1", "rfe", "boruta"]
+    )].copy()
+    overlap["comparison_config"] = overlap.configuration.map(
+        lambda value: json.dumps(
+            {k: v for k, v in json.loads(value).items() if k != "selector_target_minutes"},
+            sort_keys=True,
+        )
+    )
+    rows = []
+    group_columns = ["fold", "representation", "method", "comparison_config"]
+    for keys, group in overlap.groupby(group_columns):
+        by_h = {int(r.horizon_minutes): set(r.features_list) for _, r in group.iterrows()}
+        if set(by_h) == set(HORIZONS):
+            rows.append({
+                "fold": keys[0], "representation": keys[1], "method": keys[2],
+                "configuration": keys[3], "5m_10m": jaccard(by_h[5], by_h[10]),
+                "5m_15m": jaccard(by_h[5], by_h[15]),
+                "10m_15m": jaccard(by_h[10], by_h[15]),
+            })
+    pd.DataFrame(rows).to_csv(output / "horizon_subset_comparison.csv", index=False)
+    if rows:
+        pd.DataFrame(rows).set_index("fold")[["5m_10m", "5m_15m", "10m_15m"]].plot.bar(figsize=(10, 5))
+        plt.ylabel("Jaccard similarity"); plt.tight_layout()
+        plt.savefig(figures / "horizon_subset_comparison.png", dpi=160); plt.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    args = parser.parse_args()
+    run(args.output.resolve())
+
+
+if __name__ == "__main__":
+    main()

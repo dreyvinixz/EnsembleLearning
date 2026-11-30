@@ -4,11 +4,13 @@ import pandas as pd
 import pytest
 
 from ensemble_learning.feature_screening import (
+    InternalFold,
     average_normalized_rankings,
     build_internal_folds,
     jaccard,
     sample_key_digest,
 )
+from scripts.run_feature_selection_screening import internal_anchor_splits
 
 
 def development_context():
@@ -77,3 +79,38 @@ def test_sample_key_hash_ignores_row_order_and_jaccard_handles_empty_supports():
     assert sample_key_digest(data) == sample_key_digest(data.iloc[::-1].reset_index(drop=True))
     assert jaccard(set(), set()) is None
     assert jaccard({"x_a"}, {"x_a", "x_b"}) == 0.5
+
+
+def test_anchor_splits_preserve_zero_labels_and_horizon_specific_eligibility():
+    rows = []
+    for session, start in (("2026-01-02", "2026-01-02 12:01Z"),
+                           ("2026-01-05", "2026-01-05 12:01Z")):
+        times = pd.date_range(start, periods=60, freq="min")
+        for position, decision in enumerate(times):
+            row = {
+                "instrument": "SYNTH", "session_date": session,
+                "decision_time": decision.isoformat(),
+                "features_available_at": decision.isoformat(), "x_a": float(position),
+            }
+            for horizon in (5, 10, 15):
+                row[f"y_{horizon}m"] = int(horizon == 5)
+                row[f"label_info_start_{horizon}m"] = decision.isoformat()
+                row[f"label_info_end_{horizon}m"] = decision.isoformat()
+                row[f"label_known_at_{horizon}m"] = decision.isoformat()
+            rows.append(row)
+    context = pd.DataFrame(rows)
+    context.loc[context.session_date == "2026-01-05", "y_15m"] = float("nan")
+    fit = context.loc[context.session_date == "2026-01-02"].copy()
+    validation = context.loc[context.session_date == "2026-01-05"].copy()
+    fold = InternalFold(
+        fold="synthetic", allowed_context=context, fit_context=fit,
+        validation_context=validation, outer_cutoff=pd.Timestamp("2026-02-01", tz="UTC"),
+        inner_cutoff=pd.Timestamp("2026-01-05 12:01", tz="UTC"),
+        validation_sessions=("2026-01-05",),
+    )
+    result = internal_anchor_splits(fold, context[["x_a"]])
+    assert len(result[5][0]) == 1
+    assert result[5][0].y_5m.item() == 1
+    assert len(result[10][0]) == 1
+    assert result[10][0].y_10m.item() == 0
+    assert len(result[15][1]) == 0

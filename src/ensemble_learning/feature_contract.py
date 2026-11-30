@@ -1,6 +1,7 @@
 """Snapshot-bound feature allowlists for historical F0 and authorized F1."""
 from __future__ import annotations
 
+import csv
 import hashlib
 import io
 import json
@@ -78,13 +79,35 @@ def _contract_for_snapshot_bytes(
 
 
 def load_authorized_snapshot(
-    snapshot: Path, *, manifest: Path | None = None,
+    snapshot: Path, *, manifest: Path | None = None, through_session: str | None = None,
 ) -> tuple[pd.DataFrame, FeatureContract]:
-    """Hash and parse the same immutable byte sequence from an authorized CSV."""
+    """Hash and parse the authorized bytes, optionally materializing a date prefix only."""
     snapshot = Path(snapshot)
     snapshot_bytes = snapshot.read_bytes()
     contract = _contract_for_snapshot_bytes(snapshot, snapshot_bytes, manifest=manifest)
-    return pd.read_csv(io.BytesIO(snapshot_bytes)), contract
+    if through_session is None:
+        frame = pd.read_csv(io.BytesIO(snapshot_bytes))
+    else:
+        # Filter raw CSV lines using only the session_date field before pandas
+        # parses feature/label columns. Snapshot identity still covers all bytes.
+        lines = snapshot_bytes.splitlines(keepends=True)
+        if not lines:
+            raise ValueError("Authorized snapshot is empty")
+        header = lines[0].decode("utf-8-sig").rstrip("\r\n")
+        columns = next(csv.reader([header]))
+        if "session_date" not in columns:
+            raise ValueError("Snapshot is missing session_date")
+        date_index = columns.index("session_date")
+        retained = [lines[0]]
+        for line in lines[1:]:
+            cells = line.rstrip(b"\r\n").split(b",")
+            if len(cells) != len(columns):
+                raise ValueError("Date-prefix parsing requires a flat CSV row without embedded commas")
+            session = cells[date_index].strip().strip(b'"').decode("ascii")
+            if session[:10] <= through_session:
+                retained.append(line)
+        frame = pd.read_csv(io.BytesIO(b"".join(retained)))
+    return frame, contract
 
 
 def require_frame_matches_snapshot(

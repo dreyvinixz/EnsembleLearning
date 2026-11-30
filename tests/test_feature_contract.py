@@ -81,6 +81,20 @@ def test_f0_resolver_keeps_legacy_alphabetical_feature_order(tmp_path, monkeypat
         )
 
 
+def test_authorized_snapshot_prefix_parses_no_rows_after_session_cutoff(tmp_path, monkeypatch):
+    snapshot = tmp_path / "f0-prefix.csv"
+    snapshot.write_text(
+        "session_date,x_signal,y_5m\n2026-04-30,1.0,1\n2026-05-01,SECRET_MAY_VALUE,0\n",
+        encoding="utf-8",
+    )
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    monkeypatch.setattr(feature_contract, "F0_SHA256", sha(snapshot))
+    monkeypatch.setattr(feature_contract, "F1_SHA256", "not-f1")
+    frame, resolved = load_authorized_snapshot(snapshot, through_session="2026-04-30")
+    assert resolved.features == ("x_signal",)
+    assert frame.session_date.tolist() == ["2026-04-30"]
+
+
 def test_contract_rejects_retrospective_names_and_june():
     bad = FeatureContract("a" * 64, ("x_future_return",), "bad")
     with pytest.raises(ValueError, match="Retrospective"):

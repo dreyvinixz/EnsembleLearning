@@ -84,6 +84,7 @@ class Selector:
             self.ranking_, self.support_ = selector.ranking_.copy(), selector.support_.copy()
             chosen = tuple(np.flatnonzero(selector.support_))
             self.estimator_ = selector
+            self.converged_ = bool(np.all(selector.estimator_.n_iter_ < self.max_iter))
         elif self.method == "boruta":
             chosen = self._boruta(x, np.asarray(y))
         else:
