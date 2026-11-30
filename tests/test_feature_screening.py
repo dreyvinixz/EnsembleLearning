@@ -146,6 +146,37 @@ def test_screening_audit_rejects_incomplete_directory(tmp_path):
     assert "metrics_by_candidate.csv" in result["missing_files"]
 
 
+def test_consolidation_checks_source_hash_and_preserves_original(tmp_path, monkeypatch):
+    import importlib
+    import json
+    import sys
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    module = importlib.import_module("consolidate_feature_screening")
+    source = tmp_path / "source"
+    source.mkdir()
+    names = ("metrics_by_candidate.csv", "selected_features_by_fold.csv", "runtime.csv",
+             "pca_explained_variance.csv", "split_digests.json")
+    for name in names:
+        (source / name).write_text(f"synthetic {name}", encoding="utf-8")
+    manifest = {"aggregate_artifacts": {name: module.sha256(source / name) for name in names}}
+    (source / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setattr(module, "build_summaries", lambda output: (
+        output / "REPORT.md").write_text("derived", encoding="utf-8"))
+    destination = tmp_path / "consolidated"
+    module.consolidate(source, destination)
+    assert (source / "metrics_by_candidate.csv").read_text() == "synthetic metrics_by_candidate.csv"
+    assert (destination / "REPORT.md").read_text() == "derived"
+    derived = json.loads((destination / "manifest.json").read_text())
+    assert derived["consolidation_source_manifest_sha256"] == module.sha256(source / "manifest.json")
+    (source / names[0]).write_text("modified", encoding="utf-8")
+    with pytest.raises(ValueError, match="hash mismatch"):
+        module.consolidate(source, tmp_path / "must-not-exist")
+    assert not (tmp_path / "must-not-exist").exists()
+    sys.modules.pop("consolidate_feature_screening", None)
+
+
 def development_context():
     rows = []
     current = date(2026, 1, 2)
