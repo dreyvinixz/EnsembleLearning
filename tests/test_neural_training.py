@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -30,7 +31,7 @@ def allow_synthetic_snapshot_contracts(monkeypatch):
         columns = pd.read_csv(path, nrows=0).columns
         features = tuple(sorted(name for name in columns if name.startswith("x_")))
         return pd.read_csv(path), FeatureContract(
-            "synthetic-test-snapshot", features, "synthetic-test"
+            hashlib.sha256(path.read_bytes()).hexdigest(), features, "synthetic-test"
         )
 
     monkeypatch.setattr(neural_training, "load_authorized_snapshot", load_synthetic)

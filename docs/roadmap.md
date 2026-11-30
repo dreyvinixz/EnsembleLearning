@@ -149,3 +149,10 @@ sintético. Hashes F0, F1 v2 e manifesto conferem. Testes sintéticos dirigidos:
 Não foram lidas linhas F0/F1 nem usados folds externos, maio ou junho. Próximo
 gate: commit e CI do protocolo antes de qualquer fit real. A disponibilidade
 histórica B0 continua `NOT_EVALUATED`.
+
+Preparação complementar: helpers sintéticos de folds internos Jan–Abr, digest
+de chaves e ranking F4 têm cobertura. O CI inicial apontou incompatibilidade
+no hash de uma fixture neural sintética; agora ela calcula o SHA-256 dos bytes
+do CSV temporário. Suíte local completa: 89 passed, 7 skipped; Ruff e
+`git diff --check` passaram com basetemp no workspace. CI do novo HEAD pendente.
+O runner da triagem ainda não está pronto e nenhum fit real começou.
