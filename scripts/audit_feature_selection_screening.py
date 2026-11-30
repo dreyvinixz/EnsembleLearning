@@ -27,6 +27,26 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def expected_configurations(representation: str, horizon: int) -> list[dict]:
+    if representation in {"F0", "F1"}:
+        return [{}]
+    if representation == "F2_MI_shared10":
+        return [{"k": k, "selector_target_minutes": 10} for k in (10, 21, 30)]
+    if representation in {"F3_MI", "F3_mRMR"}:
+        return [{"k": k, "selector_target_minutes": horizon} for k in (10, 21, 30)]
+    if representation == "F3_l1":
+        return [{"C": c, "max_iter": 1000, "tol": 1e-8} for c in (0.01, 0.1, 1.0)]
+    if representation == "F3_rfe":
+        return [{"k": k, "C": 1.0} for k in (10, 21, 30)]
+    if representation == "F3_boruta":
+        return [{"max_iter": 30, "n_estimators": 100}]
+    if representation == "F4_MI_average_rank":
+        return [{"k": k, "shared": True} for k in (10, 21, 30)]
+    if representation == "F5_PCA":
+        return [{"n_components": k} for k in (10, 21, 30)]
+    raise ValueError(f"Unknown representation: {representation}")
+
+
 def audit_grid(metrics: pd.DataFrame, folds=("fold01", "fold02", "fold03", "fold04")) -> list[str]:
     failures = []
     for fold in folds:
@@ -39,6 +59,14 @@ def audit_grid(metrics: pd.DataFrame, folds=("fold01", "fold02", "fold03", "fold
                 rows = group.loc[(group.representation == representation) & (group.method == method)]
                 if rows.configuration.nunique() != configs:
                     failures.append(f"{fold}/{horizon}/{representation}: expected {configs} configurations")
+                try:
+                    actual = {json.dumps(json.loads(config), sort_keys=True) for config in rows.configuration}
+                    expected = {json.dumps(config, sort_keys=True)
+                                for config in expected_configurations(representation, horizon)}
+                    if actual != expected:
+                        failures.append(f"{fold}/{horizon}/{representation}: configuration values differ")
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    failures.append(f"{fold}/{horizon}/{representation}: malformed configuration")
                 for config, candidate in rows.groupby("configuration"):
                     if set(candidate.status) == {"blocked"}:
                         if len(candidate) != 1:

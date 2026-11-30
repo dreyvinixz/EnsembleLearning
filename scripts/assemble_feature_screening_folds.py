@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 from audit_feature_selection_screening import audit, audit_grid, sha256
-from run_feature_selection_screening import build_summaries
+from run_feature_selection_screening import build_summaries, make_classical_model
 
 CSV_FILES = ("metrics_by_candidate.csv", "selected_features_by_fold.csv", "runtime.csv",
              "pca_explained_variance.csv")
@@ -140,6 +140,10 @@ def assemble(original: Path, fold03: Path, fold04: Path, destination: Path, inpu
         "execution_commit": commit,
         "packages": {name: importlib.metadata.version(name) for name in
                      ("numpy", "pandas", "scikit-learn", "xgboost", "scipy", "joblib")},
+        "classifier_parameters": {
+            name: json.loads(json.dumps(make_classical_model(name, 42).get_params(deep=True), default=str))
+            for name in ("logreg", "xgboost")
+        },
         "fold_sources": {fold: str(path) for fold, path in sources.items()},
         "source_snapshot_hashes": provenance, "fitted_manifest_path": str(fitted_manifest),
         "fitted_manifest_sha256": sha256(fitted_manifest),

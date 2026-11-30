@@ -149,17 +149,23 @@ def test_screening_audit_rejects_incomplete_directory(tmp_path):
 def test_screening_audit_checks_matrix_keys_and_fitted_hashes(tmp_path):
     import json
 
-    from scripts.audit_feature_selection_screening import EXPECTED, REQUIRED, audit, sha256
+    from scripts.audit_feature_selection_screening import (
+        EXPECTED,
+        REQUIRED,
+        audit,
+        expected_configurations,
+        sha256,
+    )
 
     rows = []
     for fold in ("fold01", "fold02", "fold03", "fold04"):
         for horizon in (5, 10, 15):
             for representation, (method, count) in EXPECTED.items():
-                for config in range(count):
+                for config in expected_configurations(representation, horizon):
                     for classifier in ("logreg", "xgboost"):
                         rows.append({
                             "fold": fold, "horizon_minutes": horizon, "representation": representation,
-                            "method": method, "configuration": str(config), "classifier": classifier,
+                            "method": method, "configuration": json.dumps(config), "classifier": classifier,
                             "status": "ok", "n_train": 10, "n_validation": 5,
                             "train_key_sha256": "train", "validation_key_sha256": "val",
                         })
@@ -253,7 +259,7 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
 
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
     assembly = importlib.import_module("assemble_feature_screening_folds")
-    from audit_feature_selection_screening import EXPECTED, REQUIRED
+    from audit_feature_selection_screening import EXPECTED, REQUIRED, expected_configurations
 
     monkeypatch.setattr(assembly.subprocess, "check_output", lambda *a, **k:
                         "5d2654a1491d2e360755fb1586f24f4c8600c956\n")
@@ -285,10 +291,10 @@ def test_fold_assembly_combines_only_requested_folds(tmp_path, monkeypatch):
                          "validation_key_sha256": "val"}
                 splits.append(split)
                 for representation, (method, count) in EXPECTED.items():
-                    for config in range(count):
+                    for config in expected_configurations(representation, horizon):
                         for classifier in ("logreg", "xgboost"):
                             rows.append({**split, "representation": representation, "method": method,
-                                         "configuration": str(config), "classifier": classifier, "status": "ok"})
+                                         "configuration": json.dumps(config), "classifier": classifier, "status": "ok"})
                             selected.append({"fold": fold, "selected_features": "[]"})
                             runtimes.append({"fold": fold, "method": method})
         for name, data in (("metrics_by_candidate.csv", rows), ("selected_features_by_fold.csv", selected),
