@@ -78,3 +78,24 @@ def test_walk_forward_rejects_june_rows():
     with pytest.raises(ValueError, match="Jan-May"):
         from ensemble_learning.tracking import run_walk_forward
         run_walk_forward(pd.concat([frame, june]), data_path=__file__, results_root="unused")
+
+
+def test_gaussian_nb_walk_forward_matches_existing_keys(tmp_path, monkeypatch):
+    from ensemble_learning.pairing import paired_metrics
+
+    raw = _development_frame()
+    csv = tmp_path / "dev.csv"
+    raw.to_csv(csv, index=False)
+    monkeypatch.setattr(feature_contract, "F0_SHA256", hashlib.sha256(csv.read_bytes()).hexdigest())
+    frame = validate_frame(pd.read_csv(csv))
+    results = tmp_path / "results"
+    nb = run_walk_forward(frame, model_name="gaussian_nb", data_path=csv, results_root=results)
+    lr = run_walk_forward(frame, model_name="logreg", data_path=csv, results_root=results)
+    left = pd.read_parquet(nb / "predictions.parquet")
+    right = pd.read_parquet(lr / "predictions.parquet")
+    paired, _ = paired_metrics(left, right)
+    assert len(paired) == len(left) == len(right)
+    assert set(left.scale) == {"5m", "10m", "15m"}
+    assert set(left.fold) == {"fold01", "fold02", "fold03", "fold04"}
+    assert left.p_up.between(0, 1).all()
+    assert len(list((nb / "checkpoints").glob("*.joblib"))) == 12

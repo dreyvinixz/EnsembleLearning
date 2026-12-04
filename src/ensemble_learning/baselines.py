@@ -15,6 +15,7 @@ from sklearn.metrics import (
     log_loss,
     matthews_corrcoef,
 )
+from sklearn.naive_bayes import GaussianNB
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
@@ -23,7 +24,9 @@ from ensemble_learning import HORIZONS
 from ensemble_learning.contracts import feature_columns
 from ensemble_learning.splits import TemporalHoldout
 
-CLASSICAL_MODELS = ("majority", "logreg", "random_forest", "hist_gradient_boosting", "xgboost")
+CLASSICAL_MODELS = (
+    "majority", "logreg", "random_forest", "hist_gradient_boosting", "xgboost", "gaussian_nb"
+)
 
 
 def binary_metrics(y_true: np.ndarray, positive_proba: np.ndarray) -> dict[str, float]:
@@ -44,6 +47,8 @@ def make_classical_model(name: str, seed: int):
     """Fixed exploratory defaults only; selection must be done on temporal folds."""
     if name == "majority":
         return DummyClassifier(strategy="most_frequent")
+    if name == "gaussian_nb":
+        return make_pipeline(SimpleImputer(strategy="median"), GaussianNB(var_smoothing=1e-9))
     if name == "logreg":
         return make_pipeline(
             SimpleImputer(strategy="median"),
