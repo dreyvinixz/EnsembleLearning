@@ -1,0 +1,81 @@
+{
+  "experiment_id": "EXP_D7E4CCB4F4",
+  "created_at_utc": "2026-12-04T20:26:49.491707+00:00",
+  "git_commit": "2f2460cb58fba996f64a540d7d4fcfca1bce41f1",
+  "data_file": "/home/ginfolab/EnsembleLearning-screening-v1-run/data/processed/win_2026_single_contract_sequence_jan_may_v1.csv",
+  "data_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "cpu": "x86_64",
+  "device": "CPU classical model",
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pyarrow": "23.0.1"
+  },
+  "model": "decision_tree",
+  "seed": 42,
+  "features": [
+    "x_average_close_gap",
+    "x_body_fraction",
+    "x_close_location",
+    "x_close_vs_sma_15bars",
+    "x_close_vs_sma_30bars",
+    "x_close_vs_sma_5bars",
+    "x_close_vs_sma_60bars",
+    "x_log_amount",
+    "x_log_business",
+    "x_log_volume",
+    "x_log_volume_zscore_30bars",
+    "x_range_fraction",
+    "x_return_15bars",
+    "x_return_1bar",
+    "x_return_30bars",
+    "x_return_5bars",
+    "x_return_60bars",
+    "x_return_volatility_15bars",
+    "x_return_volatility_30bars",
+    "x_return_volatility_5bars",
+    "x_return_volatility_60bars"
+  ],
+  "folds": [
+    {
+      "fold": "fold01",
+      "train_start": "2026-01-02",
+      "train_end": "2026-01-30",
+      "oof_start": "2026-02-02",
+      "oof_end": "2026-02-27"
+    },
+    {
+      "fold": "fold02",
+      "train_start": "2026-01-02",
+      "train_end": "2026-02-27",
+      "oof_start": "2026-03-02",
+      "oof_end": "2026-03-31"
+    },
+    {
+      "fold": "fold03",
+      "train_start": "2026-01-02",
+      "train_end": "2026-03-31",
+      "oof_start": "2026-04-01",
+      "oof_end": "2026-04-30"
+    },
+    {
+      "fold": "fold04",
+      "train_start": "2026-01-02",
+      "train_end": "2026-04-30",
+      "oof_start": "2026-05-04",
+      "oof_end": "2026-05-29"
+    }
+  ],
+  "duration_seconds": 8.226214263995644,
+  "test_june_accessed": false,
+  "metric_protocol": {
+    "primary": "MCC provisional",
+    "threshold": 0.5,
+    "ece_bins": 10,
+    "bootstrap": "500 resamples of whole sessions; diagnostic 95% percentile interval"
+  }
+}
