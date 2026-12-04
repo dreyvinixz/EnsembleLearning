@@ -1,0 +1,62 @@
+{
+  "a04_base_commit": "1b5b0d732283180017e60ea9f9cbf63344974b31",
+  "a04_manifest_sha256": "d76bd7dee037574e7f63e4d58c50f058729d73763444b7ede3bba61e8fbbb2b8",
+  "partition": "oof_feb_apr",
+  "input_sha256": {
+    "anchors.parquet": "32f871ba2daa1d34a2414f29b94b9015e98c60dfff9944a6e51971a200cb7392",
+    "P.npy": "a4936e748e0abb5236b548dcd7956f634819937a632618a91fc24b47ca63a13e",
+    "P_avg.npy": "8f2c36d508b7e7e4fe9b0b853deacb54133a38c0c07efd27e48cd222ae03d6d9",
+    "P_group.npy": "6dda6f9127d79e7f3c7588d8e06b17bdce63c061d4bb20c8f53957b00a5570cb",
+    "y_true.npy": "36780c76b565457ed69caba97211fe2e5a1f5a3b46d1e00dd63170367d110abd"
+  },
+  "b0_historical_availability": "NOT_EVALUATED",
+  "test_june_accessed": false,
+  "may_validation_loaded": false,
+  "legacy_loaded": false,
+  "seed_identities": [
+    42,
+    43
+  ],
+  "seeds_pooled_as_observations": false,
+  "classification_threshold": 0.5,
+  "log_loss_probability_clip": [
+    1e-07,
+    0.9999999
+  ],
+  "brier": "raw probabilities",
+  "ranking_metrics": "raw probabilities",
+  "oracle_tie_strategy": "IL",
+  "oracle_objective": "Brier loss",
+  "weighting": {
+    "observation": "one vote per anchor",
+    "equal_session": "one vote per session, equal per anchor within session"
+  },
+  "max_delta_identity_absolute_error": 1.1102230246251565e-16,
+  "analysis_sha256": "65f6b3b491bc143f80c3c391c5cf029c2701b34cce4c85c3ee913e91a7c41890",
+  "report_script_sha256": "52a73372e72db83e0bf56482ec3fd05bd7617703efc0ac1e21cf1044c9e578f2",
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "pyarrow": "23.0.1"
+  },
+  "output_sha256": {
+    "complementarity.csv": "954525c07a886e1138ede004c94903dbc03e5ecf8a57e738f0063b343422a1cf",
+    "session_advantage.csv": "e556e389301179390ca989a2cdb1a6fecd7e8138aa5e0eb59563ee716cdad258",
+    "month_advantage.csv": "e07f0593b74f97f189704df062cdfe615febbf09cdb591f2b57a36102361aff1",
+    "dependence.csv": "8ce519449984520bab0518ed8a1a7295d4e70ce675ad9428e6317e32f7fd1185",
+    "oracle_comparison.csv": "be0611fac7ed3908eb714dbf2392a3840a642a3d100a0787899e9d3d51933b6b",
+    "metrics.json": "5c94189c37c729e0973d20a2b6e8926fca89dfdab103a0d9b07f13212396121b",
+    "correlation_heatmaps.png": "24d7d1fa4660ccc5da7b800a436b82c6817469b66845026b6d6e2c39c1367ab0",
+    "correlation_heatmaps.pdf": "c03d9bd92d35d3ac2e604438312886735fa6d6da6be38271e2cc7a9e267a8cb9",
+    "session_advantage.png": "116465956d81408ab69a8fc46cf6631d4e7f9da430d85fcb7859c3d34e63e3e1",
+    "session_advantage.pdf": "2baf17e977ed37e60f60cf2b93e8bc864a2d481c898222e91142c0da1017906f",
+    "advantage_distributions.png": "655c3071c1ab8976a2a2de5520fbfa22f34a6af8f14d7fb4c9acd60e29a20702",
+    "advantage_distributions.pdf": "162dbb1ee73e09423b78546220028ba2f2b2599a803476711a1acfb09121f55f",
+    "disagreement_vs_advantage.png": "d639ffb774b9fa0499b6834108cf09b50c8f80c412eb56e0b6a87db15e61a997",
+    "disagreement_vs_advantage.pdf": "6f6f94ef5fa5e3ba606f5f158c4d0bb3f5fab893c1f90515a914d8560a300a30",
+    "oracle_comparison.png": "96ef7844035dcf2060f3a43f23ca212c04539be33974d44675fa5413cc346351",
+    "oracle_comparison.pdf": "668897c48a30128142ac8428fe2d0277397c65f11c00844594b5ecb8ffaf930f"
+  }
+}
