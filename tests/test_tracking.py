@@ -126,3 +126,25 @@ def test_decision_tree_walk_forward_records_complexity_and_aligned_predictions(t
     assert history.depth.between(0, 5).all()
     assert history.leaf_count.between(1, 32).all()
     assert history.leaf_count.le((history.train_rows // 50).clip(lower=1)).all()
+
+
+@pytest.mark.parametrize("model_name", ["catboost", "lightgbm"])
+def test_boosting_walk_forward_preserves_prediction_population(tmp_path, monkeypatch, model_name):
+    from ensemble_learning.pairing import paired_metrics
+    from scripts.validate_monthly_predictions import expected_predictions
+
+    raw = _development_frame()
+    csv = tmp_path / "dev.csv"
+    raw.to_csv(csv, index=False)
+    digest = hashlib.sha256(csv.read_bytes()).hexdigest()
+    monkeypatch.setattr(feature_contract, "F0_SHA256", digest)
+    monkeypatch.setattr("scripts.validate_monthly_predictions.SHA256", digest)
+
+    output = run_walk_forward(
+        raw, model_name=model_name, data_path=csv, results_root=tmp_path / "results"
+    )
+    predictions = pd.read_parquet(output / "predictions.parquet")
+    paired, _ = paired_metrics(expected_predictions(csv), predictions)
+    assert len(paired) == len(predictions) > 0
+    assert predictions.model.eq(model_name).all()
+    assert len(list((output / "checkpoints").glob("*.joblib"))) == 12

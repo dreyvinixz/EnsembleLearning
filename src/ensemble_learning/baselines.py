@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 from catboost import CatBoostClassifier
 from lightgbm import LGBMClassifier
+from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
@@ -33,6 +34,14 @@ CLASSICAL_MODELS = (
 )
 
 
+class SklearnCatBoostClassifier(CatBoostClassifier, ClassifierMixin, BaseEstimator):
+    """Expose sklearn tags and the native fitted check for pipeline inference."""
+
+    def __sklearn_is_fitted__(self):
+        return self.is_fitted()
+
+
+
 def binary_metrics(y_true: np.ndarray, positive_proba: np.ndarray) -> dict[str, float]:
     p = np.clip(np.asarray(positive_proba, dtype=float), 1e-7, 1 - 1e-7)
     y = np.asarray(y_true, dtype=int)
@@ -54,7 +63,7 @@ def make_classical_model(name: str, seed: int):
     if name == "catboost":
         return make_pipeline(
             SimpleImputer(strategy="median").set_output(transform="pandas"),
-            CatBoostClassifier(
+            SklearnCatBoostClassifier(
                 iterations=100, depth=4, learning_rate=0.05, l2_leaf_reg=3.0,
                 loss_function="Logloss", random_seed=seed, task_type="CPU", thread_count=1,
                 verbose=False, allow_writing_files=False, use_best_model=False,
