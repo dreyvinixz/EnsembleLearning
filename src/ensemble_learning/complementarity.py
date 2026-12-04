@@ -23,6 +23,7 @@ from ensemble_learning.predictive_tensor import (
 )
 
 PARTITION = "oof_feb_apr"
+A04_MANIFEST_SHA256 = "d76bd7dee037574e7f63e4d58c50f058729d73763444b7ede3bba61e8fbbb2b8"
 N = 26_978
 AXES = {
     "P": ["anchor", "architecture", "strategy", "horizon", "seed"],
@@ -38,6 +39,7 @@ FOLD_N = {"fold01": 7858, "fold02": 10091, "fold03": 9029}
 
 def load_oof(partition: Path, manifest_path: Path):
     """Read exactly the five requested OOF files from an A04 build."""
+    check_file(manifest_path, A04_MANIFEST_SHA256)
     manifest = read_json(manifest_path)
     require(
         manifest["schema_version"] == 1 and manifest["snapshot_sha256"] == F0_SHA256
@@ -277,3 +279,10 @@ def analyze(anchors, arrays):
 
 
 FOLD_MONTH_INV = {value: key for key, value in FOLD_MONTH.items()}
+
+
+
+if __name__ == "__main__":
+    from ensemble_learning.complementarity_report import main
+
+    main()

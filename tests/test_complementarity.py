@@ -90,10 +90,21 @@ def oof_files(tmp_path, monkeypatch):
     return partition, manifest
 
 
-def test_loader_uses_only_requested_files_and_keeps_seeds_separate(oof_files, tmp_path):
+def test_loader_rejects_an_unpinned_manifest(oof_files, tmp_path):
     partition, manifest = oof_files
     path = tmp_path / "manifest.json"
     path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="SHA-256 mismatch.*manifest"):
+        b01.load_oof(partition, path)
+
+
+def test_loader_uses_only_requested_files_and_keeps_seeds_separate(
+    oof_files, tmp_path, monkeypatch
+):
+    partition, manifest = oof_files
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(manifest))
+    monkeypatch.setattr(b01, "A04_MANIFEST_SHA256", sha256(path))
     anchors, arrays, hashes = b01.load_oof(partition, path)
     assert len(hashes) == 5
     scopes = list(b01.scopes(arrays))
@@ -110,7 +121,7 @@ def test_loader_uses_only_requested_files_and_keeps_seeds_separate(oof_files, tm
     ("hash", "SHA-256"), ("axis", "axis mismatch"), ("anchor", "duplicate anchor"),
     ("aggregation", "uniform means"),
 ])
-def test_loader_rejects_tampered_inputs(oof_files, tmp_path, corruption, pattern):
+def test_loader_rejects_tampered_inputs(oof_files, tmp_path, corruption, pattern, monkeypatch):
     partition, manifest = oof_files
     if corruption == "hash":
         (partition / "P.npy").write_bytes(b"changed")
@@ -130,5 +141,6 @@ def test_loader_rejects_tampered_inputs(oof_files, tmp_path, corruption, pattern
         manifest["output_sha256"][f"{b01.PARTITION}/{file.name}"] = sha256(file)
     path = tmp_path / "manifest.json"
     path.write_text(json.dumps(manifest))
+    monkeypatch.setattr(b01, "A04_MANIFEST_SHA256", sha256(path))
     with pytest.raises(ValueError, match=pattern):
         b01.load_oof(partition, path)

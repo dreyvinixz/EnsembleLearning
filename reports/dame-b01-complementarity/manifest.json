@@ -32,8 +32,8 @@
     "equal_session": "one vote per session, equal per anchor within session"
   },
   "max_delta_identity_absolute_error": 1.1102230246251565e-16,
-  "analysis_sha256": "65f6b3b491bc143f80c3c391c5cf029c2701b34cce4c85c3ee913e91a7c41890",
-  "report_script_sha256": "52a73372e72db83e0bf56482ec3fd05bd7617703efc0ac1e21cf1044c9e578f2",
+  "analysis_sha256": "c1594ab2e40b696c34387dd603f24f4abdac9ac9648e4cd44fdf2834afd114c6",
+  "report_script_sha256": "93da2ac814e46d1bacc043fe50a43e44eb49fb30e364ecef866ffa2b3b727a5e",
   "versions": {
     "numpy": "2.5.5",
     "pandas": "2.3.3",
@@ -49,14 +49,14 @@
     "oracle_comparison.csv": "be0611fac7ed3908eb714dbf2392a3840a642a3d100a0787899e9d3d51933b6b",
     "metrics.json": "5c94189c37c729e0973d20a2b6e8926fca89dfdab103a0d9b07f13212396121b",
     "correlation_heatmaps.png": "24d7d1fa4660ccc5da7b800a436b82c6817469b66845026b6d6e2c39c1367ab0",
-    "correlation_heatmaps.pdf": "c03d9bd92d35d3ac2e604438312886735fa6d6da6be38271e2cc7a9e267a8cb9",
+    "correlation_heatmaps.pdf": "9a6fc6b5f6adcf3cd8311fd0b031c77b564f876a90d57499d7f24c731a5e5e4b",
     "session_advantage.png": "116465956d81408ab69a8fc46cf6631d4e7f9da430d85fcb7859c3d34e63e3e1",
-    "session_advantage.pdf": "2baf17e977ed37e60f60cf2b93e8bc864a2d481c898222e91142c0da1017906f",
+    "session_advantage.pdf": "335091025318e5fd80cedbf6aa9acc99474faf81aa3e1c570488e6343a9a7e30",
     "advantage_distributions.png": "655c3071c1ab8976a2a2de5520fbfa22f34a6af8f14d7fb4c9acd60e29a20702",
-    "advantage_distributions.pdf": "162dbb1ee73e09423b78546220028ba2f2b2599a803476711a1acfb09121f55f",
+    "advantage_distributions.pdf": "2e72e0c4b459a3c9e5eae037f48a83a2f2b8455789021a237d677b82252005e6",
     "disagreement_vs_advantage.png": "d639ffb774b9fa0499b6834108cf09b50c8f80c412eb56e0b6a87db15e61a997",
-    "disagreement_vs_advantage.pdf": "6f6f94ef5fa5e3ba606f5f158c4d0bb3f5fab893c1f90515a914d8560a300a30",
+    "disagreement_vs_advantage.pdf": "211cc3a615af3586d96051fe15c14af74d21d0911e05e3b498235343afffedd1",
     "oracle_comparison.png": "96ef7844035dcf2060f3a43f23ca212c04539be33974d44675fa5413cc346351",
-    "oracle_comparison.pdf": "668897c48a30128142ac8428fe2d0277397c65f11c00844594b5ecb8ffaf930f"
+    "oracle_comparison.pdf": "4549a36cc09b4794c846240fa3924ed4d69abdcfe86b2f5ef9c4a0fc1c33fcee"
   }
 }
