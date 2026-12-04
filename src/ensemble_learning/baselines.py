@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
+from catboost import CatBoostClassifier
+from lightgbm import LGBMClassifier
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
@@ -27,7 +29,7 @@ from ensemble_learning.splits import TemporalHoldout
 
 CLASSICAL_MODELS = (
     "majority", "logreg", "random_forest", "hist_gradient_boosting", "xgboost", "gaussian_nb",
-    "decision_tree",
+    "decision_tree", "catboost", "lightgbm",
 )
 
 
@@ -49,6 +51,25 @@ def make_classical_model(name: str, seed: int):
     """Fixed exploratory defaults only; selection must be done on temporal folds."""
     if name == "majority":
         return DummyClassifier(strategy="most_frequent")
+    if name == "catboost":
+        return make_pipeline(
+            SimpleImputer(strategy="median").set_output(transform="pandas"),
+            CatBoostClassifier(
+                iterations=100, depth=4, learning_rate=0.05, l2_leaf_reg=3.0,
+                loss_function="Logloss", random_seed=seed, task_type="CPU", thread_count=1,
+                verbose=False, allow_writing_files=False, use_best_model=False,
+            ),
+        )
+    if name == "lightgbm":
+        return make_pipeline(
+            SimpleImputer(strategy="median").set_output(transform="pandas"),
+            LGBMClassifier(
+                objective="binary", n_estimators=100, num_leaves=15, max_depth=4,
+                min_child_samples=50, learning_rate=0.05, reg_alpha=0.1, reg_lambda=1.0,
+                random_state=seed, device_type="cpu", n_jobs=1, deterministic=True,
+                force_col_wise=True, verbosity=-1,
+            ),
+        )
     if name == "decision_tree":
         return make_pipeline(
             SimpleImputer(strategy="median"),

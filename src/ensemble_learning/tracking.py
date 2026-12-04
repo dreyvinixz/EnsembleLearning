@@ -227,7 +227,7 @@ def run_walk_forward(frame: pd.DataFrame, *, model_name="logreg", seed=42,
     try: commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
     except (subprocess.CalledProcessError, FileNotFoundError): commit=None
     versions={}
-    for package in ("numpy","pandas","scikit-learn","xgboost","pyarrow"):
+    for package in ("numpy","pandas","scikit-learn","xgboost","pyarrow","catboost","lightgbm"):
         try: versions[package]=importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError: pass
     manifest={"experiment_id":exp_id,"created_at_utc":datetime.now(UTC).isoformat(),"git_commit":commit,
