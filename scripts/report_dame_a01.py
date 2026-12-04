@@ -1,4 +1,4 @@
-"""Validate A01 pairing and calculate descriptive monthly baseline metrics."""
+"""Validate monthly baseline pairing and calculate descriptive monthly baseline metrics."""
 import argparse
 import hashlib
 import json
@@ -19,6 +19,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--snapshot', type=Path, required=True)
     parser.add_argument('--experiment', type=Path, required=True)
+    parser.add_argument('--gaussian-nb', type=Path, help='Existing A01 experiment for A02')
     parser.add_argument('--classical-root', type=Path, required=True)
     parser.add_argument('--corrected-neural-root', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
@@ -27,12 +28,20 @@ def main():
     expected = expected_predictions(args.snapshot)
     validation = validate_experiment(args.experiment, expected)
     baseline = pd.read_parquet(args.experiment / 'predictions.parquet')
-    sources = {'gaussian_nb': args.experiment}
+    model = validation["model"]
+    if model not in {"gaussian_nb", "decision_tree"}:
+        parser.error("Expected a GaussianNB or decision tree experiment")
+    if (model == "decision_tree") != (args.gaussian_nb is not None):
+        parser.error("--gaussian-nb is required for a decision tree experiment only")
+    sources = {model: args.experiment}
+    if args.gaussian_nb:
+        sources["gaussian_nb"] = args.gaussian_nb
     for name in ('majority', 'LR_42', 'random_forest', 'hist_gradient_boosting', 'xgboost'):
         sources['logreg' if name == 'LR_42' else name] = args.classical_root / name
     records, alignment = [], []
     for name, path in sources.items():
-        validate_experiment(path, expected)
+        if validate_experiment(path, expected)["model"] != name:
+            raise ValueError(f"Expected {name} experiment: {path}")
         pred = pd.read_parquet(path / 'predictions.parquet')
         paired, _ = paired_metrics(baseline, pred)
         alignment.append({'name': name, 'rows': len(paired), 'sha256': sha(path / 'predictions.parquet')})
@@ -46,9 +55,10 @@ def main():
     neural_paths = sorted(args.corrected_neural_root.glob('EXP_*/recovered.parquet'))
     if len(neural_paths) != 16:
         raise ValueError(f'Expected 16 corrected neural runs, got {len(neural_paths)}')
+    snapshot_sha = sha(args.snapshot)
     for path in neural_paths:
         manifest = json.loads((path.parent / 'manifest.json').read_text())
-        if manifest.get('snapshot_sha256') != sha(args.snapshot) or manifest.get('test_june_accessed') is not False:
+        if manifest.get('snapshot_sha256') != snapshot_sha or manifest.get('test_june_accessed') is not False:
             raise ValueError(f'Invalid corrected manifest: {path}')
         pred = pd.read_parquet(path)[KEYS + ['y_true_recovered', 'p_corrected']].rename(
             columns={'y_true_recovered': 'y_true', 'p_corrected': 'p_up'}
@@ -56,7 +66,7 @@ def main():
         paired, _ = paired_metrics(baseline, pred)
         alignment.append({'name': path.parent.name, 'rows': len(paired), 'sha256': sha(path)})
     pd.DataFrame(records).to_csv(args.output / 'comparison.csv', index=False)
-    (args.output / 'alignment.json').write_text(json.dumps({'snapshot_sha256': sha(args.snapshot),
+    (args.output / 'alignment.json').write_text(json.dumps({'snapshot_sha256': snapshot_sha,
         'validation': validation, 'comparisons': alignment}, indent=2) + '\n')
 
 

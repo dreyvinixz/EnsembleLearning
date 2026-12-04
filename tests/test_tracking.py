@@ -99,3 +99,30 @@ def test_gaussian_nb_walk_forward_matches_existing_keys(tmp_path, monkeypatch):
     assert set(left.fold) == {"fold01", "fold02", "fold03", "fold04"}
     assert left.p_up.between(0, 1).all()
     assert len(list((nb / "checkpoints").glob("*.joblib"))) == 12
+
+
+def test_decision_tree_walk_forward_records_complexity_and_aligned_predictions(tmp_path, monkeypatch):
+    from ensemble_learning.pairing import paired_metrics
+    from scripts.validate_monthly_predictions import expected_predictions
+
+    raw = _development_frame()
+    csv = tmp_path / "dev.csv"
+    raw.to_csv(csv, index=False)
+    digest = hashlib.sha256(csv.read_bytes()).hexdigest()
+    monkeypatch.setattr(feature_contract, "F0_SHA256", digest)
+    monkeypatch.setattr("scripts.validate_monthly_predictions.SHA256", digest)
+    output = run_walk_forward(
+        raw, model_name="decision_tree", data_path=csv, results_root=tmp_path / "results"
+    )
+    predictions = pd.read_parquet(output / "predictions.parquet")
+    paired, _ = paired_metrics(expected_predictions(csv), predictions)
+    assert len(paired) == len(predictions) > 0
+
+    history = pd.read_csv(output / "training_history.csv")
+    assert len(history) == 12
+    assert history[["fold", "horizon"]].drop_duplicates().shape[0] == 12
+    assert history.max_depth.eq(5).all()
+    assert history.min_samples_leaf.eq(50).all()
+    assert history.depth.between(0, 5).all()
+    assert history.leaf_count.between(1, 32).all()
+    assert history.leaf_count.le((history.train_rows // 50).clip(lower=1)).all()

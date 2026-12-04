@@ -18,6 +18,7 @@ from sklearn.metrics import (
 from sklearn.naive_bayes import GaussianNB
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
 from ensemble_learning import HORIZONS
@@ -25,7 +26,8 @@ from ensemble_learning.contracts import feature_columns
 from ensemble_learning.splits import TemporalHoldout
 
 CLASSICAL_MODELS = (
-    "majority", "logreg", "random_forest", "hist_gradient_boosting", "xgboost", "gaussian_nb"
+    "majority", "logreg", "random_forest", "hist_gradient_boosting", "xgboost", "gaussian_nb",
+    "decision_tree",
 )
 
 
@@ -47,6 +49,11 @@ def make_classical_model(name: str, seed: int):
     """Fixed exploratory defaults only; selection must be done on temporal folds."""
     if name == "majority":
         return DummyClassifier(strategy="most_frequent")
+    if name == "decision_tree":
+        return make_pipeline(
+            SimpleImputer(strategy="median"),
+            DecisionTreeClassifier(max_depth=5, min_samples_leaf=50, random_state=seed),
+        )
     if name == "gaussian_nb":
         return make_pipeline(SimpleImputer(strategy="median"), GaussianNB(var_smoothing=1e-9))
     if name == "logreg":

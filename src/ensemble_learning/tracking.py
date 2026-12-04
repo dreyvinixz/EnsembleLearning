@@ -177,6 +177,16 @@ def run_walk_forward(frame: pd.DataFrame, *, model_name="logreg", seed=42,
                 "fit_seconds":fit_seconds,"inference_seconds":infer,"n_train":len(train),"n_oof":len(oof)})
             history.append({"fold":fold["fold"],"horizon":horizon,"train_rows":len(train),
                 "fit_seconds":fit_seconds,"inference_seconds":infer})
+            if model_name == "decision_tree":
+                tree = model.named_steps["decisiontreeclassifier"]
+                structure = {
+                    "max_depth": tree.max_depth,
+                    "min_samples_leaf": tree.min_samples_leaf,
+                    "depth": int(tree.get_depth()),
+                    "leaf_count": int(tree.get_n_leaves()),
+                }
+                fold_rows[-1].update(structure)
+                history[-1].update(structure)
             import joblib
             joblib.dump(model,model_dir/f"{fold['fold']}_{horizon}m.joblib")
         summaries.append({"fold":fold["fold"],"train_start":fold["train_start"],"train_end":fold["train_end"],
