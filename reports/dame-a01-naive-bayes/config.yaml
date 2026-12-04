@@ -1,0 +1,110 @@
+{
+  "model": "gaussian_nb",
+  "seed": 42,
+  "folds": "expanding_jan_apr_oof_plus_may_validation",
+  "features": [
+    "x_average_close_gap",
+    "x_body_fraction",
+    "x_close_location",
+    "x_close_vs_sma_15bars",
+    "x_close_vs_sma_30bars",
+    "x_close_vs_sma_5bars",
+    "x_close_vs_sma_60bars",
+    "x_log_amount",
+    "x_log_business",
+    "x_log_volume",
+    "x_log_volume_zscore_30bars",
+    "x_range_fraction",
+    "x_return_15bars",
+    "x_return_1bar",
+    "x_return_30bars",
+    "x_return_5bars",
+    "x_return_60bars",
+    "x_return_volatility_15bars",
+    "x_return_volatility_30bars",
+    "x_return_volatility_5bars",
+    "x_return_volatility_60bars"
+  ],
+  "primary_metric": "MCC (provisional)",
+  "threshold": 0.5,
+  "feature_contract_id": "F0-historical",
+  "feature_contract_snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "classical_hyperparameters": {
+    "5m": {
+      "memory": null,
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer(strategy='median')"
+        ],
+        [
+          "gaussiannb",
+          "GaussianNB()"
+        ]
+      ],
+      "transform_input": null,
+      "verbose": false,
+      "simpleimputer": "SimpleImputer(strategy='median')",
+      "gaussiannb": "GaussianNB()",
+      "simpleimputer__add_indicator": false,
+      "simpleimputer__copy": true,
+      "simpleimputer__fill_value": null,
+      "simpleimputer__keep_empty_features": false,
+      "simpleimputer__missing_values": NaN,
+      "simpleimputer__strategy": "median",
+      "gaussiannb__priors": null,
+      "gaussiannb__var_smoothing": 1e-09
+    },
+    "10m": {
+      "memory": null,
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer(strategy='median')"
+        ],
+        [
+          "gaussiannb",
+          "GaussianNB()"
+        ]
+      ],
+      "transform_input": null,
+      "verbose": false,
+      "simpleimputer": "SimpleImputer(strategy='median')",
+      "gaussiannb": "GaussianNB()",
+      "simpleimputer__add_indicator": false,
+      "simpleimputer__copy": true,
+      "simpleimputer__fill_value": null,
+      "simpleimputer__keep_empty_features": false,
+      "simpleimputer__missing_values": NaN,
+      "simpleimputer__strategy": "median",
+      "gaussiannb__priors": null,
+      "gaussiannb__var_smoothing": 1e-09
+    },
+    "15m": {
+      "memory": null,
+      "steps": [
+        [
+          "simpleimputer",
+          "SimpleImputer(strategy='median')"
+        ],
+        [
+          "gaussiannb",
+          "GaussianNB()"
+        ]
+      ],
+      "transform_input": null,
+      "verbose": false,
+      "simpleimputer": "SimpleImputer(strategy='median')",
+      "gaussiannb": "GaussianNB()",
+      "simpleimputer__add_indicator": false,
+      "simpleimputer__copy": true,
+      "simpleimputer__fill_value": null,
+      "simpleimputer__keep_empty_features": false,
+      "simpleimputer__missing_values": NaN,
+      "simpleimputer__strategy": "median",
+      "gaussiannb__priors": null,
+      "gaussiannb__var_smoothing": 1e-09
+    }
+  },
+  "early_stopping": false
+}

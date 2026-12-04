@@ -475,3 +475,7 @@ sintéticos Linux passaram; Ruff dos novos arquivos passou. A auditoria usa
 derivações de CSV/Parquet já autorizados e preserva F0/F1. O diretório de teste
 `/tmp/f1-audit-code-xIKqO2Ek` contém cópia temporária somente de código e teste;
 nenhum dataset foi copiado para ele. Verificar CI do commit de publicação.
+
+## TASK A01 — GaussianNB baseline
+
+Branch `research/dame-a01-naive-bayes` based on `origin/main` adds fixed GaussianNB with train-only median imputation, empirical class priors and `var_smoothing=1e-9`, without search or calibration. Code commit `16fb741` ran against F0 snapshot SHA-256 `f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff`; report, metrics, comparison and hashes are in `reports/dame-a01-naive-bayes/`. Local ignored run `results/dame-a01-naive-bayes/EXP_FB87829C21/` contains 105,297 probabilities and 12 checkpoints. All keys and labels matched the five classical and 16 corrected neural runs; no June data was accessed. Full tests: 119 passed, 79 warnings; Ruff passed on src/tests and new script. No claim of causal B0 release: historical availability and aggregate no-leakage gate remain NOT_EVALUATED. No merge or subsequent DAME task was performed.

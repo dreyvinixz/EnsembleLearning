@@ -1,0 +1,122 @@
+{
+  "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "validation": {
+    "experiment": "results/dame-a01-naive-bayes/EXP_FB87829C21",
+    "rows": 105297,
+    "git_commit": "16fb741fb254fa871962dfcf37a35cb31c31242a",
+    "model": "gaussian_nb",
+    "predictions_sha256": "0e1dec77e23e4f1cb1e382640faefae1ef798dea5318749dbd31d348f8545505"
+  },
+  "comparisons": [
+    {
+      "name": "gaussian_nb",
+      "rows": 105297,
+      "sha256": "0e1dec77e23e4f1cb1e382640faefae1ef798dea5318749dbd31d348f8545505"
+    },
+    {
+      "name": "majority",
+      "rows": 105297,
+      "sha256": "064edb4a7e6ff18c7aa7f3ec14b8c0e68367e09719e6a3d011b3b83026d1e685"
+    },
+    {
+      "name": "logreg",
+      "rows": 105297,
+      "sha256": "cee4cebbe669633083ddefe58621ab63c9f73488f5f1572b27d7a797384359f9"
+    },
+    {
+      "name": "random_forest",
+      "rows": 105297,
+      "sha256": "a4c8d33574805feef3916e9814b56ba7f66278dfdd79072a2efd8b30e0f9ca5b"
+    },
+    {
+      "name": "hist_gradient_boosting",
+      "rows": 105297,
+      "sha256": "22c010418aa0163e64204c9196392a6ac27931ec49ddd1524f958b8bc06b81a6"
+    },
+    {
+      "name": "xgboost",
+      "rows": 105297,
+      "sha256": "bfffd83de9706cc5dce7d453e2beb37c11bfb48431a71ea5eba9fbab90607ad4"
+    },
+    {
+      "name": "EXP_034EDB6F1F",
+      "rows": 105297,
+      "sha256": "fb6c00e861180ecc88d359ce0980c37ffd64fffe8d1361c7b2b35831227e815f"
+    },
+    {
+      "name": "EXP_1A13480788",
+      "rows": 105297,
+      "sha256": "90062634a92fb577dae7279c22cca14afed83e47e7a99127be318f38dfccef0b"
+    },
+    {
+      "name": "EXP_20180537F4",
+      "rows": 105297,
+      "sha256": "39b2cdb891ebe7788cd616a523635a098d1b783ea2e4b3a6ca4798feedf6d63c"
+    },
+    {
+      "name": "EXP_211FC94BA1",
+      "rows": 105297,
+      "sha256": "4bf57cde01c901832fd7e484ab412aeb3402c30f66b9dbaae5df3c8bbb0bf566"
+    },
+    {
+      "name": "EXP_313E6B5DA9",
+      "rows": 105297,
+      "sha256": "7ac4ff00bcbe0eeedbbf04fbaacf374f935fa4d6da2bcf2c9c5b9458bff3be7e"
+    },
+    {
+      "name": "EXP_362D05D22F",
+      "rows": 105297,
+      "sha256": "06fea10deb2f5f4b3aed52f223f7e101479424687b963ab90599e86bde76ce48"
+    },
+    {
+      "name": "EXP_4879E565C3",
+      "rows": 105297,
+      "sha256": "b3cff825e20314e505ce43531f3e52bced658e7c3da4b18551c2341a40ef94c9"
+    },
+    {
+      "name": "EXP_56CA6049FD",
+      "rows": 105297,
+      "sha256": "263ce2f5f8ad14141493fcce1c2ec08b1bc9614f11e2463883e62fe6f64e0181"
+    },
+    {
+      "name": "EXP_6153A2ECBF",
+      "rows": 105297,
+      "sha256": "1d5f2a5e1fa284f84d16e4258a8305b166edb4b273f9910a86aac38620ef56fd"
+    },
+    {
+      "name": "EXP_634379ECB6",
+      "rows": 105297,
+      "sha256": "173dc895f13ff769e8bdd19ada79eb6f015f52e2edc400a36dc23400bb921750"
+    },
+    {
+      "name": "EXP_ABE328A230",
+      "rows": 105297,
+      "sha256": "9ce699e755de440828739960fbeb472e3b0070d155f812963744d9ce51e88900"
+    },
+    {
+      "name": "EXP_D8B4B73F65",
+      "rows": 105297,
+      "sha256": "d3d7efaf66cacf449b045ecc1c03a306dfcb431e656e67ad928d372a58120a99"
+    },
+    {
+      "name": "EXP_DC9231B9EC",
+      "rows": 105297,
+      "sha256": "b7dc9a3c67ee27af045be0ad4c0b0d2f60490f7d764fcef904d53b102311aa35"
+    },
+    {
+      "name": "EXP_DCFAFA808F",
+      "rows": 105297,
+      "sha256": "915c18d5b60cb9017924104d459210d589229c5f4a51b1268bc96e242086f2bc"
+    },
+    {
+      "name": "EXP_DE7F4B20B8",
+      "rows": 105297,
+      "sha256": "f8365ddd3eb5d41e4452aa30e2aef595aa4a096c6e36b8cd4206abe218163d59"
+    },
+    {
+      "name": "EXP_F1CF901D21",
+      "rows": 105297,
+      "sha256": "c04b027cecef25d0ef0645fadfd73a2807a018f9077d10bba9c9ddde1b228e0f"
+    }
+  ]
+}
