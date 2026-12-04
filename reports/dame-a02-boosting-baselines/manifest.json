@@ -1,0 +1,491 @@
+{
+  "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "b0_historical_availability": "NOT_EVALUATED",
+  "test_june_accessed": false,
+  "runs": {
+    "catboost": {
+      "manifest": {
+        "experiment_id": "EXP_2B67F9B3A0",
+        "created_at_utc": "2026-12-04T20:45:32.864728+00:00",
+        "git_commit": "75a058de0d01d70dc882eb748f95170ef7fc36d8",
+        "data_file": "/home/ginfolab/EnsembleLearning-screening-v1-run/data/processed/win_2026_single_contract_sequence_jan_may_v1.csv",
+        "data_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+        "python": "3.12.3",
+        "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+        "cpu": "x86_64",
+        "device": "CPU classical model",
+        "versions": {
+          "numpy": "2.5.5",
+          "pandas": "2.3.3",
+          "scikit-learn": "1.9.1",
+          "xgboost": "3.4.1",
+          "pyarrow": "23.0.1",
+          "catboost": "1.2.8",
+          "lightgbm": "4.6.0"
+        },
+        "model": "catboost",
+        "seed": 42,
+        "features": [
+          "x_average_close_gap",
+          "x_body_fraction",
+          "x_close_location",
+          "x_close_vs_sma_15bars",
+          "x_close_vs_sma_30bars",
+          "x_close_vs_sma_5bars",
+          "x_close_vs_sma_60bars",
+          "x_log_amount",
+          "x_log_business",
+          "x_log_volume",
+          "x_log_volume_zscore_30bars",
+          "x_range_fraction",
+          "x_return_15bars",
+          "x_return_1bar",
+          "x_return_30bars",
+          "x_return_5bars",
+          "x_return_60bars",
+          "x_return_volatility_15bars",
+          "x_return_volatility_30bars",
+          "x_return_volatility_5bars",
+          "x_return_volatility_60bars"
+        ],
+        "folds": [
+          {
+            "fold": "fold01",
+            "train_start": "2026-01-02",
+            "train_end": "2026-01-30",
+            "oof_start": "2026-02-02",
+            "oof_end": "2026-02-27"
+          },
+          {
+            "fold": "fold02",
+            "train_start": "2026-01-02",
+            "train_end": "2026-02-27",
+            "oof_start": "2026-03-02",
+            "oof_end": "2026-03-31"
+          },
+          {
+            "fold": "fold03",
+            "train_start": "2026-01-02",
+            "train_end": "2026-03-31",
+            "oof_start": "2026-04-01",
+            "oof_end": "2026-04-30"
+          },
+          {
+            "fold": "fold04",
+            "train_start": "2026-01-02",
+            "train_end": "2026-04-30",
+            "oof_start": "2026-05-04",
+            "oof_end": "2026-05-29"
+          }
+        ],
+        "duration_seconds": 11.335901464000926,
+        "test_june_accessed": false,
+        "metric_protocol": {
+          "primary": "MCC provisional",
+          "threshold": 0.5,
+          "ece_bins": 10,
+          "bootstrap": "500 resamples of whole sessions; diagnostic 95% percentile interval"
+        }
+      },
+      "config": {
+        "model": "catboost",
+        "seed": 42,
+        "folds": "expanding_jan_apr_oof_plus_may_validation",
+        "features": [
+          "x_average_close_gap",
+          "x_body_fraction",
+          "x_close_location",
+          "x_close_vs_sma_15bars",
+          "x_close_vs_sma_30bars",
+          "x_close_vs_sma_5bars",
+          "x_close_vs_sma_60bars",
+          "x_log_amount",
+          "x_log_business",
+          "x_log_volume",
+          "x_log_volume_zscore_30bars",
+          "x_range_fraction",
+          "x_return_15bars",
+          "x_return_1bar",
+          "x_return_30bars",
+          "x_return_5bars",
+          "x_return_60bars",
+          "x_return_volatility_15bars",
+          "x_return_volatility_30bars",
+          "x_return_volatility_5bars",
+          "x_return_volatility_60bars"
+        ],
+        "primary_metric": "MCC (provisional)",
+        "threshold": 0.5,
+        "feature_contract_id": "F0-historical",
+        "feature_contract_snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+        "classical_hyperparameters": {
+          "5m": {
+            "memory": null,
+            "steps": [
+              [
+                "simpleimputer",
+                "SimpleImputer(strategy='median')"
+              ],
+              [
+                "sklearncatboostclassifier",
+                "SklearnCatBoostClassifier(allow_writing_files=False, depth=4, iterations=100,\n                          l2_leaf_reg=3.0, learning_rate=0.05,\n                          loss_function='Logloss', random_seed=42,\n                          task_type='CPU', thread_count=1, use_best_model=False,\n                          verbose=False)"
+              ]
+            ],
+            "transform_input": null,
+            "verbose": false,
+            "simpleimputer": "SimpleImputer(strategy='median')",
+            "sklearncatboostclassifier": "SklearnCatBoostClassifier(allow_writing_files=False, depth=4, iterations=100,\n                          l2_leaf_reg=3.0, learning_rate=0.05,\n                          loss_function='Logloss', random_seed=42,\n                          task_type='CPU', thread_count=1, use_best_model=False,\n                          verbose=False)",
+            "simpleimputer__add_indicator": false,
+            "simpleimputer__copy": true,
+            "simpleimputer__fill_value": null,
+            "simpleimputer__keep_empty_features": false,
+            "simpleimputer__missing_values": "NaN",
+            "simpleimputer__strategy": "median",
+            "sklearncatboostclassifier__iterations": 100,
+            "sklearncatboostclassifier__learning_rate": 0.05,
+            "sklearncatboostclassifier__depth": 4,
+            "sklearncatboostclassifier__l2_leaf_reg": 3.0,
+            "sklearncatboostclassifier__loss_function": "Logloss",
+            "sklearncatboostclassifier__thread_count": 1,
+            "sklearncatboostclassifier__random_seed": 42,
+            "sklearncatboostclassifier__use_best_model": false,
+            "sklearncatboostclassifier__verbose": false,
+            "sklearncatboostclassifier__allow_writing_files": false,
+            "sklearncatboostclassifier__task_type": "CPU"
+          },
+          "10m": {
+            "memory": null,
+            "steps": [
+              [
+                "simpleimputer",
+                "SimpleImputer(strategy='median')"
+              ],
+              [
+                "sklearncatboostclassifier",
+                "SklearnCatBoostClassifier(allow_writing_files=False, depth=4, iterations=100,\n                          l2_leaf_reg=3.0, learning_rate=0.05,\n                          loss_function='Logloss', random_seed=42,\n                          task_type='CPU', thread_count=1, use_best_model=False,\n                          verbose=False)"
+              ]
+            ],
+            "transform_input": null,
+            "verbose": false,
+            "simpleimputer": "SimpleImputer(strategy='median')",
+            "sklearncatboostclassifier": "SklearnCatBoostClassifier(allow_writing_files=False, depth=4, iterations=100,\n                          l2_leaf_reg=3.0, learning_rate=0.05,\n                          loss_function='Logloss', random_seed=42,\n                          task_type='CPU', thread_count=1, use_best_model=False,\n                          verbose=False)",
+            "simpleimputer__add_indicator": false,
+            "simpleimputer__copy": true,
+            "simpleimputer__fill_value": null,
+            "simpleimputer__keep_empty_features": false,
+            "simpleimputer__missing_values": "NaN",
+            "simpleimputer__strategy": "median",
+            "sklearncatboostclassifier__iterations": 100,
+            "sklearncatboostclassifier__learning_rate": 0.05,
+            "sklearncatboostclassifier__depth": 4,
+            "sklearncatboostclassifier__l2_leaf_reg": 3.0,
+            "sklearncatboostclassifier__loss_function": "Logloss",
+            "sklearncatboostclassifier__thread_count": 1,
+            "sklearncatboostclassifier__random_seed": 42,
+            "sklearncatboostclassifier__use_best_model": false,
+            "sklearncatboostclassifier__verbose": false,
+            "sklearncatboostclassifier__allow_writing_files": false,
+            "sklearncatboostclassifier__task_type": "CPU"
+          },
+          "15m": {
+            "memory": null,
+            "steps": [
+              [
+                "simpleimputer",
+                "SimpleImputer(strategy='median')"
+              ],
+              [
+                "sklearncatboostclassifier",
+                "SklearnCatBoostClassifier(allow_writing_files=False, depth=4, iterations=100,\n                          l2_leaf_reg=3.0, learning_rate=0.05,\n                          loss_function='Logloss', random_seed=42,\n                          task_type='CPU', thread_count=1, use_best_model=False,\n                          verbose=False)"
+              ]
+            ],
+            "transform_input": null,
+            "verbose": false,
+            "simpleimputer": "SimpleImputer(strategy='median')",
+            "sklearncatboostclassifier": "SklearnCatBoostClassifier(allow_writing_files=False, depth=4, iterations=100,\n                          l2_leaf_reg=3.0, learning_rate=0.05,\n                          loss_function='Logloss', random_seed=42,\n                          task_type='CPU', thread_count=1, use_best_model=False,\n                          verbose=False)",
+            "simpleimputer__add_indicator": false,
+            "simpleimputer__copy": true,
+            "simpleimputer__fill_value": null,
+            "simpleimputer__keep_empty_features": false,
+            "simpleimputer__missing_values": "NaN",
+            "simpleimputer__strategy": "median",
+            "sklearncatboostclassifier__iterations": 100,
+            "sklearncatboostclassifier__learning_rate": 0.05,
+            "sklearncatboostclassifier__depth": 4,
+            "sklearncatboostclassifier__l2_leaf_reg": 3.0,
+            "sklearncatboostclassifier__loss_function": "Logloss",
+            "sklearncatboostclassifier__thread_count": 1,
+            "sklearncatboostclassifier__random_seed": 42,
+            "sklearncatboostclassifier__use_best_model": false,
+            "sklearncatboostclassifier__verbose": false,
+            "sklearncatboostclassifier__allow_writing_files": false,
+            "sklearncatboostclassifier__task_type": "CPU"
+          }
+        },
+        "early_stopping": false
+      },
+      "artifact_root": "results/dame-a02-boosting-baselines/catboost/EXP_2B67F9B3A0",
+      "prediction_sha256": "50bd150ab8b74005cf6cd4ecdbc01f6f7891d2280f88805c4917a14d45af6201"
+    },
+    "lightgbm": {
+      "manifest": {
+        "experiment_id": "EXP_B3DA6190E4",
+        "created_at_utc": "2026-12-04T20:44:36.612050+00:00",
+        "git_commit": "c6eef334fdb7b165c63008f438d0b38df81ed931",
+        "data_file": "/home/ginfolab/EnsembleLearning-screening-v1-run/data/processed/win_2026_single_contract_sequence_jan_may_v1.csv",
+        "data_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+        "python": "3.12.3",
+        "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+        "cpu": "x86_64",
+        "device": "CPU classical model",
+        "versions": {
+          "numpy": "2.5.5",
+          "pandas": "2.3.3",
+          "scikit-learn": "1.9.1",
+          "xgboost": "3.4.1",
+          "pyarrow": "23.0.1",
+          "catboost": "1.2.8",
+          "lightgbm": "4.6.0"
+        },
+        "model": "lightgbm",
+        "seed": 42,
+        "features": [
+          "x_average_close_gap",
+          "x_body_fraction",
+          "x_close_location",
+          "x_close_vs_sma_15bars",
+          "x_close_vs_sma_30bars",
+          "x_close_vs_sma_5bars",
+          "x_close_vs_sma_60bars",
+          "x_log_amount",
+          "x_log_business",
+          "x_log_volume",
+          "x_log_volume_zscore_30bars",
+          "x_range_fraction",
+          "x_return_15bars",
+          "x_return_1bar",
+          "x_return_30bars",
+          "x_return_5bars",
+          "x_return_60bars",
+          "x_return_volatility_15bars",
+          "x_return_volatility_30bars",
+          "x_return_volatility_5bars",
+          "x_return_volatility_60bars"
+        ],
+        "folds": [
+          {
+            "fold": "fold01",
+            "train_start": "2026-01-02",
+            "train_end": "2026-01-30",
+            "oof_start": "2026-02-02",
+            "oof_end": "2026-02-27"
+          },
+          {
+            "fold": "fold02",
+            "train_start": "2026-01-02",
+            "train_end": "2026-02-27",
+            "oof_start": "2026-03-02",
+            "oof_end": "2026-03-31"
+          },
+          {
+            "fold": "fold03",
+            "train_start": "2026-01-02",
+            "train_end": "2026-03-31",
+            "oof_start": "2026-04-01",
+            "oof_end": "2026-04-30"
+          },
+          {
+            "fold": "fold04",
+            "train_start": "2026-01-02",
+            "train_end": "2026-04-30",
+            "oof_start": "2026-05-04",
+            "oof_end": "2026-05-29"
+          }
+        ],
+        "duration_seconds": 9.143226690997835,
+        "test_june_accessed": false,
+        "metric_protocol": {
+          "primary": "MCC provisional",
+          "threshold": 0.5,
+          "ece_bins": 10,
+          "bootstrap": "500 resamples of whole sessions; diagnostic 95% percentile interval"
+        }
+      },
+      "config": {
+        "model": "lightgbm",
+        "seed": 42,
+        "folds": "expanding_jan_apr_oof_plus_may_validation",
+        "features": [
+          "x_average_close_gap",
+          "x_body_fraction",
+          "x_close_location",
+          "x_close_vs_sma_15bars",
+          "x_close_vs_sma_30bars",
+          "x_close_vs_sma_5bars",
+          "x_close_vs_sma_60bars",
+          "x_log_amount",
+          "x_log_business",
+          "x_log_volume",
+          "x_log_volume_zscore_30bars",
+          "x_range_fraction",
+          "x_return_15bars",
+          "x_return_1bar",
+          "x_return_30bars",
+          "x_return_5bars",
+          "x_return_60bars",
+          "x_return_volatility_15bars",
+          "x_return_volatility_30bars",
+          "x_return_volatility_5bars",
+          "x_return_volatility_60bars"
+        ],
+        "primary_metric": "MCC (provisional)",
+        "threshold": 0.5,
+        "feature_contract_id": "F0-historical",
+        "feature_contract_snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+        "classical_hyperparameters": {
+          "5m": {
+            "memory": null,
+            "steps": [
+              [
+                "simpleimputer",
+                "SimpleImputer(strategy='median')"
+              ],
+              [
+                "lgbmclassifier",
+                "LGBMClassifier(deterministic=True, device_type='cpu', force_col_wise=True,\n               learning_rate=0.05, max_depth=4, min_child_samples=50, n_jobs=1,\n               num_leaves=15, objective='binary', random_state=42,\n               reg_alpha=0.1, reg_lambda=1.0, verbosity=-1)"
+              ]
+            ],
+            "transform_input": null,
+            "verbose": false,
+            "simpleimputer": "SimpleImputer(strategy='median')",
+            "lgbmclassifier": "LGBMClassifier(deterministic=True, device_type='cpu', force_col_wise=True,\n               learning_rate=0.05, max_depth=4, min_child_samples=50, n_jobs=1,\n               num_leaves=15, objective='binary', random_state=42,\n               reg_alpha=0.1, reg_lambda=1.0, verbosity=-1)",
+            "simpleimputer__add_indicator": false,
+            "simpleimputer__copy": true,
+            "simpleimputer__fill_value": null,
+            "simpleimputer__keep_empty_features": false,
+            "simpleimputer__missing_values": "NaN",
+            "simpleimputer__strategy": "median",
+            "lgbmclassifier__boosting_type": "gbdt",
+            "lgbmclassifier__class_weight": null,
+            "lgbmclassifier__colsample_bytree": 1.0,
+            "lgbmclassifier__importance_type": "split",
+            "lgbmclassifier__learning_rate": 0.05,
+            "lgbmclassifier__max_depth": 4,
+            "lgbmclassifier__min_child_samples": 50,
+            "lgbmclassifier__min_child_weight": 0.001,
+            "lgbmclassifier__min_split_gain": 0.0,
+            "lgbmclassifier__n_estimators": 100,
+            "lgbmclassifier__n_jobs": 1,
+            "lgbmclassifier__num_leaves": 15,
+            "lgbmclassifier__objective": "binary",
+            "lgbmclassifier__random_state": 42,
+            "lgbmclassifier__reg_alpha": 0.1,
+            "lgbmclassifier__reg_lambda": 1.0,
+            "lgbmclassifier__subsample": 1.0,
+            "lgbmclassifier__subsample_for_bin": 200000,
+            "lgbmclassifier__subsample_freq": 0,
+            "lgbmclassifier__device_type": "cpu",
+            "lgbmclassifier__deterministic": true,
+            "lgbmclassifier__force_col_wise": true,
+            "lgbmclassifier__verbosity": -1
+          },
+          "10m": {
+            "memory": null,
+            "steps": [
+              [
+                "simpleimputer",
+                "SimpleImputer(strategy='median')"
+              ],
+              [
+                "lgbmclassifier",
+                "LGBMClassifier(deterministic=True, device_type='cpu', force_col_wise=True,\n               learning_rate=0.05, max_depth=4, min_child_samples=50, n_jobs=1,\n               num_leaves=15, objective='binary', random_state=42,\n               reg_alpha=0.1, reg_lambda=1.0, verbosity=-1)"
+              ]
+            ],
+            "transform_input": null,
+            "verbose": false,
+            "simpleimputer": "SimpleImputer(strategy='median')",
+            "lgbmclassifier": "LGBMClassifier(deterministic=True, device_type='cpu', force_col_wise=True,\n               learning_rate=0.05, max_depth=4, min_child_samples=50, n_jobs=1,\n               num_leaves=15, objective='binary', random_state=42,\n               reg_alpha=0.1, reg_lambda=1.0, verbosity=-1)",
+            "simpleimputer__add_indicator": false,
+            "simpleimputer__copy": true,
+            "simpleimputer__fill_value": null,
+            "simpleimputer__keep_empty_features": false,
+            "simpleimputer__missing_values": "NaN",
+            "simpleimputer__strategy": "median",
+            "lgbmclassifier__boosting_type": "gbdt",
+            "lgbmclassifier__class_weight": null,
+            "lgbmclassifier__colsample_bytree": 1.0,
+            "lgbmclassifier__importance_type": "split",
+            "lgbmclassifier__learning_rate": 0.05,
+            "lgbmclassifier__max_depth": 4,
+            "lgbmclassifier__min_child_samples": 50,
+            "lgbmclassifier__min_child_weight": 0.001,
+            "lgbmclassifier__min_split_gain": 0.0,
+            "lgbmclassifier__n_estimators": 100,
+            "lgbmclassifier__n_jobs": 1,
+            "lgbmclassifier__num_leaves": 15,
+            "lgbmclassifier__objective": "binary",
+            "lgbmclassifier__random_state": 42,
+            "lgbmclassifier__reg_alpha": 0.1,
+            "lgbmclassifier__reg_lambda": 1.0,
+            "lgbmclassifier__subsample": 1.0,
+            "lgbmclassifier__subsample_for_bin": 200000,
+            "lgbmclassifier__subsample_freq": 0,
+            "lgbmclassifier__device_type": "cpu",
+            "lgbmclassifier__deterministic": true,
+            "lgbmclassifier__force_col_wise": true,
+            "lgbmclassifier__verbosity": -1
+          },
+          "15m": {
+            "memory": null,
+            "steps": [
+              [
+                "simpleimputer",
+                "SimpleImputer(strategy='median')"
+              ],
+              [
+                "lgbmclassifier",
+                "LGBMClassifier(deterministic=True, device_type='cpu', force_col_wise=True,\n               learning_rate=0.05, max_depth=4, min_child_samples=50, n_jobs=1,\n               num_leaves=15, objective='binary', random_state=42,\n               reg_alpha=0.1, reg_lambda=1.0, verbosity=-1)"
+              ]
+            ],
+            "transform_input": null,
+            "verbose": false,
+            "simpleimputer": "SimpleImputer(strategy='median')",
+            "lgbmclassifier": "LGBMClassifier(deterministic=True, device_type='cpu', force_col_wise=True,\n               learning_rate=0.05, max_depth=4, min_child_samples=50, n_jobs=1,\n               num_leaves=15, objective='binary', random_state=42,\n               reg_alpha=0.1, reg_lambda=1.0, verbosity=-1)",
+            "simpleimputer__add_indicator": false,
+            "simpleimputer__copy": true,
+            "simpleimputer__fill_value": null,
+            "simpleimputer__keep_empty_features": false,
+            "simpleimputer__missing_values": "NaN",
+            "simpleimputer__strategy": "median",
+            "lgbmclassifier__boosting_type": "gbdt",
+            "lgbmclassifier__class_weight": null,
+            "lgbmclassifier__colsample_bytree": 1.0,
+            "lgbmclassifier__importance_type": "split",
+            "lgbmclassifier__learning_rate": 0.05,
+            "lgbmclassifier__max_depth": 4,
+            "lgbmclassifier__min_child_samples": 50,
+            "lgbmclassifier__min_child_weight": 0.001,
+            "lgbmclassifier__min_split_gain": 0.0,
+            "lgbmclassifier__n_estimators": 100,
+            "lgbmclassifier__n_jobs": 1,
+            "lgbmclassifier__num_leaves": 15,
+            "lgbmclassifier__objective": "binary",
+            "lgbmclassifier__random_state": 42,
+            "lgbmclassifier__reg_alpha": 0.1,
+            "lgbmclassifier__reg_lambda": 1.0,
+            "lgbmclassifier__subsample": 1.0,
+            "lgbmclassifier__subsample_for_bin": 200000,
+            "lgbmclassifier__subsample_freq": 0,
+            "lgbmclassifier__device_type": "cpu",
+            "lgbmclassifier__deterministic": true,
+            "lgbmclassifier__force_col_wise": true,
+            "lgbmclassifier__verbosity": -1
+          }
+        },
+        "early_stopping": false
+      },
+      "artifact_root": "results/dame-a02-boosting-baselines/lightgbm/EXP_B3DA6190E4",
+      "prediction_sha256": "3191ca579e54094d189c60cdb631cebdd965febf2ff6f87a47d938ac00992d15"
+    }
+  }
+}
