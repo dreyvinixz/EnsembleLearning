@@ -1,0 +1,1211 @@
+{
+  "schema_version": 1,
+  "base_commit": "c6819de3a0af1ba12c9dd30f2b106a5b681eb48c",
+  "partition": "oof_feb_apr",
+  "anchor_count": 26978,
+  "feature_contract": "F0-historical",
+  "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "target_contract": "b0_retrospective",
+  "target_class_mapping": {
+    "0": "DOWNTREND",
+    "1": "UPTREND"
+  },
+  "b0_historical_availability": "NOT_EVALUATED",
+  "may_validation_loaded": false,
+  "test_june_accessed": false,
+  "legacy_loaded": false,
+  "a04_manifest_sha256": "d76bd7dee037574e7f63e4d58c50f058729d73763444b7ede3bba61e8fbbb2b8",
+  "source_sha256": {
+    "anchors.parquet": "32f871ba2daa1d34a2414f29b94b9015e98c60dfff9944a6e51971a200cb7392",
+    "P.npy": "a4936e748e0abb5236b548dcd7956f634819937a632618a91fc24b47ca63a13e",
+    "P_avg.npy": "8f2c36d508b7e7e4fe9b0b853deacb54133a38c0c07efd27e48cd222ae03d6d9",
+    "P_group.npy": "6dda6f9127d79e7f3c7588d8e06b17bdce63c061d4bb20c8f53957b00a5570cb",
+    "y_true.npy": "36780c76b565457ed69caba97211fe2e5a1f5a3b46d1e00dd63170367d110abd"
+  },
+  "implementation_sha256": "46b6e609f2830e917522a8b9cf16b2b64f45ed28cc97db9f21542978dfd02fa1",
+  "axis_identities": {
+    "architecture": [
+      "mlp",
+      "cnn1d",
+      "lstm",
+      "gru"
+    ],
+    "strategy": [
+      "independent",
+      "mtl"
+    ],
+    "horizon": [
+      "5m",
+      "10m",
+      "15m"
+    ],
+    "seed": [
+      42,
+      43
+    ]
+  },
+  "variant_seeds": {
+    "seed_mean": [
+      42,
+      43
+    ],
+    "seed_42": [
+      42
+    ],
+    "seed_43": [
+      43
+    ]
+  },
+  "anchor_mapping": {
+    "file": "anchors.parquet",
+    "index": "anchor_index",
+    "order": "identical to A04 OOF"
+  },
+  "definitions": {
+    "d": "p_IL - p_MTL",
+    "abs_d": "abs(d)",
+    "group_probability": "uniform architecture mean within each strategy and horizon",
+    "group_d": "group_p_IL - group_p_MTL",
+    "variance": "architecture variance within a strategy and horizon, ddof=0",
+    "contrast": "J[a,h,k] = d[a,h] - d[a,k]",
+    "exported_contrast_pairs": [
+      [
+        "5m",
+        "10m"
+      ],
+      [
+        "5m",
+        "15m"
+      ],
+      [
+        "10m",
+        "15m"
+      ]
+    ],
+    "delta": "(y - group_p_MTL)^2 - (y - group_p_IL)^2",
+    "d_squared": "(group_p_IL - group_p_MTL)^2"
+  },
+  "feature_views": {
+    "5m": {
+      "LOCAL_RAW": "LOCAL_RAW__5m",
+      "FULL_RAW": "FULL_RAW",
+      "LOCAL_STRUCTURED": "LOCAL_STRUCTURED__5m",
+      "FULL_STRUCTURED": "FULL_STRUCTURED",
+      "FULL_RAW_STRUCTURED": "FULL_RAW_STRUCTURED"
+    },
+    "10m": {
+      "LOCAL_RAW": "LOCAL_RAW__10m",
+      "FULL_RAW": "FULL_RAW",
+      "LOCAL_STRUCTURED": "LOCAL_STRUCTURED__10m",
+      "FULL_STRUCTURED": "FULL_STRUCTURED",
+      "FULL_RAW_STRUCTURED": "FULL_RAW_STRUCTURED"
+    },
+    "15m": {
+      "LOCAL_RAW": "LOCAL_RAW__15m",
+      "FULL_RAW": "FULL_RAW",
+      "LOCAL_STRUCTURED": "LOCAL_STRUCTURED__15m",
+      "FULL_STRUCTURED": "FULL_STRUCTURED",
+      "FULL_RAW_STRUCTURED": "FULL_RAW_STRUCTURED"
+    }
+  },
+  "features": {
+    "seed_mean": {
+      "LOCAL_RAW__5m": {
+        "file": "features/seed_mean/LOCAL_RAW__5m.npy",
+        "shape": [
+          26978,
+          8
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__5m",
+          "p__mlp__mtl__5m",
+          "p__cnn1d__independent__5m",
+          "p__cnn1d__mtl__5m",
+          "p__lstm__independent__5m",
+          "p__lstm__mtl__5m",
+          "p__gru__independent__5m",
+          "p__gru__mtl__5m"
+        ]
+      },
+      "FULL_RAW": {
+        "file": "features/seed_mean/FULL_RAW.npy",
+        "shape": [
+          26978,
+          24
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__5m",
+          "p__mlp__mtl__5m",
+          "p__cnn1d__independent__5m",
+          "p__cnn1d__mtl__5m",
+          "p__lstm__independent__5m",
+          "p__lstm__mtl__5m",
+          "p__gru__independent__5m",
+          "p__gru__mtl__5m",
+          "p__mlp__independent__10m",
+          "p__mlp__mtl__10m",
+          "p__cnn1d__independent__10m",
+          "p__cnn1d__mtl__10m",
+          "p__lstm__independent__10m",
+          "p__lstm__mtl__10m",
+          "p__gru__independent__10m",
+          "p__gru__mtl__10m",
+          "p__mlp__independent__15m",
+          "p__mlp__mtl__15m",
+          "p__cnn1d__independent__15m",
+          "p__cnn1d__mtl__15m",
+          "p__lstm__independent__15m",
+          "p__lstm__mtl__15m",
+          "p__gru__independent__15m",
+          "p__gru__mtl__15m"
+        ]
+      },
+      "LOCAL_STRUCTURED__5m": {
+        "file": "features/seed_mean/LOCAL_STRUCTURED__5m.npy",
+        "shape": [
+          26978,
+          12
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__5m",
+          "d__cnn1d__5m",
+          "d__lstm__5m",
+          "d__gru__5m",
+          "abs_d__mlp__5m",
+          "abs_d__cnn1d__5m",
+          "abs_d__lstm__5m",
+          "abs_d__gru__5m",
+          "d__group__5m",
+          "abs_d__group__5m",
+          "var__independent__5m",
+          "var__mtl__5m"
+        ]
+      },
+      "FULL_STRUCTURED": {
+        "file": "features/seed_mean/FULL_STRUCTURED.npy",
+        "shape": [
+          26978,
+          48
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__5m",
+          "d__cnn1d__5m",
+          "d__lstm__5m",
+          "d__gru__5m",
+          "abs_d__mlp__5m",
+          "abs_d__cnn1d__5m",
+          "abs_d__lstm__5m",
+          "abs_d__gru__5m",
+          "d__group__5m",
+          "abs_d__group__5m",
+          "var__independent__5m",
+          "var__mtl__5m",
+          "d__mlp__10m",
+          "d__cnn1d__10m",
+          "d__lstm__10m",
+          "d__gru__10m",
+          "abs_d__mlp__10m",
+          "abs_d__cnn1d__10m",
+          "abs_d__lstm__10m",
+          "abs_d__gru__10m",
+          "d__group__10m",
+          "abs_d__group__10m",
+          "var__independent__10m",
+          "var__mtl__10m",
+          "d__mlp__15m",
+          "d__cnn1d__15m",
+          "d__lstm__15m",
+          "d__gru__15m",
+          "abs_d__mlp__15m",
+          "abs_d__cnn1d__15m",
+          "abs_d__lstm__15m",
+          "abs_d__gru__15m",
+          "d__group__15m",
+          "abs_d__group__15m",
+          "var__independent__15m",
+          "var__mtl__15m",
+          "j__mlp__5m__minus__10m",
+          "j__mlp__5m__minus__15m",
+          "j__mlp__10m__minus__15m",
+          "j__cnn1d__5m__minus__10m",
+          "j__cnn1d__5m__minus__15m",
+          "j__cnn1d__10m__minus__15m",
+          "j__lstm__5m__minus__10m",
+          "j__lstm__5m__minus__15m",
+          "j__lstm__10m__minus__15m",
+          "j__gru__5m__minus__10m",
+          "j__gru__5m__minus__15m",
+          "j__gru__10m__minus__15m"
+        ]
+      },
+      "FULL_RAW_STRUCTURED": {
+        "file": "features/seed_mean/FULL_RAW_STRUCTURED.npy",
+        "shape": [
+          26978,
+          72
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__5m",
+          "p__mlp__mtl__5m",
+          "p__cnn1d__independent__5m",
+          "p__cnn1d__mtl__5m",
+          "p__lstm__independent__5m",
+          "p__lstm__mtl__5m",
+          "p__gru__independent__5m",
+          "p__gru__mtl__5m",
+          "p__mlp__independent__10m",
+          "p__mlp__mtl__10m",
+          "p__cnn1d__independent__10m",
+          "p__cnn1d__mtl__10m",
+          "p__lstm__independent__10m",
+          "p__lstm__mtl__10m",
+          "p__gru__independent__10m",
+          "p__gru__mtl__10m",
+          "p__mlp__independent__15m",
+          "p__mlp__mtl__15m",
+          "p__cnn1d__independent__15m",
+          "p__cnn1d__mtl__15m",
+          "p__lstm__independent__15m",
+          "p__lstm__mtl__15m",
+          "p__gru__independent__15m",
+          "p__gru__mtl__15m",
+          "d__mlp__5m",
+          "d__cnn1d__5m",
+          "d__lstm__5m",
+          "d__gru__5m",
+          "abs_d__mlp__5m",
+          "abs_d__cnn1d__5m",
+          "abs_d__lstm__5m",
+          "abs_d__gru__5m",
+          "d__group__5m",
+          "abs_d__group__5m",
+          "var__independent__5m",
+          "var__mtl__5m",
+          "d__mlp__10m",
+          "d__cnn1d__10m",
+          "d__lstm__10m",
+          "d__gru__10m",
+          "abs_d__mlp__10m",
+          "abs_d__cnn1d__10m",
+          "abs_d__lstm__10m",
+          "abs_d__gru__10m",
+          "d__group__10m",
+          "abs_d__group__10m",
+          "var__independent__10m",
+          "var__mtl__10m",
+          "d__mlp__15m",
+          "d__cnn1d__15m",
+          "d__lstm__15m",
+          "d__gru__15m",
+          "abs_d__mlp__15m",
+          "abs_d__cnn1d__15m",
+          "abs_d__lstm__15m",
+          "abs_d__gru__15m",
+          "d__group__15m",
+          "abs_d__group__15m",
+          "var__independent__15m",
+          "var__mtl__15m",
+          "j__mlp__5m__minus__10m",
+          "j__mlp__5m__minus__15m",
+          "j__mlp__10m__minus__15m",
+          "j__cnn1d__5m__minus__10m",
+          "j__cnn1d__5m__minus__15m",
+          "j__cnn1d__10m__minus__15m",
+          "j__lstm__5m__minus__10m",
+          "j__lstm__5m__minus__15m",
+          "j__lstm__10m__minus__15m",
+          "j__gru__5m__minus__10m",
+          "j__gru__5m__minus__15m",
+          "j__gru__10m__minus__15m"
+        ]
+      },
+      "LOCAL_RAW__10m": {
+        "file": "features/seed_mean/LOCAL_RAW__10m.npy",
+        "shape": [
+          26978,
+          8
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__10m",
+          "p__mlp__mtl__10m",
+          "p__cnn1d__independent__10m",
+          "p__cnn1d__mtl__10m",
+          "p__lstm__independent__10m",
+          "p__lstm__mtl__10m",
+          "p__gru__independent__10m",
+          "p__gru__mtl__10m"
+        ]
+      },
+      "LOCAL_STRUCTURED__10m": {
+        "file": "features/seed_mean/LOCAL_STRUCTURED__10m.npy",
+        "shape": [
+          26978,
+          12
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__10m",
+          "d__cnn1d__10m",
+          "d__lstm__10m",
+          "d__gru__10m",
+          "abs_d__mlp__10m",
+          "abs_d__cnn1d__10m",
+          "abs_d__lstm__10m",
+          "abs_d__gru__10m",
+          "d__group__10m",
+          "abs_d__group__10m",
+          "var__independent__10m",
+          "var__mtl__10m"
+        ]
+      },
+      "LOCAL_RAW__15m": {
+        "file": "features/seed_mean/LOCAL_RAW__15m.npy",
+        "shape": [
+          26978,
+          8
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__15m",
+          "p__mlp__mtl__15m",
+          "p__cnn1d__independent__15m",
+          "p__cnn1d__mtl__15m",
+          "p__lstm__independent__15m",
+          "p__lstm__mtl__15m",
+          "p__gru__independent__15m",
+          "p__gru__mtl__15m"
+        ]
+      },
+      "LOCAL_STRUCTURED__15m": {
+        "file": "features/seed_mean/LOCAL_STRUCTURED__15m.npy",
+        "shape": [
+          26978,
+          12
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__15m",
+          "d__cnn1d__15m",
+          "d__lstm__15m",
+          "d__gru__15m",
+          "abs_d__mlp__15m",
+          "abs_d__cnn1d__15m",
+          "abs_d__lstm__15m",
+          "abs_d__gru__15m",
+          "d__group__15m",
+          "abs_d__group__15m",
+          "var__independent__15m",
+          "var__mtl__15m"
+        ]
+      }
+    },
+    "seed_42": {
+      "LOCAL_RAW__5m": {
+        "file": "features/seed_42/LOCAL_RAW__5m.npy",
+        "shape": [
+          26978,
+          8
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__5m",
+          "p__mlp__mtl__5m",
+          "p__cnn1d__independent__5m",
+          "p__cnn1d__mtl__5m",
+          "p__lstm__independent__5m",
+          "p__lstm__mtl__5m",
+          "p__gru__independent__5m",
+          "p__gru__mtl__5m"
+        ]
+      },
+      "FULL_RAW": {
+        "file": "features/seed_42/FULL_RAW.npy",
+        "shape": [
+          26978,
+          24
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__5m",
+          "p__mlp__mtl__5m",
+          "p__cnn1d__independent__5m",
+          "p__cnn1d__mtl__5m",
+          "p__lstm__independent__5m",
+          "p__lstm__mtl__5m",
+          "p__gru__independent__5m",
+          "p__gru__mtl__5m",
+          "p__mlp__independent__10m",
+          "p__mlp__mtl__10m",
+          "p__cnn1d__independent__10m",
+          "p__cnn1d__mtl__10m",
+          "p__lstm__independent__10m",
+          "p__lstm__mtl__10m",
+          "p__gru__independent__10m",
+          "p__gru__mtl__10m",
+          "p__mlp__independent__15m",
+          "p__mlp__mtl__15m",
+          "p__cnn1d__independent__15m",
+          "p__cnn1d__mtl__15m",
+          "p__lstm__independent__15m",
+          "p__lstm__mtl__15m",
+          "p__gru__independent__15m",
+          "p__gru__mtl__15m"
+        ]
+      },
+      "LOCAL_STRUCTURED__5m": {
+        "file": "features/seed_42/LOCAL_STRUCTURED__5m.npy",
+        "shape": [
+          26978,
+          12
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__5m",
+          "d__cnn1d__5m",
+          "d__lstm__5m",
+          "d__gru__5m",
+          "abs_d__mlp__5m",
+          "abs_d__cnn1d__5m",
+          "abs_d__lstm__5m",
+          "abs_d__gru__5m",
+          "d__group__5m",
+          "abs_d__group__5m",
+          "var__independent__5m",
+          "var__mtl__5m"
+        ]
+      },
+      "FULL_STRUCTURED": {
+        "file": "features/seed_42/FULL_STRUCTURED.npy",
+        "shape": [
+          26978,
+          48
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__5m",
+          "d__cnn1d__5m",
+          "d__lstm__5m",
+          "d__gru__5m",
+          "abs_d__mlp__5m",
+          "abs_d__cnn1d__5m",
+          "abs_d__lstm__5m",
+          "abs_d__gru__5m",
+          "d__group__5m",
+          "abs_d__group__5m",
+          "var__independent__5m",
+          "var__mtl__5m",
+          "d__mlp__10m",
+          "d__cnn1d__10m",
+          "d__lstm__10m",
+          "d__gru__10m",
+          "abs_d__mlp__10m",
+          "abs_d__cnn1d__10m",
+          "abs_d__lstm__10m",
+          "abs_d__gru__10m",
+          "d__group__10m",
+          "abs_d__group__10m",
+          "var__independent__10m",
+          "var__mtl__10m",
+          "d__mlp__15m",
+          "d__cnn1d__15m",
+          "d__lstm__15m",
+          "d__gru__15m",
+          "abs_d__mlp__15m",
+          "abs_d__cnn1d__15m",
+          "abs_d__lstm__15m",
+          "abs_d__gru__15m",
+          "d__group__15m",
+          "abs_d__group__15m",
+          "var__independent__15m",
+          "var__mtl__15m",
+          "j__mlp__5m__minus__10m",
+          "j__mlp__5m__minus__15m",
+          "j__mlp__10m__minus__15m",
+          "j__cnn1d__5m__minus__10m",
+          "j__cnn1d__5m__minus__15m",
+          "j__cnn1d__10m__minus__15m",
+          "j__lstm__5m__minus__10m",
+          "j__lstm__5m__minus__15m",
+          "j__lstm__10m__minus__15m",
+          "j__gru__5m__minus__10m",
+          "j__gru__5m__minus__15m",
+          "j__gru__10m__minus__15m"
+        ]
+      },
+      "FULL_RAW_STRUCTURED": {
+        "file": "features/seed_42/FULL_RAW_STRUCTURED.npy",
+        "shape": [
+          26978,
+          72
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__5m",
+          "p__mlp__mtl__5m",
+          "p__cnn1d__independent__5m",
+          "p__cnn1d__mtl__5m",
+          "p__lstm__independent__5m",
+          "p__lstm__mtl__5m",
+          "p__gru__independent__5m",
+          "p__gru__mtl__5m",
+          "p__mlp__independent__10m",
+          "p__mlp__mtl__10m",
+          "p__cnn1d__independent__10m",
+          "p__cnn1d__mtl__10m",
+          "p__lstm__independent__10m",
+          "p__lstm__mtl__10m",
+          "p__gru__independent__10m",
+          "p__gru__mtl__10m",
+          "p__mlp__independent__15m",
+          "p__mlp__mtl__15m",
+          "p__cnn1d__independent__15m",
+          "p__cnn1d__mtl__15m",
+          "p__lstm__independent__15m",
+          "p__lstm__mtl__15m",
+          "p__gru__independent__15m",
+          "p__gru__mtl__15m",
+          "d__mlp__5m",
+          "d__cnn1d__5m",
+          "d__lstm__5m",
+          "d__gru__5m",
+          "abs_d__mlp__5m",
+          "abs_d__cnn1d__5m",
+          "abs_d__lstm__5m",
+          "abs_d__gru__5m",
+          "d__group__5m",
+          "abs_d__group__5m",
+          "var__independent__5m",
+          "var__mtl__5m",
+          "d__mlp__10m",
+          "d__cnn1d__10m",
+          "d__lstm__10m",
+          "d__gru__10m",
+          "abs_d__mlp__10m",
+          "abs_d__cnn1d__10m",
+          "abs_d__lstm__10m",
+          "abs_d__gru__10m",
+          "d__group__10m",
+          "abs_d__group__10m",
+          "var__independent__10m",
+          "var__mtl__10m",
+          "d__mlp__15m",
+          "d__cnn1d__15m",
+          "d__lstm__15m",
+          "d__gru__15m",
+          "abs_d__mlp__15m",
+          "abs_d__cnn1d__15m",
+          "abs_d__lstm__15m",
+          "abs_d__gru__15m",
+          "d__group__15m",
+          "abs_d__group__15m",
+          "var__independent__15m",
+          "var__mtl__15m",
+          "j__mlp__5m__minus__10m",
+          "j__mlp__5m__minus__15m",
+          "j__mlp__10m__minus__15m",
+          "j__cnn1d__5m__minus__10m",
+          "j__cnn1d__5m__minus__15m",
+          "j__cnn1d__10m__minus__15m",
+          "j__lstm__5m__minus__10m",
+          "j__lstm__5m__minus__15m",
+          "j__lstm__10m__minus__15m",
+          "j__gru__5m__minus__10m",
+          "j__gru__5m__minus__15m",
+          "j__gru__10m__minus__15m"
+        ]
+      },
+      "LOCAL_RAW__10m": {
+        "file": "features/seed_42/LOCAL_RAW__10m.npy",
+        "shape": [
+          26978,
+          8
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__10m",
+          "p__mlp__mtl__10m",
+          "p__cnn1d__independent__10m",
+          "p__cnn1d__mtl__10m",
+          "p__lstm__independent__10m",
+          "p__lstm__mtl__10m",
+          "p__gru__independent__10m",
+          "p__gru__mtl__10m"
+        ]
+      },
+      "LOCAL_STRUCTURED__10m": {
+        "file": "features/seed_42/LOCAL_STRUCTURED__10m.npy",
+        "shape": [
+          26978,
+          12
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__10m",
+          "d__cnn1d__10m",
+          "d__lstm__10m",
+          "d__gru__10m",
+          "abs_d__mlp__10m",
+          "abs_d__cnn1d__10m",
+          "abs_d__lstm__10m",
+          "abs_d__gru__10m",
+          "d__group__10m",
+          "abs_d__group__10m",
+          "var__independent__10m",
+          "var__mtl__10m"
+        ]
+      },
+      "LOCAL_RAW__15m": {
+        "file": "features/seed_42/LOCAL_RAW__15m.npy",
+        "shape": [
+          26978,
+          8
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__15m",
+          "p__mlp__mtl__15m",
+          "p__cnn1d__independent__15m",
+          "p__cnn1d__mtl__15m",
+          "p__lstm__independent__15m",
+          "p__lstm__mtl__15m",
+          "p__gru__independent__15m",
+          "p__gru__mtl__15m"
+        ]
+      },
+      "LOCAL_STRUCTURED__15m": {
+        "file": "features/seed_42/LOCAL_STRUCTURED__15m.npy",
+        "shape": [
+          26978,
+          12
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__15m",
+          "d__cnn1d__15m",
+          "d__lstm__15m",
+          "d__gru__15m",
+          "abs_d__mlp__15m",
+          "abs_d__cnn1d__15m",
+          "abs_d__lstm__15m",
+          "abs_d__gru__15m",
+          "d__group__15m",
+          "abs_d__group__15m",
+          "var__independent__15m",
+          "var__mtl__15m"
+        ]
+      }
+    },
+    "seed_43": {
+      "LOCAL_RAW__5m": {
+        "file": "features/seed_43/LOCAL_RAW__5m.npy",
+        "shape": [
+          26978,
+          8
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__5m",
+          "p__mlp__mtl__5m",
+          "p__cnn1d__independent__5m",
+          "p__cnn1d__mtl__5m",
+          "p__lstm__independent__5m",
+          "p__lstm__mtl__5m",
+          "p__gru__independent__5m",
+          "p__gru__mtl__5m"
+        ]
+      },
+      "FULL_RAW": {
+        "file": "features/seed_43/FULL_RAW.npy",
+        "shape": [
+          26978,
+          24
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__5m",
+          "p__mlp__mtl__5m",
+          "p__cnn1d__independent__5m",
+          "p__cnn1d__mtl__5m",
+          "p__lstm__independent__5m",
+          "p__lstm__mtl__5m",
+          "p__gru__independent__5m",
+          "p__gru__mtl__5m",
+          "p__mlp__independent__10m",
+          "p__mlp__mtl__10m",
+          "p__cnn1d__independent__10m",
+          "p__cnn1d__mtl__10m",
+          "p__lstm__independent__10m",
+          "p__lstm__mtl__10m",
+          "p__gru__independent__10m",
+          "p__gru__mtl__10m",
+          "p__mlp__independent__15m",
+          "p__mlp__mtl__15m",
+          "p__cnn1d__independent__15m",
+          "p__cnn1d__mtl__15m",
+          "p__lstm__independent__15m",
+          "p__lstm__mtl__15m",
+          "p__gru__independent__15m",
+          "p__gru__mtl__15m"
+        ]
+      },
+      "LOCAL_STRUCTURED__5m": {
+        "file": "features/seed_43/LOCAL_STRUCTURED__5m.npy",
+        "shape": [
+          26978,
+          12
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__5m",
+          "d__cnn1d__5m",
+          "d__lstm__5m",
+          "d__gru__5m",
+          "abs_d__mlp__5m",
+          "abs_d__cnn1d__5m",
+          "abs_d__lstm__5m",
+          "abs_d__gru__5m",
+          "d__group__5m",
+          "abs_d__group__5m",
+          "var__independent__5m",
+          "var__mtl__5m"
+        ]
+      },
+      "FULL_STRUCTURED": {
+        "file": "features/seed_43/FULL_STRUCTURED.npy",
+        "shape": [
+          26978,
+          48
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__5m",
+          "d__cnn1d__5m",
+          "d__lstm__5m",
+          "d__gru__5m",
+          "abs_d__mlp__5m",
+          "abs_d__cnn1d__5m",
+          "abs_d__lstm__5m",
+          "abs_d__gru__5m",
+          "d__group__5m",
+          "abs_d__group__5m",
+          "var__independent__5m",
+          "var__mtl__5m",
+          "d__mlp__10m",
+          "d__cnn1d__10m",
+          "d__lstm__10m",
+          "d__gru__10m",
+          "abs_d__mlp__10m",
+          "abs_d__cnn1d__10m",
+          "abs_d__lstm__10m",
+          "abs_d__gru__10m",
+          "d__group__10m",
+          "abs_d__group__10m",
+          "var__independent__10m",
+          "var__mtl__10m",
+          "d__mlp__15m",
+          "d__cnn1d__15m",
+          "d__lstm__15m",
+          "d__gru__15m",
+          "abs_d__mlp__15m",
+          "abs_d__cnn1d__15m",
+          "abs_d__lstm__15m",
+          "abs_d__gru__15m",
+          "d__group__15m",
+          "abs_d__group__15m",
+          "var__independent__15m",
+          "var__mtl__15m",
+          "j__mlp__5m__minus__10m",
+          "j__mlp__5m__minus__15m",
+          "j__mlp__10m__minus__15m",
+          "j__cnn1d__5m__minus__10m",
+          "j__cnn1d__5m__minus__15m",
+          "j__cnn1d__10m__minus__15m",
+          "j__lstm__5m__minus__10m",
+          "j__lstm__5m__minus__15m",
+          "j__lstm__10m__minus__15m",
+          "j__gru__5m__minus__10m",
+          "j__gru__5m__minus__15m",
+          "j__gru__10m__minus__15m"
+        ]
+      },
+      "FULL_RAW_STRUCTURED": {
+        "file": "features/seed_43/FULL_RAW_STRUCTURED.npy",
+        "shape": [
+          26978,
+          72
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__5m",
+          "p__mlp__mtl__5m",
+          "p__cnn1d__independent__5m",
+          "p__cnn1d__mtl__5m",
+          "p__lstm__independent__5m",
+          "p__lstm__mtl__5m",
+          "p__gru__independent__5m",
+          "p__gru__mtl__5m",
+          "p__mlp__independent__10m",
+          "p__mlp__mtl__10m",
+          "p__cnn1d__independent__10m",
+          "p__cnn1d__mtl__10m",
+          "p__lstm__independent__10m",
+          "p__lstm__mtl__10m",
+          "p__gru__independent__10m",
+          "p__gru__mtl__10m",
+          "p__mlp__independent__15m",
+          "p__mlp__mtl__15m",
+          "p__cnn1d__independent__15m",
+          "p__cnn1d__mtl__15m",
+          "p__lstm__independent__15m",
+          "p__lstm__mtl__15m",
+          "p__gru__independent__15m",
+          "p__gru__mtl__15m",
+          "d__mlp__5m",
+          "d__cnn1d__5m",
+          "d__lstm__5m",
+          "d__gru__5m",
+          "abs_d__mlp__5m",
+          "abs_d__cnn1d__5m",
+          "abs_d__lstm__5m",
+          "abs_d__gru__5m",
+          "d__group__5m",
+          "abs_d__group__5m",
+          "var__independent__5m",
+          "var__mtl__5m",
+          "d__mlp__10m",
+          "d__cnn1d__10m",
+          "d__lstm__10m",
+          "d__gru__10m",
+          "abs_d__mlp__10m",
+          "abs_d__cnn1d__10m",
+          "abs_d__lstm__10m",
+          "abs_d__gru__10m",
+          "d__group__10m",
+          "abs_d__group__10m",
+          "var__independent__10m",
+          "var__mtl__10m",
+          "d__mlp__15m",
+          "d__cnn1d__15m",
+          "d__lstm__15m",
+          "d__gru__15m",
+          "abs_d__mlp__15m",
+          "abs_d__cnn1d__15m",
+          "abs_d__lstm__15m",
+          "abs_d__gru__15m",
+          "d__group__15m",
+          "abs_d__group__15m",
+          "var__independent__15m",
+          "var__mtl__15m",
+          "j__mlp__5m__minus__10m",
+          "j__mlp__5m__minus__15m",
+          "j__mlp__10m__minus__15m",
+          "j__cnn1d__5m__minus__10m",
+          "j__cnn1d__5m__minus__15m",
+          "j__cnn1d__10m__minus__15m",
+          "j__lstm__5m__minus__10m",
+          "j__lstm__5m__minus__15m",
+          "j__lstm__10m__minus__15m",
+          "j__gru__5m__minus__10m",
+          "j__gru__5m__minus__15m",
+          "j__gru__10m__minus__15m"
+        ]
+      },
+      "LOCAL_RAW__10m": {
+        "file": "features/seed_43/LOCAL_RAW__10m.npy",
+        "shape": [
+          26978,
+          8
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__10m",
+          "p__mlp__mtl__10m",
+          "p__cnn1d__independent__10m",
+          "p__cnn1d__mtl__10m",
+          "p__lstm__independent__10m",
+          "p__lstm__mtl__10m",
+          "p__gru__independent__10m",
+          "p__gru__mtl__10m"
+        ]
+      },
+      "LOCAL_STRUCTURED__10m": {
+        "file": "features/seed_43/LOCAL_STRUCTURED__10m.npy",
+        "shape": [
+          26978,
+          12
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__10m",
+          "d__cnn1d__10m",
+          "d__lstm__10m",
+          "d__gru__10m",
+          "abs_d__mlp__10m",
+          "abs_d__cnn1d__10m",
+          "abs_d__lstm__10m",
+          "abs_d__gru__10m",
+          "d__group__10m",
+          "abs_d__group__10m",
+          "var__independent__10m",
+          "var__mtl__10m"
+        ]
+      },
+      "LOCAL_RAW__15m": {
+        "file": "features/seed_43/LOCAL_RAW__15m.npy",
+        "shape": [
+          26978,
+          8
+        ],
+        "dtype": "float64",
+        "columns": [
+          "p__mlp__independent__15m",
+          "p__mlp__mtl__15m",
+          "p__cnn1d__independent__15m",
+          "p__cnn1d__mtl__15m",
+          "p__lstm__independent__15m",
+          "p__lstm__mtl__15m",
+          "p__gru__independent__15m",
+          "p__gru__mtl__15m"
+        ]
+      },
+      "LOCAL_STRUCTURED__15m": {
+        "file": "features/seed_43/LOCAL_STRUCTURED__15m.npy",
+        "shape": [
+          26978,
+          12
+        ],
+        "dtype": "float64",
+        "columns": [
+          "d__mlp__15m",
+          "d__cnn1d__15m",
+          "d__lstm__15m",
+          "d__gru__15m",
+          "abs_d__mlp__15m",
+          "abs_d__cnn1d__15m",
+          "abs_d__lstm__15m",
+          "abs_d__gru__15m",
+          "d__group__15m",
+          "abs_d__group__15m",
+          "var__independent__15m",
+          "var__mtl__15m"
+        ]
+      }
+    }
+  },
+  "group_probabilities": {
+    "seed_mean": {
+      "file": "groups/seed_mean.npy",
+      "shape": [
+        26978,
+        2,
+        3
+      ],
+      "dtype": "float64",
+      "axes": [
+        "anchor",
+        "strategy",
+        "horizon"
+      ]
+    },
+    "seed_42": {
+      "file": "groups/seed_42.npy",
+      "shape": [
+        26978,
+        2,
+        3
+      ],
+      "dtype": "float64",
+      "axes": [
+        "anchor",
+        "strategy",
+        "horizon"
+      ]
+    },
+    "seed_43": {
+      "file": "groups/seed_43.npy",
+      "shape": [
+        26978,
+        2,
+        3
+      ],
+      "dtype": "float64",
+      "axes": [
+        "anchor",
+        "strategy",
+        "horizon"
+      ]
+    }
+  },
+  "targets": {
+    "seed_mean": {
+      "y_true": {
+        "file": "targets/y_true.npy",
+        "dtype": "uint8",
+        "shape": [
+          26978,
+          3
+        ],
+        "axes": [
+          "anchor",
+          "horizon"
+        ]
+      },
+      "delta": {
+        "file": "targets/seed_mean/delta.npy",
+        "dtype": "float64",
+        "shape": [
+          26978,
+          3
+        ],
+        "axes": [
+          "anchor",
+          "horizon"
+        ]
+      },
+      "d_squared": {
+        "file": "targets/seed_mean/d_squared.npy",
+        "dtype": "float64",
+        "shape": [
+          26978,
+          3
+        ],
+        "axes": [
+          "anchor",
+          "horizon"
+        ]
+      }
+    },
+    "seed_42": {
+      "y_true": {
+        "file": "targets/y_true.npy",
+        "dtype": "uint8",
+        "shape": [
+          26978,
+          3
+        ],
+        "axes": [
+          "anchor",
+          "horizon"
+        ]
+      },
+      "delta": {
+        "file": "targets/seed_42/delta.npy",
+        "dtype": "float64",
+        "shape": [
+          26978,
+          3
+        ],
+        "axes": [
+          "anchor",
+          "horizon"
+        ]
+      },
+      "d_squared": {
+        "file": "targets/seed_42/d_squared.npy",
+        "dtype": "float64",
+        "shape": [
+          26978,
+          3
+        ],
+        "axes": [
+          "anchor",
+          "horizon"
+        ]
+      }
+    },
+    "seed_43": {
+      "y_true": {
+        "file": "targets/y_true.npy",
+        "dtype": "uint8",
+        "shape": [
+          26978,
+          3
+        ],
+        "axes": [
+          "anchor",
+          "horizon"
+        ]
+      },
+      "delta": {
+        "file": "targets/seed_43/delta.npy",
+        "dtype": "float64",
+        "shape": [
+          26978,
+          3
+        ],
+        "axes": [
+          "anchor",
+          "horizon"
+        ]
+      },
+      "d_squared": {
+        "file": "targets/seed_43/d_squared.npy",
+        "dtype": "float64",
+        "shape": [
+          26978,
+          3
+        ],
+        "axes": [
+          "anchor",
+          "horizon"
+        ]
+      }
+    }
+  },
+  "max_delta_identity_absolute_error": 1.1102230246251565e-16,
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "pyarrow": "23.0.1"
+  },
+  "private_output_sha256": {
+    "anchors.parquet": "32f871ba2daa1d34a2414f29b94b9015e98c60dfff9944a6e51971a200cb7392",
+    "targets/y_true.npy": "36780c76b565457ed69caba97211fe2e5a1f5a3b46d1e00dd63170367d110abd",
+    "features/seed_mean/LOCAL_RAW__5m.npy": "897feb42bcf5c4dd2b8a4d1b8b183f1b211ecebc6059efeff3ad930b4976d85b",
+    "features/seed_mean/FULL_RAW.npy": "a259410b4f53d917b1381637d5df7cb236fd4d693129972f09350bea6fa6ce8d",
+    "features/seed_mean/LOCAL_STRUCTURED__5m.npy": "2d87e6287157212badba99eaf5b520d66f1bfc3f0ea26b5d574d9527116fabe4",
+    "features/seed_mean/FULL_STRUCTURED.npy": "05f0e91b7cca5658136b9ac902a28cae08a505f96c20a5e5e16e2ac6ead6c0f3",
+    "features/seed_mean/FULL_RAW_STRUCTURED.npy": "b4bf922844a6702e608b8392963541a6f61f1e606e43333e26cc4bc56211cc3f",
+    "features/seed_mean/LOCAL_RAW__10m.npy": "0cfc48576ab43c4e71eaedd5e36bd627ee2ec1b3120a26d90e426e91a48d8f8f",
+    "features/seed_mean/LOCAL_STRUCTURED__10m.npy": "45d35320775eed18bdc0c71aeda6a88bd7d777a484eeb002791c980da7df48b2",
+    "features/seed_mean/LOCAL_RAW__15m.npy": "50b05d6efb9da19dbbf24c257a8695a89f560f21f45e8516b372788cdcbe06b1",
+    "features/seed_mean/LOCAL_STRUCTURED__15m.npy": "e67e80230472d35ca9ba2eea0e15711b7bef484323cf590c39e5067e9578d42a",
+    "groups/seed_mean.npy": "6dda6f9127d79e7f3c7588d8e06b17bdce63c061d4bb20c8f53957b00a5570cb",
+    "targets/seed_mean/delta.npy": "b6f5782d20c4fb8da47840b007666bf3f8852e0812e86d562a3720d7e868b43b",
+    "targets/seed_mean/d_squared.npy": "78317d0edcf180768e8d0c6e25704c95cf98fc122f2607172769b7813db17380",
+    "features/seed_42/LOCAL_RAW__5m.npy": "71d6d2593489194d6efece7c202e8fc54a3597369253fa8a054ee4eacfcdc0f2",
+    "features/seed_42/FULL_RAW.npy": "00b0ab041a047fa471c7844761d9b1917d608f9c29335431b47be2636f00fcf5",
+    "features/seed_42/LOCAL_STRUCTURED__5m.npy": "c942a0bb165c6fc1a7488a103184db6150932ca3db2234498a7d2697318ced1a",
+    "features/seed_42/FULL_STRUCTURED.npy": "baa448594acfe108cd22d59cc2656a887fd7a0d90b0cecfb120c0d82200f0c76",
+    "features/seed_42/FULL_RAW_STRUCTURED.npy": "b1e67ad7b3e1cc4fde3114acdc85f1b2d84ca68ea75bc2279ae439cda162e429",
+    "features/seed_42/LOCAL_RAW__10m.npy": "54636fbdd9eec99cdcf0c11c93cbb8ae1d28552e6156b7af6cc416ad6e84e931",
+    "features/seed_42/LOCAL_STRUCTURED__10m.npy": "fdcd70f15d3f9a2b0e386444889046d09d372d4ecc25ea6851ae5fe77a6d2e73",
+    "features/seed_42/LOCAL_RAW__15m.npy": "cfde84a12c68cff59a21e39862a65acfb3d0d689be32a5090527c36a8508f2d8",
+    "features/seed_42/LOCAL_STRUCTURED__15m.npy": "211cba3f8297d002b1e032382db550b51eb8da9deb2ed3f549c128dfcf2860ef",
+    "groups/seed_42.npy": "536d40c05a1f32276d0eccc3597107768818607741ca26fb463c0aee8fecf18f",
+    "targets/seed_42/delta.npy": "34b91649dcabb4f3441bd5c65b30846c50ad5dd4041690f2457977e80543b592",
+    "targets/seed_42/d_squared.npy": "fb7cbd38320268d0301aa0f33e0fd431dcad3045be4a36a61476320ddcc54c10",
+    "features/seed_43/LOCAL_RAW__5m.npy": "cc9f081edfb423fefec503a1fa5849256dcf547d3d7d47463d8697dbbbf991c2",
+    "features/seed_43/FULL_RAW.npy": "ea40cdcdaa9c71eba7ed16c642ced80762b171f5ee63289df9d1b3821d92b814",
+    "features/seed_43/LOCAL_STRUCTURED__5m.npy": "a5d9f07c4f80246a2fa448a360f2e93014c24c018951bda7dd4320e3710a168b",
+    "features/seed_43/FULL_STRUCTURED.npy": "3c0739d1db2b6b2f6b2ce1caadad611126919b46fc34810834f47754f1b262d6",
+    "features/seed_43/FULL_RAW_STRUCTURED.npy": "9e01c69236bdd32fd2aeaef35a6cab373bf91fe288a925845548a71d49c4dece",
+    "features/seed_43/LOCAL_RAW__10m.npy": "1f88b9cc5907adeacf7bcd7a13ea335a6c22f2eac9fc3379cc9991ace46ff4c1",
+    "features/seed_43/LOCAL_STRUCTURED__10m.npy": "f7718ba2729bb64de5b4669035b41da87a3ab0b89d42b18d1eded85592fbce89",
+    "features/seed_43/LOCAL_RAW__15m.npy": "188ea62e5d24408e41b1305603514299466590c599dcb015737bee6ea65b42c2",
+    "features/seed_43/LOCAL_STRUCTURED__15m.npy": "9b9db3c4f936c09c1b64931e3c81ae93bebe995bed7ba7a8d768d4521e1ddb18",
+    "groups/seed_43.npy": "7c43bce6c8acff50c5e63736ed77fe25c0a2b7ff83dad3d5d00d9e0f1bd4ff85",
+    "targets/seed_43/delta.npy": "21e58bb9d6ab3bdeb2c816e371b2809de757cf86bd563a4e362fd905485621db",
+    "targets/seed_43/d_squared.npy": "ec93ed42a13defadb9651467957ed0df66cbb4f0f41978b9e735002c9ee59dd0"
+  },
+  "aggregate_output_sha256": {
+    "feature_distributions.csv": "8588200877641ab17798f5d07d85f2936be5b8fb141b8f0bdc2c749b21c18bb7",
+    "linear_redundancy.json": "9136bd0a40842a30889196c8137703076a439493f359572339e51c90289dcc89"
+  }
+}

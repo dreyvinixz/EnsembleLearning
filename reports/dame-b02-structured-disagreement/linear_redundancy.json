@@ -1,0 +1,272 @@
+[
+  {
+    "variant": "seed_mean",
+    "matrix": "LOCAL_RAW__5m",
+    "n_rows": 26978,
+    "n_columns": 8,
+    "rank": 8,
+    "nullity": 0,
+    "svd_tolerance": 1.522623596671848e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_mean",
+    "matrix": "FULL_RAW",
+    "n_rows": 26978,
+    "n_columns": 24,
+    "rank": 24,
+    "nullity": 0,
+    "svd_tolerance": 2.589920041761157e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_mean",
+    "matrix": "LOCAL_STRUCTURED__5m",
+    "n_rows": 26978,
+    "n_columns": 12,
+    "rank": 11,
+    "nullity": 1,
+    "svd_tolerance": 1.25178364565302e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_mean",
+    "matrix": "FULL_STRUCTURED",
+    "n_rows": 26978,
+    "n_columns": 48,
+    "rank": 33,
+    "nullity": 15,
+    "svd_tolerance": 3.0120578592686997e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_mean",
+    "matrix": "FULL_RAW_STRUCTURED",
+    "n_rows": 26978,
+    "n_columns": 72,
+    "rank": 45,
+    "nullity": 27,
+    "svd_tolerance": 2.5965605089750152e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_mean",
+    "matrix": "LOCAL_RAW__10m",
+    "n_rows": 26978,
+    "n_columns": 8,
+    "rank": 8,
+    "nullity": 0,
+    "svd_tolerance": 1.5072941207866837e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_mean",
+    "matrix": "LOCAL_STRUCTURED__10m",
+    "n_rows": 26978,
+    "n_columns": 12,
+    "rank": 11,
+    "nullity": 1,
+    "svd_tolerance": 1.984423458071379e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_mean",
+    "matrix": "LOCAL_RAW__15m",
+    "n_rows": 26978,
+    "n_columns": 8,
+    "rank": 8,
+    "nullity": 0,
+    "svd_tolerance": 1.4801796986477434e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_mean",
+    "matrix": "LOCAL_STRUCTURED__15m",
+    "n_rows": 26978,
+    "n_columns": 12,
+    "rank": 11,
+    "nullity": 1,
+    "svd_tolerance": 1.435561928509663e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_42",
+    "matrix": "LOCAL_RAW__5m",
+    "n_rows": 26978,
+    "n_columns": 8,
+    "rank": 8,
+    "nullity": 0,
+    "svd_tolerance": 1.4948709977631857e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_42",
+    "matrix": "FULL_RAW",
+    "n_rows": 26978,
+    "n_columns": 24,
+    "rank": 24,
+    "nullity": 0,
+    "svd_tolerance": 2.554843589078043e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_42",
+    "matrix": "LOCAL_STRUCTURED__5m",
+    "n_rows": 26978,
+    "n_columns": 12,
+    "rank": 11,
+    "nullity": 1,
+    "svd_tolerance": 2.0135856003366032e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_42",
+    "matrix": "FULL_STRUCTURED",
+    "n_rows": 26978,
+    "n_columns": 48,
+    "rank": 33,
+    "nullity": 15,
+    "svd_tolerance": 3.799854970666965e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_42",
+    "matrix": "FULL_RAW_STRUCTURED",
+    "n_rows": 26978,
+    "n_columns": 72,
+    "rank": 45,
+    "nullity": 27,
+    "svd_tolerance": 2.5649773846838216e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_42",
+    "matrix": "LOCAL_RAW__10m",
+    "n_rows": 26978,
+    "n_columns": 8,
+    "rank": 8,
+    "nullity": 0,
+    "svd_tolerance": 1.4983674236311773e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_42",
+    "matrix": "LOCAL_STRUCTURED__10m",
+    "n_rows": 26978,
+    "n_columns": 12,
+    "rank": 11,
+    "nullity": 1,
+    "svd_tolerance": 1.789716826633759e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_42",
+    "matrix": "LOCAL_RAW__15m",
+    "n_rows": 26978,
+    "n_columns": 8,
+    "rank": 8,
+    "nullity": 0,
+    "svd_tolerance": 1.4567183989880765e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_42",
+    "matrix": "LOCAL_STRUCTURED__15m",
+    "n_rows": 26978,
+    "n_columns": 12,
+    "rank": 11,
+    "nullity": 1,
+    "svd_tolerance": 1.8547326816535866e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_43",
+    "matrix": "LOCAL_RAW__5m",
+    "n_rows": 26978,
+    "n_columns": 8,
+    "rank": 8,
+    "nullity": 0,
+    "svd_tolerance": 1.5519223987405808e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_43",
+    "matrix": "FULL_RAW",
+    "n_rows": 26978,
+    "n_columns": 24,
+    "rank": 24,
+    "nullity": 0,
+    "svd_tolerance": 2.6273465676065436e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_43",
+    "matrix": "LOCAL_STRUCTURED__5m",
+    "n_rows": 26978,
+    "n_columns": 12,
+    "rank": 11,
+    "nullity": 1,
+    "svd_tolerance": 2.66510446758353e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_43",
+    "matrix": "FULL_STRUCTURED",
+    "n_rows": 26978,
+    "n_columns": 48,
+    "rank": 33,
+    "nullity": 15,
+    "svd_tolerance": 4.129440135274815e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_43",
+    "matrix": "FULL_RAW_STRUCTURED",
+    "n_rows": 26978,
+    "n_columns": 72,
+    "rank": 45,
+    "nullity": 27,
+    "svd_tolerance": 2.6382212052393152e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_43",
+    "matrix": "LOCAL_RAW__10m",
+    "n_rows": 26978,
+    "n_columns": 8,
+    "rank": 8,
+    "nullity": 0,
+    "svd_tolerance": 1.5182252370527978e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_43",
+    "matrix": "LOCAL_STRUCTURED__10m",
+    "n_rows": 26978,
+    "n_columns": 12,
+    "rank": 11,
+    "nullity": 1,
+    "svd_tolerance": 2.617765306926859e-10,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_43",
+    "matrix": "LOCAL_RAW__15m",
+    "n_rows": 26978,
+    "n_columns": 8,
+    "rank": 8,
+    "nullity": 0,
+    "svd_tolerance": 1.505813924385566e-09,
+    "zero_variance_columns": []
+  },
+  {
+    "variant": "seed_43",
+    "matrix": "LOCAL_STRUCTURED__15m",
+    "n_rows": 26978,
+    "n_columns": 12,
+    "rank": 11,
+    "nullity": 1,
+    "svd_tolerance": 1.8109042842754547e-10,
+    "zero_variance_columns": []
+  }
+]
