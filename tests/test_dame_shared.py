@@ -103,7 +103,10 @@ def test_train_only_scaling_and_reference_schedule(problem, monkeypatch):
     assert sum(r["selected"] for r in pooled) == 4
 
 
-def test_outer_labels_do_not_change_selected_settings_or_aligned_predictions(tmp_path, monkeypatch):
+@pytest.mark.parametrize("changed_fold", ("fold02", "fold03"))
+def test_outer_labels_do_not_change_selected_settings_or_aligned_predictions(
+    tmp_path, monkeypatch, changed_fold
+):
     monkeypatch.setattr(ds, "SHARED_ALPHAS", (10.0, 100.0))
     monkeypatch.setattr(ds, "SPECIFIC_ALPHAS", (100.0,))
     dates = [f"2026-{month:02d}-{d:02d}" for month in (2, 3, 4) for d in range(2, 10)]
@@ -129,15 +132,18 @@ def test_outer_labels_do_not_change_selected_settings_or_aligned_predictions(tmp
     results = []
     for i in range(2):
         y = labels.copy()
-        y[16:] ^= i
+        y[anchors.fold.eq(changed_fold)] ^= i
         delta = (y - mtl)**2 - (y - il)**2
         checkpoint = tmp_path / str(i)
         checkpoint.mkdir()
         results.append(new_predictions(anchors, x, group, y, delta, (il - mtl)**2, plans, checkpoint))
     a, b = results
-    assert a[1] == b[1]
+    assert [r for r in a[1] if r["fold"] == changed_fold] == [
+        r for r in b[1] if r["fold"] == changed_fold
+    ]
     columns = ["anchor_index", "fold", "horizon", "method", "il_weight", "p_up", "estimated_advantage"]
-    pd.testing.assert_frame_equal(a[0][columns], b[0][columns])
+    retained = a[0].fold.eq(changed_fold)
+    pd.testing.assert_frame_equal(a[0].loc[retained, columns], b[0].loc[retained, columns])
     assert not a[0].duplicated(columns[:4]).any()
     for i, h in enumerate(ds.SCALES):
         section = a[0].query("method == 'dame_s_full_raw_structured' and horizon == @h")

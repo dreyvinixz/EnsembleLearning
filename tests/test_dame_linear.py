@@ -103,7 +103,10 @@ def test_refit_scaler_is_history_only_and_trial_budget(anchors, monkeypatch):
     assert sum(r["selected"] for r in rows) == 2
 
 
-def test_outer_outcomes_cannot_change_predictions_or_selection(anchors, tmp_path, monkeypatch):
+@pytest.mark.parametrize("changed_fold", ("fold02", "fold03"))
+def test_outer_outcomes_cannot_change_predictions_or_selection(
+    anchors, tmp_path, monkeypatch, changed_fold
+):
     # Smaller grids keep the full orchestration regression test cheap.
     monkeypatch.setattr(dl, "ALPHAS", (0.1, 10.0))
     monkeypatch.setattr(dl, "LAMBDAS", (0.0, 0.01))
@@ -120,16 +123,20 @@ def test_outer_outcomes_cannot_change_predictions_or_selection(anchors, tmp_path
     for k in range(2):
         run_y = y.copy()
         if k:
-            run_y[anchors.fold.eq("fold03")] ^= 1
+            run_y[anchors.fold.eq(changed_fold)] ^= 1
         delta = (run_y - mtl)**2 - (run_y - il)**2
         path = tmp_path / str(k)
         path.mkdir()
         results.append(strategy_arrays(anchors, x, views, group, run_y, delta, d2, specialist, path))
     left, right = results
-    assert left[2:] == right[2:]
+    assert left[3] == right[3]
+    assert [r for r in left[2] if r["fold"] == changed_fold] == [
+        r for r in right[2] if r["fold"] == changed_fold
+    ]
     keys = ["anchor_index", "fold", "horizon", "method"]
     columns = [*keys, "p_up", "il_weight", "estimated_advantage"]
-    pd.testing.assert_frame_equal(left[0][columns], right[0][columns])
+    retained = left[0].fold.eq(changed_fold)
+    pd.testing.assert_frame_equal(left[0].loc[retained, columns], right[0].loc[retained, columns])
     assert len(left[0]) == 48 * 3 * len(METHODS)
     assert not left[0].duplicated(keys).any()
     for method in METHODS:
