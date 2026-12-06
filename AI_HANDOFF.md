@@ -515,3 +515,24 @@ Branch `research/dame-b05-verification` starts at B04 `dd36722`. The audit is re
 ## TASK C01 — Voting and static aggregation
 
 Branch `research/dame-c01-static-aggregation` starts at B05 `fa07747`. Protocol commit `738e991` froze majority ties as class 0, historical expert ties in canonical order and deterministic SLSQP simplex criteria. C01 reused A04 OOF seed means and the verified B03/B04 schedule, making 21-way comparisons on 19,120 anchors/horizon. The six static optimizations converged (largest simplex gap 4.09e-9). Eight-expert uniform voting matched uniform IL/MTL exactly. Static pooled macro Brier 0.165459 was lower than uniform 0.170746 and DAME-S 0.170561, nearly tied with the historical best expert 0.165455, and higher than boosting controls. The binary realized-loss oracle Brier fell from 0.162131 (two groups) to 0.092083 (eight experts), a hindsight-only diagnostic. Hard-vote classes and uncalibrated vote fractions are separate. The rerun reproduced private predictions, fitted weights and metric tables. Reports, costs, manifests and figures are in `reports/dame-c01-static-aggregation/`; private predictions remain ignored in `results/dame-c01-static-aggregation/`. Local tests: 172 passed, 79 warnings, Ruff passed. Existing artifacts are unchanged. May, June and legacy predictions were not accessed; no specialists were retrained. Historical B0 availability remains NOT_EVALUATED. C02 was not started.
+
+## TASK C02 — Temporal stacking and session block bagging
+
+Branch `research/dame-c02-stacking-bagging` starts directly at C01
+`ab00613e0e0ad9f20dcdca20429a38a419897cd5`. The frozen protocol and
+configuration precede all fits. Exact C01 paired coverage is 19,120 anchors
+per horizon (10,091 March and 9,029 April), 42 sessions, 20 methods and
+three seed variants. Logged 270 purged inner fits, 18 outer stacking fits
+and 1,800 whole-session bootstrap fits. Two runs reproduced the private
+and public output hashes. Macro MCC: CatBoost 0.49853, Static C01 0.49361,
+stacking 0.49356, bagging 0.49320. Stacking/bagging Brier were worse than
+Static C01 across horizons. Paired max-T MCC intervals for bagging vs
+stacking include zero throughout. Results are exploratory and do not
+establish historical B0 release (`NOT_EVALUATED`). May and June were
+untouched, with no specialist retraining or edits to earlier artifacts.
+Reproduction, figures and aggregate results are in
+`reports/dame-c02-stacking-bagging/`. Private predictions and fit logs
+remain in the local ignored `results/dame-c02-stacking-bagging/`.
+Full local suite: 180 passed, 79 warnings. Ruff passed on src, tests and the
+new runner. The optional repository-wide scan retains 17 historical issues.
+No subsequent experiment or merge was performed.
