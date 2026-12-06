@@ -582,3 +582,26 @@ replayed exactly. The additional noncircular 1/2/5-session max-T analysis
 also found the FULL_RAW contrast inconclusive and retained the negative
 15m FULL_RAW_STRUCTURED versus FULL_RAW result. Both prespecified sensitivity
 families are reported. Publication retained the preliminary remote history.
+
+## TASK D02 — Scientific reformulation and confirmatory design
+
+D02 starts directly at D01 `721b04f69b44b47165277de35e491df37d7047e4`.
+The documentation in `reports/dame-d02-scientific-reformulation/` contains
+six refutable research questions, a verified primary-source literature
+review and bibliography, novelty matrix, B0 and holdout exposure audits,
+external benchmark candidates, confirmatory draft and an eight-page ICML
+2027 outline. Recommendation A is a scoped limits study, pending advisors'
+approval. DAME remains an experimental family. The confirmatory draft
+separates the softmax constant with C03 intercept penalty from the C01 exact
+simplex, proposes matched Brier contrasts and a provisional 0.001
+relevance margin, and distinguishes superiority, equivalence and inconclusion.
+
+May 2026 was previously evaluated in development and has predictions and
+metrics in historical runs; DAME B01–D01 excluded it. June has documented
+market coverage/volume exposure, with no supervised evaluation found in the
+audited history. June stays blocked; May remains reserved operationally and
+is excluded from confirmation. Historical B0 remains NOT_EVALUATED. No
+reserved datasets, prediction arrays or metrics tables opened in D02. No
+experiments, model fits or algorithm changes. External datasets were only
+reviewed via public documentation. All earlier research outputs are
+unchanged. No next stage or main merge.
