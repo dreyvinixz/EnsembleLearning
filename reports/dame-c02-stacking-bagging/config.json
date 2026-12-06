@@ -1,0 +1,10 @@
+{
+  "inverse_regularization": [0.01, 0.1, 1, 10, 100],
+  "solver": "lbfgs",
+  "max_iter": 1000,
+  "tolerance": 1e-9,
+  "bootstrap_replicas": 100,
+  "primary_seed": 42,
+  "inference_bootstrap_iterations": 5000,
+  "inference_seed": 42
+}
