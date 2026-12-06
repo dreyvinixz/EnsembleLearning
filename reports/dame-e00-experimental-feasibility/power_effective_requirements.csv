@@ -1,0 +1,7 @@
+profile,superiority_effective_each_stratum,equivalence_effective_each_stratum
+low_iid,56,68
+reference_iid,156,189
+moderate_dependence,156,189
+high_dependence,156,189
+heterogeneous,227,276
+high_variance_iid,621,756

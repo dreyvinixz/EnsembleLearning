@@ -1,0 +1,108 @@
+{
+  "source_sha256": "6fb1f28952b5da6ca3634bc3ec2536d88a8984e2ad7af611395ae16901951134",
+  "config_sha256": "04d35e12fa36e442b7e790be7ceb4411d54b87465f75c5958ebab9a82da6987c",
+  "settings": {
+    "seed": 2037,
+    "replications": 512,
+    "bootstrap_replicates": 1499,
+    "windows_per_stratum": 3,
+    "window_sizes": [
+      63,
+      126,
+      252,
+      504
+    ],
+    "block_sizes": [
+      5,
+      10,
+      20
+    ],
+    "margin": 0.001,
+    "family_alpha": 0.05,
+    "cross_contrast_correlation": 0.6,
+    "true_effects": {
+      "superiority": -0.002,
+      "superiority_boundary": -0.001,
+      "equivalence": 0.0
+    },
+    "profiles": {
+      "low_iid": {
+        "sd": [
+          0.003,
+          0.003
+        ],
+        "rho": [
+          0.0,
+          0.0
+        ]
+      },
+      "reference_iid": {
+        "sd": [
+          0.005,
+          0.005
+        ],
+        "rho": [
+          0.0,
+          0.0
+        ]
+      },
+      "moderate_dependence": {
+        "sd": [
+          0.005,
+          0.005
+        ],
+        "rho": [
+          0.3,
+          0.3
+        ]
+      },
+      "high_dependence": {
+        "sd": [
+          0.005,
+          0.005
+        ],
+        "rho": [
+          0.6,
+          0.6
+        ]
+      },
+      "heterogeneous": {
+        "sd": [
+          0.003,
+          0.008
+        ],
+        "rho": [
+          0.2,
+          0.6
+        ],
+        "stratum_offset": [
+          0.00075,
+          -0.00075
+        ],
+        "window_offset": [
+          -0.0005,
+          0.0,
+          0.0005
+        ]
+      },
+      "high_variance_iid": {
+        "sd": [
+          0.01,
+          0.01
+        ],
+        "rho": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "simulation_only": "artificial_paired_loss_differences",
+  "observations_or_model_fits": false,
+  "sha256": {
+    "power_results.csv": "966c2e19c5d336eec39e5d975eba27fe26ebc5d6436e9c949c51b327b93cb770",
+    "power_effective_requirements.csv": "a3283b0ae8a2951f40e481890674676c675ea7460745b17de3fdabcdb288effe"
+  },
+  "numpy_version": "2.5.5",
+  "pandas_version": "2.3.3"
+}

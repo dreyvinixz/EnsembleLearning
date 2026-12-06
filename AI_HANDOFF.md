@@ -605,3 +605,32 @@ reserved datasets, prediction arrays or metrics tables opened in D02. No
 experiments, model fits or algorithm changes. External datasets were only
 reviewed via public documentation. All earlier research outputs are
 unchanged. No next stage or main merge.
+
+## TASK E00 — Experimental feasibility and synthetic research preparation
+
+E00 starts directly at D02 `c422f1836fc7c4fd43f85d35835eb6b4421f7f3c`.
+The eight documents and simulated-loss tables are in
+`reports/dame-e00-experimental-feasibility/`. EXR USD/JPY/GBP keys were
+verified through SDMX serieskeysonly with no observation elements. UCI
+metadata, calendars and reuse terms were checked without downloading values.
+Both confirmatory strata remain blocked by unverified historical availability
+and independent custody. B0 remains NOT_EVALUATED and advisor approval
+is pending.
+
+The synthetic generator separates current forecast inputs from latent truth,
+and uses shared random streams for fixed-envelope observability, redundancy,
+quality and signal inversion interventions. Only unit-test fixtures were
+generated. No fit or trajectory experiment matrix was run. Tests verify
+the Brier/projection identities, known-channel gain and the distinction
+between independent and persistent hidden regimes. The future C03-penalized
+constant softmax is specified separately from the C01 simplex.
+
+The frozen artificial loss simulation used 512 replications, 1,499 bootstrap
+draws and three noncircular block sizes. Two runs reproduced all outputs.
+At 189 raw days per stratum in the reference IID case, ten-day blocks gave
+88.1% joint coverage and 83.2% joint equivalence power. Strong dependence
+reduced equivalence power to 3.7% at the same raw size. The proposed 0.001
+margin and 378 effective days were retained, while the interval method
+requires further coverage calibration before opening. Full local suite:
+210 passed (79 warnings), active Ruff passed. No real training, reserved data
+or metrics access, new confirmatory experiments, subsequent stage or merge.
