@@ -1,0 +1,29 @@
+{
+  "seed": 2037,
+  "replications": 512,
+  "bootstrap_replicates": 1499,
+  "windows_per_stratum": 3,
+  "window_sizes": [63, 126, 252, 504],
+  "block_sizes": [5, 10, 20],
+  "margin": 0.001,
+  "family_alpha": 0.05,
+  "cross_contrast_correlation": 0.6,
+  "true_effects": {
+    "superiority": -0.002,
+    "superiority_boundary": -0.001,
+    "equivalence": 0.0
+  },
+  "profiles": {
+    "low_iid": {"sd": [0.003, 0.003], "rho": [0.0, 0.0]},
+    "reference_iid": {"sd": [0.005, 0.005], "rho": [0.0, 0.0]},
+    "moderate_dependence": {"sd": [0.005, 0.005], "rho": [0.3, 0.3]},
+    "high_dependence": {"sd": [0.005, 0.005], "rho": [0.6, 0.6]},
+    "heterogeneous": {
+      "sd": [0.003, 0.008],
+      "rho": [0.2, 0.6],
+      "stratum_offset": [0.00075, -0.00075],
+      "window_offset": [-0.0005, 0.0, 0.0005]
+    },
+    "high_variance_iid": {"sd": [0.01, 0.01], "rho": [0.0, 0.0]}
+  }
+}
