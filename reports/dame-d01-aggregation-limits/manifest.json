@@ -1,0 +1,237 @@
+{
+  "base_commit": "6689d76b4e65f52440cd4cf8f6e9d74805ea756b",
+  "local_protocol_commit": "3ac30649a4451a60921fc5ee5e1895db0034380c",
+  "protocol_sha256": "bb572661d1748562aac008d46718dba4518d508615cdcd56d234d6b3a1fe934b",
+  "source_sha256": {
+    "run_dame_d01.py": "b63978611b1edde852e79ee0a2783cc9902963a6d98d0660c5d6e88fcd6f77ec",
+    "dame_d01_diagnostics.py": "b98581101203a33e0adaec5af43ff4295a4361e86c716eff89fcb8822c792118"
+  },
+  "a04_sha256": {
+    "anchors.parquet": "32f871ba2daa1d34a2414f29b94b9015e98c60dfff9944a6e51971a200cb7392",
+    "P.npy": "a4936e748e0abb5236b548dcd7956f634819937a632618a91fc24b47ca63a13e",
+    "P_avg.npy": "8f2c36d508b7e7e4fe9b0b853deacb54133a38c0c07efd27e48cd222ae03d6d9",
+    "P_group.npy": "6dda6f9127d79e7f3c7588d8e06b17bdce63c061d4bb20c8f53957b00a5570cb",
+    "y_true.npy": "36780c76b565457ed69caba97211fe2e5a1f5a3b46d1e00dd63170367d110abd"
+  },
+  "frozen_report_sha256": {
+    "dame-c02-stacking-bagging/manifest.json": "a77b59405dca82641e170a25501522eeec6de792515400175487f3dbdd30e473",
+    "dame-c02-stacking-bagging/calibration.png": "356ccb655ac6a84de6fee402f25938f77f96c8848b5013f0814e59ee768fdf77",
+    "dame-c02-stacking-bagging/comparison.csv": "f7134e27b9266efd5b9a8818eea60225f7170912a85af1e10d967346e03f8381",
+    "dame-c02-stacking-bagging/paired_max_t.csv": "51c1df5c22c10f3c89646679b8f36bf6b19c903727fb53fc992fe9a10da1a476",
+    "dame-c02-stacking-bagging/performance.png": "c1cffe8cebbe6a9aee0235e4d9f9fbffc816ea0cd1157152e4f7b13c4a454844",
+    "dame-c02-stacking-bagging/reliability.csv": "97845222d2136d272a7662f9791765a814f1c24deed3561da251515f097cdb3f",
+    "dame-c02-stacking-bagging/replica_variability.csv": "42e438ed0dcf42bea661563d747e6e6f4b87e10c857b510f5164c89d19accc2e",
+    "dame-c02-stacking-bagging/stacking_coefficients.csv": "ab44e965005de6546a0d81043d120b6acd721ee90da8beef55a8b8bdb832ff6c",
+    "dame-c03-eight-expert-gating/manifest.json": "78c678f2124bbadd547f3b26741cff7eeae952054a04dc849118c7c8a3dd9224",
+    "dame-c03-eight-expert-gating/calibration.png": "23f7b413c106b780e3af6c3a394e4cce31b978d665d18ae9f1bab0d1e6ce22d7",
+    "dame-c03-eight-expert-gating/comparison.csv": "59590be71725c08e333216dccfc7d7191699b18f96751b7f254a31d4cc50e709",
+    "dame-c03-eight-expert-gating/expert_weights.csv": "06ff03846f267615dbc447df0a8dacb50037231d986a5db5e07a78423c3063f9",
+    "dame-c03-eight-expert-gating/fits.csv": "5003a6b97fd954fcbb92be23566b6647d88612e37f4adc22d429de089bbd1c3c",
+    "dame-c03-eight-expert-gating/paired_intervals.csv": "b10747d12732d5444209328df2561d726914d82d763c6d3d18f5e9045656e2e9",
+    "dame-c03-eight-expert-gating/performance.png": "74a4d620105accf3b2525acecdbe556400ca8c18ec35c0685b596c206f99c8ea",
+    "dame-c03-eight-expert-gating/reliability.csv": "b80d0df288a891b5cfaa3c784d61acc182aeb4de168c67d53f4e48e718dd46ca",
+    "dame-c03-eight-expert-gating/selection.csv": "8d6ff8ae970602b86b3fbd4970e1e43d32ae6469e482a266879377aaed1778a6",
+    "dame-c03-eight-expert-gating/session_weights.csv": "9c0c213667fd7017513a2bd1d8cff2ad0deab9a89d125fc54308a5093a9d7815",
+    "dame-c03-eight-expert-gating/weight_summary.csv": "b92d1a1e18fbb2260526d7c2074f6d254e512d4641be02252b3cf345dad48096",
+    "dame-c03-eight-expert-gating/weights.png": "053c2bbac9cc1a6964cdcc82c194ccbc61178e44877eb22b9465ce352bcddebd",
+    "dame-b01-complementarity/REPORT.md": "550ffe0d1f8478af679a8312334963e04babd1a32ef174c8538c9626d4dee9d4",
+    "dame-b02-structured-disagreement/REPORT.md": "e58223f9c68c09e9b0449b56dd309817d27042f39591da506fcbbe1e8bec2160",
+    "dame-b03-linear/REPORT.md": "bc8d9b4314c7f1d0ae8de4a208d1ee8ebcab8978d04d23538b67863a447f7584",
+    "dame-b04-shared/REPORT.md": "9daff8a8f9776742377e481a634bf0b545a6b14a98ed1127ba68a1e0103c0b49",
+    "dame-b05-verification/REPORT.md": "8163179f8557daf790e3687e396194c00bf9ee119882e01bc41b1a31cf1ce8ce",
+    "dame-c01-static-aggregation/REPORT.md": "3f27fec7eb7d369008700bd0367b5f8c6e8181f1ac45631de7ee09d8840c6143",
+    "dame-c02-stacking-bagging/REPORT.md": "71a94d5d76a825f8f9f60cf613fc1503a20d4a011c2ecf59ee30ae2958c569fb",
+    "dame-c03-eight-expert-gating/REPORT.md": "540b6ffd9f82e1d5ed46a3fb0a6ff356ba1bd219c3706473e9db24f6d559cce4"
+  },
+  "frozen_private_sha256": {
+    "dame-c02-stacking-bagging/predictions.parquet": "64797b4e0a7ba274c842cea5de818dfefe9d1d9a54d59df24be69a6185942923",
+    "dame-c03-eight-expert-gating/predictions.parquet": "2e395b7e2143e507ebbb19e10247d3202dc024493eef9c2e07f242be88432ee3",
+    "dame-c03-eight-expert-gating/fits.json": "a78521e361c19fa34160ffdb8053e8ddf1759d7b999d44a4c32b92258e6a32ca"
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.1",
+    "pyarrow": "23.0.1",
+    "matplotlib": "3.11.2"
+  },
+  "evaluation_anchors_per_horizon": 19120,
+  "evaluation_sessions": 42,
+  "temporal_audit": [
+    {
+      "fold": "fold02",
+      "n_train": 7858,
+      "n_evaluation": 10091,
+      "n_train_sessions": 17,
+      "n_evaluation_sessions": 22,
+      "cutoff_utc": "2026-03-02T13:00:00+00:00",
+      "latest_release_utc": "2026-02-27T21:02:00+00:00",
+      "eligibility_margin_seconds": 230280.0,
+      "inner": [
+        {
+          "n_train": 3552,
+          "n_evaluation": 1442,
+          "n_train_sessions": 8,
+          "n_evaluation_sessions": 3,
+          "cutoff_utc": "2026-02-12T13:00:00+00:00",
+          "latest_release_utc": "2026-02-11T21:02:00+00:00",
+          "eligibility_margin_seconds": 57480.0
+        },
+        {
+          "n_train": 4994,
+          "n_evaluation": 1436,
+          "n_train_sessions": 11,
+          "n_evaluation_sessions": 3,
+          "cutoff_utc": "2026-02-20T13:00:00+00:00",
+          "latest_release_utc": "2026-02-19T21:02:00+00:00",
+          "eligibility_margin_seconds": 57480.0
+        },
+        {
+          "n_train": 6430,
+          "n_evaluation": 1428,
+          "n_train_sessions": 14,
+          "n_evaluation_sessions": 3,
+          "cutoff_utc": "2026-02-25T13:00:00+00:00",
+          "latest_release_utc": "2026-02-24T21:02:00+00:00",
+          "eligibility_margin_seconds": 57480.0
+        }
+      ]
+    },
+    {
+      "fold": "fold03",
+      "n_train": 17949,
+      "n_evaluation": 9029,
+      "n_train_sessions": 39,
+      "n_evaluation_sessions": 20,
+      "cutoff_utc": "2026-04-01T13:00:00+00:00",
+      "latest_release_utc": "2026-03-31T21:02:00+00:00",
+      "eligibility_margin_seconds": 57480.0,
+      "inner": [
+        {
+          "n_train": 8819,
+          "n_evaluation": 3334,
+          "n_train_sessions": 19,
+          "n_evaluation_sessions": 7,
+          "cutoff_utc": "2026-03-04T13:00:00+00:00",
+          "latest_release_utc": "2026-03-03T21:02:00+00:00",
+          "eligibility_margin_seconds": 57480.0
+        },
+        {
+          "n_train": 12153,
+          "n_evaluation": 3351,
+          "n_train_sessions": 26,
+          "n_evaluation_sessions": 7,
+          "cutoff_utc": "2026-03-13T13:00:00+00:00",
+          "latest_release_utc": "2026-03-12T21:02:00+00:00",
+          "eligibility_margin_seconds": 57480.0
+        },
+        {
+          "n_train": 15504,
+          "n_evaluation": 2445,
+          "n_train_sessions": 33,
+          "n_evaluation_sessions": 6,
+          "cutoff_utc": "2026-03-24T13:00:00+00:00",
+          "latest_release_utc": "2026-03-23T21:02:00+00:00",
+          "eligibility_margin_seconds": 57480.0
+        }
+      ]
+    }
+  ],
+  "variants": [
+    "seed_mean",
+    "42",
+    "43"
+  ],
+  "inference": {
+    "pairs": [
+      [
+        "dame_l",
+        "static_eight"
+      ],
+      [
+        "dame_s_full_raw_structured",
+        "static_eight"
+      ],
+      [
+        "LOCAL_RAW",
+        "static_eight"
+      ],
+      [
+        "FULL_RAW",
+        "static_eight"
+      ],
+      [
+        "LOCAL_STRUCTURED",
+        "static_eight"
+      ],
+      [
+        "FULL_STRUCTURED",
+        "static_eight"
+      ],
+      [
+        "FULL_RAW_STRUCTURED",
+        "static_eight"
+      ],
+      [
+        "LOCAL_STRUCTURED_MATCHED",
+        "static_eight"
+      ],
+      [
+        "FULL_STRUCTURED_MATCHED",
+        "static_eight"
+      ],
+      [
+        "LOCAL_STRUCTURED",
+        "LOCAL_RAW"
+      ],
+      [
+        "LOCAL_STRUCTURED_MATCHED",
+        "LOCAL_RAW"
+      ],
+      [
+        "FULL_STRUCTURED",
+        "FULL_RAW"
+      ],
+      [
+        "FULL_STRUCTURED_MATCHED",
+        "FULL_RAW"
+      ],
+      [
+        "FULL_RAW_STRUCTURED",
+        "FULL_RAW"
+      ]
+    ],
+    "block_sessions": [
+      1,
+      3,
+      5
+    ],
+    "iterations": 5000,
+    "seed": 42,
+    "point_estimates_per_family": 112
+  },
+  "model_fits_or_tuning_performed": false,
+  "may_or_june_accessed": false,
+  "legacy_loaded": false,
+  "b0_historical_availability": "NOT_EVALUATED",
+  "output_sha256": {
+    "brier_decomposition.csv": "399d7aa2def788f3222ec73d39745a6c1dde4796e09d6651f23d5f310bd60223",
+    "brier_decomposition.png": "ca5c78079173817f0236a88d873b330b7008e57921204b33831b721bd143bbc5",
+    "c03_diagnostics.csv": "8f83a30cd5d5d0366a3c58a80260a5849483445f26bec56aacb08fea0d08f983",
+    "diversity.csv": "cb3fac16a8e9aba0eafc0dd8312e1c9cd7159a0daf4e724b069e8acf2c0a8b26",
+    "diversity.png": "91a395588045221c5af3a842977ee053f34d4b41fbc34e9be1d6e24bfad6ea0e",
+    "expert_contribution.csv": "66dd458c5098dfabf2a9cd7ca51c1888826c5d1585d603b4d14680849944a016",
+    "historical_next.csv": "aebb0d432b81f55a501a795e6a9721303458ff7e81e677350271bbd6b75c04cd",
+    "horizon_seed_stability.csv": "2dadd622b49f4b7986fbf6b8e341f85b09f4236d59920a2d00f521e83ef8971f",
+    "oracles.csv": "ef363781c3f0134ea77a067671c3164ae3e2f619750d7167406699664d33dd77",
+    "rank_stability.csv": "c1f2610c6484444366901b996647925ffbb522ee881c8f301b323c0adcaba6ce",
+    "session_advantage.png": "88ce9c1d13fe2ff6ed1a3f0216b23714bace4f112f7eeabf51854e29c1dc8ea6",
+    "session_advantages.csv": "3ef0d5e3440bb6105002c5b43eefc84550929e2729ab69f7bd86603bf19e32da",
+    "session_rankings.csv": "976513e81605b7ccfe439432af692693cf79064e6eb75107c1995bf0b85ae47d",
+    "singular_spectra.csv": "d69ba7eeeb256af5f5c2d1a8842ad5a20a297caf211fb32615ad7cef4547fcbb",
+    "temporal_advantages.csv": "2decd004a4bcac7df8c5c0c7c74778006669a96464fabaa2b214d10516929cd7",
+    "temporal_inference.csv": "e99f8ed8f8a881b02876d4877ad0aca764a585fe5fb106f1623ff986637be578",
+    "temporal_intervals.png": "1065f0201ce47c031c7941198c6bd2cc11221538fd44d793e811d7cf628632db"
+  }
+}

@@ -1,90 +1,117 @@
-# D01 · Mathematical consolidation
+# Risco, oráculos e identificabilidade
 
-## Conditional risk
+## Risco condicional de Brier
 
-Let Y be binary, F the information available at the anchor, eta=Pr(Y=1|F),
-and p=(p_1,...,p_K) the F-measurable expert forecasts. For an F-measurable q,
+Seja `Y ∈ {0,1}` e seja `F` a informação disponível no instante da
+decisão. Defina `η = P(Y=1 | F)`. As probabilidades de oito especialistas
+`P = (p₁,…,p₈)`, o escore emitido `q` e quaisquer pesos causais são
+mensuráveis em `F`. O risco condicional é
 
-E[(Y-q)^2|F] = eta(1-eta) + (q-eta)^2.
+```text
+E[(q − Y)² | F] = η(1 − η) + (q − η)².
+```
 
-Proof: Y^2=Y, so expansion gives eta-2q eta+q^2; complete the square.
-The first term is irreducible for this particular information set, not
-necessarily for richer legitimately available information. The second is
-squared probability estimation error, not a causal decomposition.
+A derivação escreve `q − Y = (q − η) + (η − Y)`. O termo cruzado tem
+esperança condicional zero, pois `E[Y−η | F]=0`. O primeiro termo na
+expressão final é a variância condicional irredutível dada `F`. O segundo é
+o erro quadrático entre a probabilidade emitida e a verdadeira probabilidade
+condicional, que depende da informação escolhida. Integrar a expressão
+sobre `F` dá o risco esperado. Trata-se de uma propriedade do escore Brier,
+independentemente de a disponibilidade histórica de B0 ter sido verificada.
 
-For w>=0 and sum(w)=1, q=p^T w belongs to [l,u], with l=min(p), u=max(p).
-Every point of this interval is feasible by combining two extremal
-experts. If l=u, all convex weights give the same probability. Therefore
+## Ótimo convexo
 
-q* = clip(eta,l,u),
-R* = eta(1-eta) + distance(eta,[l,u])^2.
+Com `w ≥ 0` e `1ᵀw=1`, qualquer combinação `q = Pᵀw` pertence ao
+intervalo fechado `[ℓ,u] = [min pᵢ,max pᵢ]`. Para `ℓ<u`, todo ponto
+desse intervalo é obtido interpolando entre um especialista em cada
+extremo. Se `ℓ=u`, o intervalo é um ponto. Minimizar o termo quadrático
+do risco, para `η` conhecido, dá
 
-When l<u, extremal weights (u-q*)/(u-l) and (q*-l)/(u-l) attain q*.
-The result requires the unknown eta. An expanded envelope reduces
-restriction error only when it brings the projection closer to eta.
+```text
+q* = clip(η, ℓ, u)
+R* = η(1 − η) + (clip(η, ℓ, u) − η)².
+```
 
-## Distinct information sets
+Quando `η` pertence ao intervalo, o risco mínimo é a incerteza
+irredutível. Fora dele, a distância ao quadrado é o custo da restrição
+convexa. Para um `q` factível, o excesso de risco sobre `q*` é
+`(q−q*)² + 2(q−q*)(q*−η)`. A desigualdade de projeção assegura que o
+produto no segundo termo seja não negativo. A solução em probabilidade
+é única, inclusive quando há várias representações em pesos.
 
-| Comparator | Information | Meaning |
-|---|---|---|
-| Observation hindsight oracle | Realized Y per anchor | clip(Y,l,u); minimum realized convex loss |
-| Session hindsight expert oracle | All realized labels of session | Minimum session Brier among experts |
-| Session hindsight simplex optimum | All realized labels of session | Conceptual constant-session simplex optimum; no new fit in D01 |
-| Conditional theoretical optimum | Unknown eta given F | Projection of eta; not a deployable benchmark |
-| Historical best expert | Eligible historical labels | Expert selected before evaluation |
-| Learned static C01 | Eligible historical labels | Fixed vector per outer fold/horizon |
-| Causal adaptive gate | Historical fit and contemporaneous F | Anchor-dependent convex weights without future labels |
+## Seis referências distintas
 
-The two session oracles differ: the simplex contains all expert vertices.
-Neither is an estimate of prospectively attainable gain. In general
-E[min_q (Y-q)^2|F] <= min_q E[(Y-q)^2|F]; the minimizer on the left
-depends on realized Y. Interchanging expectation and minimization is
-invalid in general. The hindsight opportunity can be large even when
-eta is known exactly and no further conditional improvement is possible.
+| Referência | Informação e restrição |
+|---|---|
+| Oráculo de observação | Usa o rótulo realizado de cada âncora, minimizando a perda observada. Como Y é binário, a projeção de Y no envelope seleciona o extremo apropriado e coincide com a perda do melhor especialista naquela âncora. |
+| Oráculo de pregão | Usa todos os rótulos realizados de um pregão para escolher um único especialista fixo naquele pregão. Minimiza a soma de perdas entre os oito especialistas, preservando o peso por âncora. |
+| Ótimo condicional | Projeta a verdadeira probabilidade condicional η, desconhecida na prática, na faixa disponível no instante da decisão. Minimiza risco esperado. |
+| Melhor especialista histórico | Escolhe um especialista minimizando Brier no histórico OOF elegível e o aplica ao período seguinte. Empate usa a ordem canônica. |
+| Agregação estática | Estima um vetor simplex constante com Brier do histórico elegível para cada fold e horizonte. O vetor muda quando um novo histórico é elegível. |
+| Agregação adaptativa | Usa uma regra ajustada no histórico elegível para transformar as probabilidades disponíveis em cada âncora em pesos. A disponibilidade histórica real de B0 continua pendente. |
 
-## Weight identifiability
+Em cada observação, o rótulo realizado dá ao oráculo retrospectivo uma
+informação que uma regra prospectiva não possui. Em particular,
+`E[min_q L(Y,q) | F] ≤ min_q E[L(Y,q) | F]`. Portanto, a diferença
+entre o oráculo e as previsões congeladas é uma distância retrospectiva
+entre procedimentos com informação distinta. Ela não quantifica um ganho
+prospectivamente recuperável. O oráculo por pregão tem uma restrição mais
+forte e ainda usa resultados do próprio pregão.
 
-At one anchor, the equalities 1^T w=1 and p^T w=q impose at most two
-independent constraints. For nonconstant p and an interior solution the
-affine fiber has dimension K-2 (six for eight experts); boundary faces
-may reduce this dimension. If all expert forecasts coincide, the fiber
-is the entire simplex. Therefore identifying the aggregated probability
-does not identify the weights.
+## Identificabilidade dos pesos
 
-For a common weight across n anchors and an orthonormal contrast
-matrix H with H^T 1=0, write w-w'=Hv. Mean squared forecast change is
-v^T H^T P^T P H v/n. Small eigenvalues allow large changes in weights
-with little predictive change. Exact zero directions produce
-nonidentifiability where both solutions are simplex-feasible. Centered
-spectra diagnose variation, while uncentered tangent spectra diagnose
-the full predictive mapping. Full rank alone does not imply good
-conditioning or stable estimation.
+Em uma âncora com probabilidades distintas, as condições `1ᵀw=1` e
+`Pᵀw=q` são duas restrições lineares independentes. Para valores de q
+interiores, o conjunto factível pode conter uma seção do simplex com
+dimensão seis. Na fronteira, a dimensão depende da multiplicidade do
+extremo. Se todos os pᵢ coincidem, qualquer vetor do simplex produz o
+mesmo q.
 
-C03's zero-sum Helmert coordinates remove the common-shift invariance
-of logits, not the nonidentifiability of weights from a scalar mixture.
-With zero slopes, finite logits represent every strictly positive
-simplex vector via log(w)-mean(log(w)); boundary weights are limits.
-C01 directly minimizes Brier on the closed simplex. C03 adds
-(lambda/2)||A||^2+(0.0001/2)||b-b_ref||^2, with b_ref obtained after
-mixing historical simplex weights with 5% uniform mass. Consequently
-the regularized constant gate is not necessarily the exact C01 solution,
-even for interior weights. The softmax coefficient objective is
-nonconvex; gradient certification is numerical stationarity, not a
-global optimality certificate.
+Num conjunto de treino, para dois vetores estáticos w e v com soma um,
+a diferença vetorial de previsões é `M(w−v)`, com M a matriz âncora ×
+especialista. Se H é uma base ortonormal de contrastes de soma zero, então
+`w−v = Hδ`. A curvatura do Brier na coordenada de contraste é
+`2HᵀMᵀMH/n`. Núcleos de `MH` geram equivalência exata. Valores
+singulares pequenos permitem mudanças grandes em pesos para mudanças
+pequenas em probabilidades, se as perturbações permanecerem no simplex.
+A análise inclui o espectro não centrado de `MH` para essa geometria e
+o centrado para a variabilidade ao redor das médias das probabilidades.
+Rank completo do desenho afasta equivalência linear estática exata no
+treino, mas curvatura fraca ainda limita a leitura dos pesos individuais.
+A análise é associativa e não identifica a contribuição causal de um
+especialista.
 
-## Exact loss decomposition
+A parametrização C03 por sete coordenadas de Helmert remove a invariância
+dos logits que diferem por uma constante comum. Isso identifica as
+coordenadas dos logits para um vetor de pesos interior, embora representações
+redundantes e a projeção de oito pesos em uma probabilidade ainda limitem
+a interpretação. A solução simplex C01 pode usar exatamente peso zero.
+Um gate softmax de inclinações zero representa qualquer vetor de pesos
+estritamente positivos com intercepto finito. Pontos de fronteira
+surgem em limite. Além disso, a penalidade do intercepto C03 em direção
+à referência estática suavizada muda o problema mesmo com inclinações
+nulas. Portanto, o caso constante regularizado e o controle simplex
+exato têm objetivos e domínios distintos.
 
-Let s=p_static and d=p_DAME-s. Expanding (s-y+d)^2 gives
+A otimização direta de Brier sobre o simplex constante é convexa. O
+objetivo de Brier composto com softmax de logits lineares não é
+globalmente convexo em geral. Um gradiente pequeno certifica a
+estacionariedade numérica exigida. Diferenças de objetivo de treino
+entre inicializações evidenciam a sensibilidade da solução local.
 
-(p_DAME-y)^2-(s-y)^2 = 2(s-y)d + d^2.
+## Decomposição retrospectiva da diferença de perda
 
-The quadratic term has a **plus sign**; the minus sign in the requested
-draft identity is a typographical error. The cross term is -2(y-s)d.
-A negative mean cross term indicates realized alignment with the static
-residual; it must outweigh the nonnegative squared change cost for
-observed Brier improvement. The same identity holds under any common
-weighting (anchor, session, horizon macro). Conditionally on F, replace
-y by eta; if s=eta, the conditional risk change is exactly d^2.
-The retrospective cross term is not automatically a causal effect.
-The identity is not an MCC decomposition. Aggregate Brier differences
-cannot identify the two terms separately: paired probabilities are required.
+Para `d = p_adapt − p_static`,
+
+```text
+(p_adapt − y)² − (p_static − y)² = 2(p_static − y)d + d².
+```
+
+O sinal de `d²` é positivo. Na média, o termo cruzado é negativo quando
+a alteração tende a acompanhar o resíduo realizado `y − p_static`.
+Seu valor também depende das escalas de ambos. O custo quadrático é não
+negativo e mede a magnitude da alteração na previsão. A decomposição usa a
+previsão estática como referência e os resultados observados posteriormente.
+Ela não identifica um efeito causal. Condicionalmente a `F`, a esperança
+do termo cruzado é `2(p_static − η)d`, que depende da probabilidade
+condicional desconhecida.

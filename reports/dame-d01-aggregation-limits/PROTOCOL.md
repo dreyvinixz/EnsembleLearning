@@ -1,146 +1,87 @@
-# D01 · Adaptive aggregation limits — diagnostic protocol
+# D01 · Protocolo diagnóstico congelado
 
-Status: exploratory, read-only diagnostics of A01–C03, not a new model or
-selection exercise. Base: 6689d76b4e65f52440cd4cf8f6e9d74805ea756b. No merge/rebase, no new gate, fitting,
-hyperparameter search, or changes to any archived prediction or result.
-No May, June, legacy prediction, database or source specialist retraining.
-Historical B0 availability stays NOT_EVALUATED; temporal eligibility is
-conditional on the inherited simulated 18:02 local release.
+Base C03 `6689d76b4e65f52440cd4cf8f6e9d74805ea756b`. Esta consolidação é
+exploratória e reanalisa resultados já observados. Nenhum gate, especialista,
+hiperparâmetro, limiar ou partição pode ser ajustado. Preservar integralmente os
+artefatos e intervalos anteriores. Ler somente a partição OOF corrigida A04
+de fevereiro a abril e os painéis C02/C03 de março a abril. Verificar os
+manifestos, os hashes das entradas e as chaves completas de cada previsão.
+A disponibilidade histórica B0 segue `NOT_EVALUATED`. Maio e junho não
+participam. As análises de desempenho usam 19.120 âncoras por horizonte,
+10.091 em março e 9.029 em abril. Fevereiro é histórico descritivo para
+diversidade e sequência temporal.
 
-## Population and provenance
+## Diversidade e trajetória
 
-Use only A04 corrected oof_feb_apr, its pinned manifest and the archived
-C01–C03 prediction/fit files. Read B01–B05 reports and audit. Verify SHA-256
-of each consumed artifact against its predecessor manifest where available,
-and record pinned Git blob identity and SHA-256 for public documents.
-Fail closed on missing private files, hashes, axes, session dates or keys.
-Do not recursively read A04 partitions. Use exact anchor index, instrument,
-session, timestamp, fold, horizon, label and variant alignment. Three
-variants: seed_mean, 42, 43 (paired sensitivity, not independent replicates).
-February–April (26,978 anchors/horizon, 59 sessions) for diversity and
-temporal descriptions; March–April (19,120 anchors/horizon, 42 sessions:
-22 March/10,091 anchors, 20 April/9,029 anchors) for performance contrasts.
-Retain C02 common-source controls where individual DAME-L/S or C01
-predictions do not exist; label as frozen seed_mean reference, never
-pretend to be separately fitted. For seed-specific comparisons of C03,
-use the archived C02 static series, not the same-seed training static
-offset, except for the latter's explicitly labeled weight diagnostics.
-No rebuilding a historical static fit or selecting a new expert.
+Para 5/10/15m, folds 01/02/03 e março–abril agrupado, calcular separadamente
+média das seeds e seeds 42/43. Entre os oito especialistas, usar correlação
+de Pearson das probabilidades e resíduos y−p, covariância amostral de
+resíduos e discordância no limiar herdado 0,5. Identificar pares da mesma
+arquitetura (IL/MTL), arquiteturas distintas na mesma estratégia, e pares
+que mudam ambas. Para IL/MTL de grupo, formar as médias uniformes de
+arquiteturas. A decomposição de diversidade dos pares reporta também
+a vantagem retrospectiva média da escolha de menor perda contra o melhor
+especialista fixo do par.
 
-## Mathematical questions
+Publicar espectro da matriz centrada de probabilidades e do desenho restrito
+ao subespaço de pesos que somam zero, espectro por variância e rank efetivo
+entrópico em energia singular. Para a amplitude do envelope, reportar
+média e quantis 5/25/50/75/95. Por especialista, reportar Brier, melhor
+perda por âncora dividida entre empates exatos, frequência de vitória
+única, custo da remoção de um especialista no oráculo de envelope e mudança
+de Brier da média uniforme ao removê-lo. Esses dois últimos diagnósticos
+distinguem extensão do envelope retrospectivo e efeito no controle
+uniforme. Definir os oráculos por observação e pregão sobre o roster
+congelado, com empate determinístico pela ordem canônica. Também registrar
+o menor Brier com uma previsão por observação dentro do envelope e a
+melhor escolha retrospectiva de um único especialista por período.
 
-Derive conditional Brier risk, projection of the true conditional
-probability onto the expert envelope, retrospective observation and
-session oracles, and weight non-identifiability. Distinguish a hindsight
-session selector of the lowest session Brier expert from a hindsight
-session simplex optimum (the latter is conceptual only; do not fit it).
-Use the archived historical best expert C01 where available. Oracles use
-realized outcomes; no claim of prospective attainability. Correct the
-loss expansion: the squared adjustment has a **plus** sign.
+Para os 28 pares e o par de grupos, definir vantagem assinada como perda
+do segundo menos perda do primeiro. Agregar por pregão por média de
+âncoras. Publicar distribuição das diferenças de perda por âncora de cada
+período, médias por pregão, lag 1/2/3 de Pearson por mês e sequência completa
+(dias úteis observados), persistência de sinal excluindo empates e rankings
+de Brier por pregão. Comparar rankings adjacentes por Spearman e mudanças
+de líder, examinar a concordância entre horizontes e seeds nas séries
+pareadas por pregão e comparar os rankings do histórico elegível com o
+mês seguinte (fevereiro→março e fevereiro–março→abril). Estes rankings são
+diagnósticos e não selecionam modelos ou reescrevem previsões.
 
-## Descriptive diagnostics (no model selection)
+## Diferenças de Brier e C03
 
-For every A04 variant, horizon and February/March/April fold, plus pooled
-February–April and pooled March–April, compute Pearson probability and
-signed residual (y-p) correlations, error covariance (population),
-pairwise class disagreement at p>=0.5, individual Brier and MCC, centered
-predictive singular values, numerical rank (max(n,k)*eps*s_max) and
-entropy effective rank of normalized squared singular values. Also report
-simplex-tangent centered and uncentered spectra in the fixed 8-by-7
-Helmert basis and smallest/largest singular-value ratios. Undefined
-correlations and degenerate spectra are null, not zero. Report envelope
-width quantiles (0,.05,.25,.5,.75,.95,1), mean and SD. For realized
-minimum-loss frequencies, split exact ties equally and report tie rates.
-For IL/MTL group means, within architecture and across architecture
-pairs, report the same pairwise loss, covariance and disagreement
-diagnostics. Stratify pairs by architecture and IL/MTL relationship.
-Separate weak-expert dispersion descriptively via the fixed GRU/LSTM
-subset versus all eight (not a fitted ensemble or a new candidate).
-Report individual losses, winners and width in both sets; do not infer
-useful diversity from spread alone or choose subsets by held-out scores.
+A expansão exata é `ΔBrier = 2(p_static − y)(p_adapt − p_static) + (p_adapt − p_static)²`.
+O termo quadrático é somado. Um sinal de menos violaria a identidade
+já no caso p_static = y. Registrar erro máximo absoluto da reconstrução
+por âncora e as duas médias por horizonte, fold e variante, pool e macro.
+Usar C01 estática exata nos contrastes principais. DAME-L/S só dispõem de
+previsões adaptativas na média das seeds. DAME-8 tem as três variantes.
+Como controle de sensibilidade, comparar as seeds individuais dos gates
+C03 tanto à C01 congelada quanto à estática simplex da mesma seed já
+registrada nos checkpoints C03. Nunca refazer o ajuste. Usar as saídas
+primárias, e ler objetivos e diferenças das inicializações apenas para
+diagnóstico.
 
-Session mean Brier per expert and IL/MTL group and all signed pair
-differences, observation- and equal-session-weighted summaries; use
-fixed canonical tie order for rank and historical winner descriptions,
-average ranks for Spearman. Quantiles as above. Pearson and Spearman
-lag-1 session advantages (consecutive trading sessions, including month
-boundaries for pooled results); within-month and pooled results, lags
-1–5 reported together without selection. Report sign persistence with
-zeros separate, adjacent session rank correlations, monthly ranking
-correlations and top-expert changes, cross-horizon and cross-seed
-correlations on matched session keys. Compare February historical loss
-rank with March realized rank and February–March historical rank with
-April realized rank; report Spearman, top-choice match, and historical
-winner's subsequent regret vs realized best fixed expert as retrospective
-diagnostics only. Never alter archived predictions or use evaluation
-labels to refit. No inference of causality from associations.
+Preservar os ajustes selecionados C03. Consolidar a relação entre dimensão
+de entrada, rank, dimensão retida, parâmetros livres, graus de liberdade
+efetivos, lambda nas duas extremidades do grid, entropia, número efetivo,
+distância estática, dispersão intra/interpregão, gradiente e sensibilidade
+de objetivo, pesos e probabilidades às inicializações. Distinguir
+softmax constante com intercepto regularizado da solução simplex exata.
 
-## Brier decomposition
+## Sensibilidade à dependência entre pregões
 
-For DAME-L, DAME-S and all seven archived C03 gates vs frozen C01 static
-probability, compute per anchor d=p_DAME-p_static, cross=2(p_static-y)d
-and square=d²; assert loss difference equals cross+square within
-2e-15 absolute. Report anchor-weighted means by fold/horizon/variant,
-pooled horizons and equal-horizon macro, plus session summaries.
-Report sign of cross and magnitude of square, and optionally
-Pearson residual/adjustment association (undefined null). DAME-L/S
-are frozen common-source references for individual seed cells; do not
-invent seed-specific scores. Distinguish different gate intercepts,
-reference smoothing and slope effects; no causal attribution.
-
-## C03 archive diagnostics
-
-Read public fit, selection, weight and interval tables and private fits
-and predictions after hash verification. Preserve all selected models
-and original ICs. Summarize lambda frequency at both ends (including
-fold/seed/horizon), effective Gauss–Newton df (local proxy), dimensions,
-rank, parameter counts, distance to exact historical static vs distance
-to own evaluation-fold mean, weight entropy in nats, inverse Herfindahl,
-within/between-session variation and start objective/prediction differences.
-Use the C03 threshold mean L1 < 0.05 unchanged. Explain interior
-softmax recovery vs boundary limits, 5% uniform smoothing, fixed
-intercept penalty 0.0001, and nonconvexity; stationarity is not global
-optimality. Compare native and dimension-matched views without claiming
-functional or effective-capacity equivalence.
-
-## Inferential sensitivity (pre-specified)
-
-Keep C03 original stratified session max-T intervals (600 estimates)
-unchanged. Recompute on the **same** C03 primary 75 planned contrasts,
-MCC and Brier, three horizons and equal-horizon macro, jointly (600
-estimates). All resampling uses complete sessions, within March and
-April independently, paired across methods and horizons. Fixed 5000
-replicates, seed 42, one common set of draws per scheme. Schemes:
-(1) original IID stratified sessions (block length 1), a replay check;
-(2) noncircular moving contiguous session blocks of length 2;
-(3) noncircular moving contiguous session blocks of length 5.
-For each fold and replicate draw starts uniformly with replacement
-from 0..n-L; concatenate ceil(n/L) blocks, truncate to n sessions.
-No blocks cross fold boundaries, preserve every anchor for each selected
-session occurrence. Compute MCC via summed confusion counts (zero if
-denominator zero, as C02), Brier via summed squared losses and counts.
-Macro is equal mean of horizons per replicate. Center on observed
-contrast, divide by bootstrap SD, use empirical higher 95% quantile
-of maximum absolute standardized deviations across the entire family.
-Exactly zero SD contrasts get point intervals and flag. Report all
-schemes side by side, sign, endpoints, widths, and whether conclusions
-change; no favored method selected after results. The block bootstrap
-is a sensitivity analysis, not a definitive model of temporal
-dependence; edge weighting and truncation can affect estimates.
-Check replay against original code and report any numerical or algorithm
-differences, do not overwrite original. If private arrays missing,
-mark new intervals NOT_EXECUTED, not reconstructed from aggregate ICs.
-
-## Deliverables and audit
-
-THEORY.md, REPORT.md, RESUMO.md, HYPOTHESIS_MATRIX.md, DECISION.md,
-diagnostic tables, figures, source/output manifest and hashes. Record
-evidence favorable/unfavorable to each B01–C03 hypothesis, limitations
-and open questions. Separate archive-derived conclusions from new
-diagnostics. Decision is conditional on evidence, not an optimization.
-No equivalence claim from nonsignificance. B0 availability, external
-benchmarks, temporal diversity and independent validation remain
-unresolved. Test exact identity, alignment, blocked partitions, ties,
-rank, session-block resampling, reproducibility, preservation. Run
-full tests, active Ruff, remote CI; report what is actually verified.
-Do not start a subsequent stage.
+Usar a média das seeds e duas famílias de controle: cada um dos nove
+métodos DAME (L, S e sete gates C03) menos estático C01 e os cinco contrastes
+de representação da C03. Para cada combinação calcular Brier e MCC em
+5/10/15m e macro. A família D01 tem 112 estimativas simultâneas. Em separado,
+para cada tamanho de bloco fixo 1, 3 e 5, fazer 5.000 reamostragens circulares
+de blocos consecutivos de pregões, estratificadas dentro de março e abril.
+Sortear inícios com reposição uniformemente, completar o tamanho do fold
+e truncar apenas o último bloco. Usar a mesma reamostragem para todos os
+métodos e horizontes. Usar semente 42 e intervalos max-T centralizados de
+95% dentro de cada procedimento. Reportar todos os tamanhos, sem combinar
+intervalos ou escolher o mais favorável. Bloco 1 é a referência de
+independência entre pregões para a família D01. A circularidade aproxima a
+dependência de curto prazo e introduz uma junção artificial no fim de
+cada mês. Os ICs anteriores mantêm seus escopos originais. Nenhum teste de
+equivalência é planejado. Dois folds e 42 pregões limitam as conclusões.

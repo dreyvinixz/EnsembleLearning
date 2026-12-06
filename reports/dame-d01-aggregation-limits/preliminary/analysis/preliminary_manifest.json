@@ -1,0 +1,41 @@
+{
+  "archived_preliminary_protocol_sha256": "721a5f419bd589e62a234fb21063abc3397ebf10be184c45267055d3fd7416aa",
+  "source_sha256": "f2a104d2a1321a2c824efe6689127ae743232e110890b0112ab65032ce37947c",
+  "primary_manifest_sha256": "5cb1bb84de74eb9bf7faa06ad848abdce545bab1f632f4da45346ceabdfed8b7",
+  "a04_sha256": {
+    "anchors.parquet": "32f871ba2daa1d34a2414f29b94b9015e98c60dfff9944a6e51971a200cb7392",
+    "P.npy": "a4936e748e0abb5236b548dcd7956f634819937a632618a91fc24b47ca63a13e",
+    "P_avg.npy": "8f2c36d508b7e7e4fe9b0b853deacb54133a38c0c07efd27e48cd222ae03d6d9",
+    "P_group.npy": "6dda6f9127d79e7f3c7588d8e06b17bdce63c061d4bb20c8f53957b00a5570cb",
+    "y_true.npy": "36780c76b565457ed69caba97211fe2e5a1f5a3b46d1e00dd63170367d110abd"
+  },
+  "c02_manifest_sha256": "a77b59405dca82641e170a25501522eeec6de792515400175487f3dbdd30e473",
+  "c03_manifest_sha256": "78c678f2124bbadd547f3b26741cff7eeae952054a04dc849118c7c8a3dd9224",
+  "private_hashes": {
+    "dame-c02-stacking-bagging/predictions.parquet": "64797b4e0a7ba274c842cea5de818dfefe9d1d9a54d59df24be69a6185942923",
+    "dame-c03-eight-expert-gating/predictions.parquet": "2e395b7e2143e507ebbb19e10247d3202dc024493eef9c2e07f242be88432ee3"
+  },
+  "original_c03_interval_sha256": "b10747d12732d5444209328df2561d726914d82d763c6d3d18f5e9045656e2e9",
+  "original_c03_replay_max_error": 0.0,
+  "blocks": [
+    1,
+    2,
+    5
+  ],
+  "estimates_per_family": 600,
+  "max_t_quantile_method": "higher",
+  "iterations": 5000,
+  "seed": 42,
+  "output_sha256": {
+    "preliminary_temporal_inference.csv": "0fd26b990c474a58de2c68030048593c39ff825a7e088fa2e097c521b2f289b5",
+    "preliminary_all_months_pairs.csv": "fc4b6fcb9a98acc1f099b3515f2ac4f83aee578145d84e3868c1f16a0369d963",
+    "preliminary_all_months_spectra.csv": "4ddfe8c1b50cd06b8e5015a0aa51d949288bdb35fdbcc5c11f9f04bae51bfe57",
+    "preliminary_roster_diversity.csv": "d5387f11c04f1147a4c529015b7e79c16c6df9cd11e584f7e4707dd8082e0a18",
+    "preliminary_lags.csv": "4c97e1ecd01ad21a113f587453ab6b46c13d7a406dda6496611323926110a62c",
+    "preliminary_historical_regret.csv": "94d0c67ef8fd18233711b87eecba1637def0a86d7b2df11889de9f2d9e2682ff",
+    "preliminary_session_decomposition.csv": "a5c22a9ec544f823b14ec1fb1bd268f3b66d3122a4629c3be2fa974ddadaa3ec"
+  },
+  "b0_historical_availability": "NOT_EVALUATED",
+  "may_june_legacy_accessed": false,
+  "model_fits_or_tuning_performed": false
+}

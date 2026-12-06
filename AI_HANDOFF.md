@@ -557,3 +557,28 @@ fit checkpoints remain local in ignored `results/dame-c03-eight-expert-gating/`.
 Local suite: 189 passed, 79 warnings, with Ruff passing in the active scope.
 Historical B0 remains NOT_EVALUATED. May, June, specialists and prior result
 artifacts were preserved. No subsequent stage or main merge was performed.
+
+## TASK D01 — Adaptive aggregation limits and scientific consolidation
+
+D01 starts at C03 `6689d76b4e65f52440cd4cf8f6e9d74805ea756b`. The diagnostic
+protocol and stratified circular session blocks (1/3/5) were frozen before
+analysis. Verified A04 and C02/C03 input hashes, prior intervals and exact
+19,120-anchor alignment per horizon. No new model, fit or tuning. The exact
+Brier decomposition has a positive squared-change term, which accounted for
+about 97–98% of the DAME-L/S gap against eight-expert Static C01. The
+FULL_RAW DAME-8 Brier macro contrast to C01 was +0.000023 and all three
+D01 simultaneous intervals included zero. Diversity concentrated in few
+directions despite full numerical rank, with recurrent rank changes at the top.
+The manuscript decision is to center a limitations study with DAME as an
+exploratory family. Theory, evidence matrix, decision, tables and figures
+are in `reports/dame-d01-aggregation-limits/`. Reproduction matched
+diagnostic hashes. Local suite: 198 passed, 79 warnings, Ruff clean in
+the active scope. B0 remains NOT_EVALUATED. May, June and legacy remained
+unopened. Prior results and intervals were preserved. No merge or next stage.
+
+A concurrent remote preliminary protocol and notes were preserved verbatim in
+the D01 `preliminary/` subdirectory. Its 600 original C03 comparisons
+replayed exactly. The additional noncircular 1/2/5-session max-T analysis
+also found the FULL_RAW contrast inconclusive and retained the negative
+15m FULL_RAW_STRUCTURED versus FULL_RAW result. Both prespecified sensitivity
+families are reported. Publication retained the preliminary remote history.

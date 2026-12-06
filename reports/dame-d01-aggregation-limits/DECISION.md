@@ -1,29 +1,36 @@
-# D01 · Scientific decision (provisional)
+# Decisão científica e editorial
 
-Do not retain a claim of demonstrated DAME superiority as the main
-contribution. Keep DAME-L, DAME-S and DAME-8 as controlled case studies.
-A reformulated paper may investigate the gap between retrospective
-complementarity and prospectively learnable conditional advantage,
-emphasizing strong chronological static controls, effective complexity,
-redundancy, and negative findings. This is a candidate scientific direction,
-not evidence of novelty, universal impossibility, or ICML acceptance.
+## Recomendação para o artigo
 
-Static C01 already improves over uniform and DAME-L/S; all seven DAME-8
-gates show higher macro Brier point estimates than static, with simultaneous
-intervals including zero. Most gates are approximately static. Structured
-capacity-matched results point in opposite directions. Nonsignificance
-does not establish equivalence.
+Reformular a contribuição principal como um **estudo dos limites da
+agregação adaptativa com especialistas temporalmente redundantes**. Manter
+DAME-L, DAME-S e DAME-8 como métodos exploratórios comparados com controles
+fortes. A contribuição defensável combina avaliação temporal pareada,
+distinção formal entre oráculos e risco condicional, e evidência de que
+um envelope retrospectivo largo pode coexistir com ganhos OOF incertos.
 
-| Pending evidence | Why it matters | Status |
-|---|---|---|
-| Historical B0 construction intervals and release timestamps | Causal information and purge validity | NOT_EVALUATED |
-| Private D01 diversity, loss decomposition, spectra | Empirical mechanism evidence | NOT_EXECUTED |
-| Temporal stability and block resampling | Dependence and changing expert rankings | NOT_EXECUTED |
-| Broader temporal regimes and external benchmarks | External validity | OPEN |
-| Independent replication under frozen protocol | Beyond the same archives | OPEN |
-| Literature positioning | Establish distinctive contribution | OPEN |
-| May validation / June final holdout | Reserved / blocked; no authorization here | NOT_ACCESSED |
+O oráculo por âncora atinge Brier macro 0,092083. A escolha retrospectiva
+de um especialista por pregão atinge 0,162747. O simplex histórico alcança
+0,165459, próximo ao melhor especialista escolhido pelo histórico (0,165455).
+O melhor DAME-8 alcança 0,165482, com intervalos simultâneos incluindo zero
+para todos os comprimentos de bloco D01. A decomposição mostra que alterações
+de probabilidade podem custar mais que a compensação associada aos resíduos
+realizados. Esses contrastes pertencem à população de desenvolvimento.
 
-Do not tune or modify archived forecasts, select inference procedures by
-significance, or infer trading profitability or causal expert value.
-Decision is provisional pending private diagnostics and independent evidence.
+A evidência atual é insuficiente para uma submissão baseada na
+superioridade de um algoritmo DAME. Para um artigo sobre limites e avaliação,
+o material atual sustenta um estudo em domínio único. A validade mais geral
+depende de reprodução independente e contexto de benchmarks. A incerteza
+nos intervalos mantém abertas melhorias ou deteriorações pequenas.
+
+## Pendências de evidência
+
+| Área | Evidência existente | Pendência | Critério para sustentar uma afirmação futura |
+|---|---|---|---|
+| Disponibilidade histórica B0 | Cronologia sob liberação simulada às 18h02 | Identificar algoritmo e versões históricas de B0, intervalos completos e timestamps observados de liberação e revisão | Auditar o contrato de dados e a disponibilidade nos cortes de treino e inferência. Preservar NOT_EVALUATED até haver evidência. |
+| Diversidade temporal | 59 pregões descritivos e 42 pregões em dois folds de avaliação | Mais períodos independentes, regimes, ativos ou mercados | Congelar contrastes, janela de treino e unidade de inferência antes de avaliar estabilidade e heterogeneidade. |
+| Benchmarks externos | Controles internos congelados A01–C03, incluindo boosting, simplex e stacking | Comparação com métodos externos pertinentes após revisão de licenças, entradas e orçamento | Aplicar a mesma disponibilidade informacional, população, métricas e critérios pré-especificados. |
+| Validação independente | Maio reservado e junho bloqueado | Autorização separada e protocolo congelado para validação independente | Fixar família de comparações, efeito de interesse, regra de decisão e critérios de acesso antes de consultar resultados externos. |
+| Alegação de equivalência | ICs exploratórios de superioridade e diferenças pequenas | Margem científica, estimando e amostra adequados se a pergunta for equivalência | Definir antes da avaliação um desenho de equivalência e sua regra de decisão. |
+
+Esta decisão encerra a D01. [Matriz de evidências](HYPOTHESIS_MATRIX.md)
