@@ -77,3 +77,16 @@ retrospectiva e marginal. Chamar o gate aproximadamente estático dentro de
 uma célula quando a média de ||w − média(w)||₁ for menor que 0,05. Este limite
 operacional presume redistribuição média menor que 2,5 pontos percentuais de
 massa e é independente da distância ao controle C01.
+
+## Registro de correção numérica
+
+Antes de completar a primeira execução, o ajuste alternativo a partir de
+pesos uniformes atingiu o limite de iterações em coordenadas diretas. A
+implementação passou a pré-condicionar diagonalmente as coordenadas do
+otimizador por 1/√(penalidade + 0,01). Na segunda tentativa, a parada por
+redução relativa da função ocorreu com gradiente original 2,74×10⁻⁷, acima
+do certificado de 2×10⁻⁷. A tolerância relativa `ftol` foi reduzida de
+10⁻¹⁴ para 2,3×10⁻¹⁶. Mantiveram-se a função objetivo, os candidatos,
+a regra de seleção, as duas inicializações, o limite de 500 iterações
+e a exigência de convergência nas coordenadas originais. As tentativas
+interrompidas não produziram tabelas ou comparações de avaliação.
