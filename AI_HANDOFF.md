@@ -536,3 +536,24 @@ remain in the local ignored `results/dame-c02-stacking-bagging/`.
 Full local suite: 180 passed, 79 warnings. Ruff passed on src, tests and the
 new runner. The optional repository-wide scan retains 17 historical issues.
 No subsequent experiment or merge was performed.
+
+## TASK C03 — Controlled adaptive aggregation of eight experts
+
+C03 starts directly at C02 `a2c7e5084a9fabeae938f778127ef2319dab9da5`.
+The protocol preceded fitting. A recorded numerical correction used diagonal
+preconditioning and a tighter function tolerance after incomplete solver
+attempts, preserving the criterion in original coordinates and the statistical
+design. Seven identifiable softmax linear gates used the exact B02 views and
+two rank-matched controls. The 17 methods matched all 19,120 anchors per
+horizon and the C02 control metrics exactly. FULL_RAW was the best gate by
+pooled macro Brier (0.165482), versus 0.165459 for Static C01. The joint
+600-estimate max-T analysis found no macro Brier gain over C01, and neither
+matched structured view improved reliably over its raw reference.
+36/42 primary cells were approximately static at the prespecified L1 threshold.
+Initialization sensitivity remained in some individual-seed fits. Two complete
+runs reproduced all output hashes. Reports and aggregates are under
+`reports/dame-c03-eight-expert-gating/`. Private predictions with weights and
+fit checkpoints remain local in ignored `results/dame-c03-eight-expert-gating/`.
+Local suite: 189 passed, 79 warnings, with Ruff passing in the active scope.
+Historical B0 remains NOT_EVALUATED. May, June, specialists and prior result
+artifacts were preserved. No subsequent stage or main merge was performed.
