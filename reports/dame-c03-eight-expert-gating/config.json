@@ -1,0 +1,13 @@
+{
+  "slope_penalties": [0.003, 0.03, 0.3, 3.0],
+  "intercept_penalty": 0.0001,
+  "static_smoothing": 0.05,
+  "rank_rtol": 1e-10,
+  "matched_dimensions": {"LOCAL_STRUCTURED": 8, "FULL_STRUCTURED": 24},
+  "optimizer": {"maxiter": 500, "ftol": 1e-14, "gtol": 1e-8, "maxls": 40},
+  "max_gradient": 2e-7,
+  "convex_tolerance": 2e-15,
+  "approximately_static_mean_l1": 0.05,
+  "bootstrap_iterations": 5000,
+  "bootstrap_seed": 42
+}
