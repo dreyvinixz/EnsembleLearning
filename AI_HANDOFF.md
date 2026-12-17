@@ -634,3 +634,8 @@ margin and 378 effective days were retained, while the interval method
 requires further coverage calibration before opening. Full local suite:
 210 passed (79 warnings), active Ruff passed. No real training, reserved data
 or metrics access, new confirmatory experiments, subsequent stage or merge.
+
+
+## TASK T01 — target-oriented auxiliary-task ablation (2026-12-17)
+
+Branch research/dame-t01-target-auxiliary starts from E00 087ffcc. Implements explicit target/auxiliary supervision and target-only inner-validation CE checkpoint selection, preserving mean-loss legacy behavior and common all-label anchors. CLI flags and synthetic pairing/regression tests added. Protocol: docs/dame-t01-target-auxiliary.md. Real runs, gradient diagnostics, adaptive weighting and E01 remain pending; May operationally reserved, June blocked, B0 NOT_EVALUATED. No real datasets or earlier results accessed. Remote implementation tests still to be run on the G-Info Lab checkout.

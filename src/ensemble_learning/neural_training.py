@@ -21,6 +21,7 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset
 
 from ensemble_learning import HORIZONS
+from ensemble_learning.dame_target_tasks import resolve_target_runs, selection_loss
 from ensemble_learning.contracts import (
     latest_label_confirmation,
     validate_sequence_frame,
@@ -282,6 +283,7 @@ def _train_one_fold(
     compile_model: bool,
     allow_tf32: bool,
     refit_after_early_stopping: bool,
+    target_horizon: int | None = None,
 ):
     _seed(seed)
     model = _new_model(
@@ -372,9 +374,10 @@ def _train_one_fold(
             [result["loss"] for result in diagnostic_train.values()]
         ))
         epoch_seconds = time.perf_counter() - epoch_start
-        improved = mean_validation_loss < best_loss - 1e-8
+        checkpoint_loss = selection_loss(validation, target_horizon, mean_validation_loss)
+        improved = checkpoint_loss < best_loss - 1e-8
         if improved:
-            best_loss, best_epoch, stale_epochs = mean_validation_loss, epoch, 0
+            best_loss, best_epoch, stale_epochs = checkpoint_loss, epoch, 0
             best_state = {name: value.detach().cpu().clone()
                           for name, value in uncompiled_model.state_dict().items()}
             torch.save({
@@ -431,6 +434,8 @@ def _train_one_fold(
                 "generalization_gap_loss": result["loss"] - train_result["loss"],
                 "generalization_gap_ece": metric["ece_10_bins"] - train_metric["ece_10_bins"],
                 "learning_rate": optimizer.param_groups[0]["lr"],
+                "checkpoint_selection_horizon": target_horizon,
+                "checkpoint_selection_loss": checkpoint_loss,
                 "epoch_seconds": epoch_seconds, "best_epoch_so_far": best_epoch,
             })
         if stale_epochs >= patience:
@@ -561,6 +566,7 @@ def _train_one_fold(
         "fold": fold_name, "architecture": architecture, "strategy": strategy,
         "best_epoch": best_epoch, "epochs_run": epoch, "fit_seconds": elapsed,
         "best_inner_validation_loss": best_loss, "parameter_count": parameter_count,
+        "checkpoint_selection_horizon": target_horizon, "active_horizons": target_list,
         "refit_after_early_stopping": refit_after_early_stopping,
         "refit_epochs": best_epoch if refit_after_early_stopping else 0,
         "refit_fit_anchors": len(full_train_dataset) if refit_after_early_stopping else 0,
@@ -614,6 +620,8 @@ def run_neural_experiment(
     compile_model: bool = False,
     allow_tf32: bool = False,
     refit_after_early_stopping: bool = True,
+    target_horizon: int | None = None,
+    auxiliary_horizons: tuple[int, ...] = (),
 ) -> Path:
     """Train one neural architecture/strategy over the Stage 10 folds.
 
@@ -623,6 +631,7 @@ def run_neural_experiment(
     """
     if architecture not in NEURAL_ARCHITECTURES or strategy not in STRATEGIES:
         raise ValueError("Unknown architecture or learning strategy")
+    target_runs = resolve_target_runs(strategy, target_horizon, auxiliary_horizons)
     if min_observed != 48 or window_minutes != 60:
         raise ValueError("The current Stage 11 protocol fixes windows at 60 minutes and 48 candles")
     if epochs < 1 or patience < 1 or batch_size < 1 or hidden_size < 1:
@@ -672,7 +681,6 @@ def run_neural_experiment(
             torch.cuda.reset_peak_memory_stats(device)
         snapshot_sha256 = _sha256(Path(data_path))
         folds = walk_forward_folds(frame)
-        target_list = list(HORIZONS)
         predictions, histories, fits, coverage = [], [], [], []
 
         for fold in folds:
@@ -682,8 +690,8 @@ def run_neural_experiment(
             normalizer = _fit_normalizer(fit_context, columns)
             full_train_normalizer = _fit_normalizer(fold["train"], columns)
             prediction_normalizer = full_train_normalizer if refit_after_early_stopping else normalizer
-            target_runs = [[horizon] for horizon in HORIZONS] if strategy == "independent" else [target_list]
-            for run_targets in target_runs:
+            for configured_targets in target_runs:
+                run_targets = list(configured_targets)
                 output_targets = [f"y_{horizon}m" for horizon in run_targets]
                 fit_dataset, fit_windows = _build_dataset(
                     fit_context, columns=columns, anchor_targets=target_columns,
@@ -730,6 +738,7 @@ def run_neural_experiment(
                     precision=precision, num_workers=num_workers,
                     compile_model=compile_model, allow_tf32=allow_tf32,
                     refit_after_early_stopping=refit_after_early_stopping,
+                    target_horizon=target_horizon,
                 )
                 fit_manifest["fit_start"] = fit_windows.anchors.session_date.min()
                 fit_manifest["fit_end"] = fit_windows.anchors.session_date.max()
@@ -820,7 +829,11 @@ def run_neural_experiment(
             "feature_contract_id": contract.contract_id,
             "feature_contract_snapshot_sha256": contract.snapshot_sha256,
             "mask_channel": "1 if source candle observed in slot, otherwise 0",
-            "horizons": list(HORIZONS), "hidden_size": hidden_size,
+            "horizons": sorted({h for run in target_runs for h in run}), "hidden_size": hidden_size,
+            "target_horizon": target_horizon, "auxiliary_horizons": list(auxiliary_horizons),
+            "checkpoint_selection": (
+                "target_cross_entropy" if target_horizon is not None else "mean_cross_entropy"
+            ),
             "epochs": epochs, "early_stopping_patience": patience,
             "refit_after_early_stopping": refit_after_early_stopping,
             "internal_validation_fraction_by_session": validation_fraction,
@@ -860,6 +873,8 @@ def run_neural_experiment(
             },
             "feature_columns": columns, "feature_columns_are_causal": True,
             "target_columns_used_as_features": False,
+            "target_horizon": target_horizon, "auxiliary_horizons": list(auxiliary_horizons),
+            "checkpoint_selection": config["checkpoint_selection"],
             "folds": fits, "duration_seconds": time.perf_counter() - started,
             "test_june_accessed": False,
             "label_release_assumption": "Conservative simulated post-session B0 availability; not historically observed.",

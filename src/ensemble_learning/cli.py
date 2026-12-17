@@ -89,6 +89,8 @@ def neural_walk_forward_main(argv: list[str] | None = None) -> int:
     parser.add_argument("--architecture", choices=("all", "mlp", "cnn1d", "lstm", "gru"),
                         default="all")
     parser.add_argument("--strategy", choices=("all", "independent", "mtl"), default="all")
+    parser.add_argument("--target-horizon", type=int, choices=(5, 10, 15))
+    parser.add_argument("--auxiliary-horizons", nargs="+", type=int, choices=(5, 10, 15), default=[])
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", default="cuda", help="cuda by default; also accepts cpu or auto")
     parser.add_argument("--results", type=Path, default=Path("results"))
@@ -121,6 +123,13 @@ def neural_walk_forward_main(argv: list[str] | None = None) -> int:
         run_neural_experiment,
     )
 
+    from ensemble_learning.dame_target_tasks import resolve_target_runs
+
+    if args.target_horizon is not None or args.auxiliary_horizons:
+        try:
+            resolve_target_runs(args.strategy, args.target_horizon, args.auxiliary_horizons)
+        except ValueError as exc:
+            parser.error(str(exc))
     frame = validate_sequence_frame(pd.read_csv(args.csv))
     architectures = NEURAL_ARCHITECTURES if args.architecture == "all" else (args.architecture,)
     strategies = STRATEGIES if args.strategy == "all" else (args.strategy,)
@@ -139,6 +148,8 @@ def neural_walk_forward_main(argv: list[str] | None = None) -> int:
                 num_workers=args.num_workers, compile_model=args.compile,
                 allow_tf32=args.allow_tf32,
                 refit_after_early_stopping=args.refit_after_early_stopping,
+                target_horizon=args.target_horizon,
+                auxiliary_horizons=tuple(args.auxiliary_horizons),
             )
             outputs.append(str(result))
     print("\n".join(outputs))

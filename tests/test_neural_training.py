@@ -316,3 +316,36 @@ def test_neural_runner_rejects_june_before_training(tmp_path):
             strategy="independent", data_path=__file__, results_root=tmp_path,
             epochs=1, patience=1,
         )
+
+
+def test_dame_target_ablation_pairs_identical_anchors(tmp_path):
+    raw = _neural_development_frame()
+    data_path = tmp_path / "development.csv"
+    raw.to_csv(data_path, index=False)
+    frame = validate_sequence_frame(pd.read_csv(data_path))
+    reference = None
+    keys = ["instrument", "session_date", "decision_time", "fold", "scale", "y_true"]
+    for strategy, aux in [
+        ("independent", ()), ("mtl", (10,)), ("mtl", (15,)), ("mtl", (10, 15)),
+    ]:
+        output = run_neural_experiment(
+            frame, architecture="gru", strategy=strategy, data_path=data_path,
+            results_root=tmp_path / "results", seed=42, device_name="cpu",
+            epochs=2, patience=1, batch_size=16, hidden_size=4,
+            target_horizon=5, auxiliary_horizons=aux,
+        )
+        pred = pd.read_parquet(output / "predictions.parquet")
+        assert set(pred.scale) == {f"{h}m" for h in (5, *aux)}
+        paired = pred.loc[pred.scale == "5m", keys].sort_values(keys).reset_index(drop=True)
+        if reference is None:
+            reference = paired
+        else:
+            pd.testing.assert_frame_equal(reference, paired)
+        summary = __import__("json").loads((output / "training_summary.json").read_text())
+        assert all(fit["checkpoint_selection_horizon"] == 5 for fit in summary["fold_fits"])
+        history = pd.read_csv(output / "training_history.csv")
+        primary = history.loc[
+            (history.phase == "inner_early_stopping") & (history.horizon.astype(str) == "5")
+        ]
+        assert not primary.empty
+        assert (primary.checkpoint_selection_loss - primary.validation_loss).abs().max() < 1e-10
