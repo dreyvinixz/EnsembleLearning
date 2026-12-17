@@ -24,15 +24,26 @@ heads receive no task loss. Report parameter counts and compute.
 Use paired Brier differences (MTL minus IL) as primary exploratory outcome,
 with MCC, log loss and F1 as supporting measures. Require identical keys and
 labels; estimate paired session-block uncertainty and account for nine
-contrasts across three targets. Prespecify seed set, block lengths, relevance
-margin, multiplicity method and exact snapshot hash before real runs.
+contrasts across three targets. The pilot reports descriptive paired contrasts only. Prespecify block lengths,
+relevance margin and multiplicity method before any inferential study.
 Negative Brier difference favors MTL; nonsignificance is not equivalence.
 
-June blocked; May observed historically and operationally reserved for this
-DAME phase. Existing trainer can generate development May outputs; **do not
-launch real-data runs until an OOF-only execution gate has been added and
-verified**, or an amended protocol explicitly authorizes May access.
-Historical B0 availability remains NOT_EVALUATED.
+Protocol clarification (research owner, 2026-12-17): preserve the original four
+expanding Walk-Forward folds. February-April OOF is the primary development
+comparison; May is separate external development validation, not a pristine
+confirmatory holdout and not used for epoch selection. June stays blocked. This
+amendment applies to T01, not the previous B01-D01 adaptive-gating protocol or
+D02/E00 confirmation gates. Historical B0 availability remains NOT_EVALUATED.
+
+Frozen initial B5 pilot: use the A04 F0-historical Jan-May snapshot, SHA-256
+f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff. Four GRU arms
+per seed, seeds 42 and 43 in separate runs, maximum 5 epochs, patience 2, hidden
+size 32, batch 256, FP32, AdamW learning rate 0.001 and weight decay 0.0001,
+refit enabled. These match the historical initial budget, not a convergence
+claim. Report OOF and May separately. Expected fold anchor counts per horizon
+7,858 / 10,091 / 9,029 / 8,121, total 35,099. All four arms must match keys and
+labels. Report descriptive Brier/MCC/log loss/F1 and differences; formal paired
+inference, additional budgets/seeds and other horizons remain later work.
 
 Next:
 - T02: shared-encoder gradient cosine/norms per active task, by fold/epoch;
@@ -46,3 +57,6 @@ Next:
 
 CLI synthetic example:
 `ensemble-neural-walk-forward --architecture gru --strategy mtl --target-horizon 5 --auxiliary-horizons 10 --csv FIXTURE.csv --results results/t01`.
+
+Run the frozen pilot (local ignored results, no raw data uploaded):
+`PYTHONPATH=src python scripts/run_dame_t01_b5.py --snapshot PATH --output results/dame-t01-b5-seed42 --seed 42`.

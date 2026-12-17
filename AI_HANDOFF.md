@@ -639,3 +639,8 @@ or metrics access, new confirmatory experiments, subsequent stage or merge.
 ## TASK T01 — target-oriented auxiliary-task ablation (2026-12-17)
 
 Branch research/dame-t01-target-auxiliary starts from E00 087ffcc. Implements explicit target/auxiliary supervision and target-only inner-validation CE checkpoint selection, preserving mean-loss legacy behavior and common all-label anchors. CLI flags and synthetic pairing/regression tests added. Protocol: docs/dame-t01-target-auxiliary.md. Real runs, gradient diagnostics, adaptive weighting and E01 remain pending; May operationally reserved, June blocked, B0 NOT_EVALUATED. No real datasets or earlier results accessed. G-Info Lab fetched the published branch at 695ac8a, clean and synchronized. Targeted synthetic tests passed: 12 passed, 16 deselected in 9.04 s, including GRU B5 four-arm exact anchor/label pairing, target CE selection, and June rejection. Full suite and GPU/real-data runs have not been executed.
+
+
+### T01 protocol clarification — 2026-12-17
+
+Research owner confirmed the original four-fold expanding walk-forward, including May as separate development validation, June reserved. This supersedes the earlier T01-specific May reservation note only. Frozen B5 pilot runner uses A04 F0 SHA, four GRU arms per seed (42/43), historical five-epoch/patience-two budget and exact per-fold anchor counts; descriptive paired comparisons are separate for OOF and May. No real results in this code commit. E00/D02 confirmation restrictions remain unchanged.
