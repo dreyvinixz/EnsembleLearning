@@ -784,11 +784,14 @@ the 120-configuration campaign were not rerun.
 
 ### T01 expanded campaign delivery
 
-Review branch: `research/dame-t01-robustness`. PR base:
+Review branch: `research/dame-t01-robustness`. PR #18. PR base:
 `research/dame-t02-gradient-diagnostic` at PR #17 checkpoint `b24b31c`.
 The delivery contains campaign source, protocol, documentation, and synthetic
 tests. Snapshots, benchmark logs, checkpoints, and predictions stay local.
 Use two workers with the pinned Jan–May F0 and a fresh output directory.
+The first remote CI exposed a PyTorch metadata lookup in the synthetic
+runner test. The fixture now supplies a synthetic version for PyTorch,
+allowing the project's CPU-only test job to exercise protocol freezing.
 
 ```bash
 PYTHONPATH=src python scripts/run_dame_t01_robustness.py \

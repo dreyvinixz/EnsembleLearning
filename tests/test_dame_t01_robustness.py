@@ -211,6 +211,11 @@ def test_external_phase_requires_frozen_budget(tmp_path, monkeypatch):
                                      vram_per_job_mib=2048, ram_per_job_mib=4096,
                                      resume=False, benchmark=True)
     monkeypatch.setattr(runner, "admission", lambda *a: "GPU-SYNTHETIC")
+    package_version = runner.importlib.metadata.version
+    monkeypatch.setattr(
+        runner.importlib.metadata, "version",
+        lambda package: "synthetic" if package == "torch" else package_version(package),
+    )
 
     from contextlib import nullcontext
 
