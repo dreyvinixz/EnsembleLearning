@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "experiment": "dame-t02-checkpoint-gradients-v1",
+  "scope": "T01 frozen roster, Jan-May, prior_session, GRU FP32",
+  "batch_sampling_seed": 2027,
+  "batches_per_state": 8,
+  "states": ["fit_initial", "fit_selected", "fit_last", "refit_initial", "refit_final"],
+  "benchmark": {"seed": 42, "target": 5, "folds": ["fold01", "fold04"], "jobs": [1, 2, 3]},
+  "gpu_poll_seconds": 0.25,
+  "association": "descriptive Spearman by period, contrast family and state"
+}

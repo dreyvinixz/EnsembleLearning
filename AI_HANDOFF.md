@@ -824,3 +824,43 @@ results/t01-robustness-v1-presentation/RELATORIO.md. These outputs remain
 local under the ignored results tree. No new training, benchmark, reserved
 holdout access, or changes to the protocol. Branch remains
 research/dame-t01-robustness; pre-existing AGENTS.md and .codex changes remain.
+
+### DAME T02.1 checkpoint gradients
+
+Branch research/dame-t02-checkpoint-gradients is based on T01 checkpoint
+619dba1 (PR #18). Implemented a read-only diagnostic of all 12 GRU arms,
+10 seeds and four folds, with five states and eight paired batches per state.
+The 2,400 state digests matched before and after autograd; no optimizer or
+parameter update. Checkpoint hashes, fixed T01 roster/budgets, both
+phase-specific preprocessing contracts, initialization and batch signatures
+were checked. Total 19,200 state-batches, 38,400 task rows and 24,000 pair
+rows. All nine transfer and three asymmetry contrasts reconcile to the T01
+analysis. Fold-level differences in epochs and updates versus IL accompany
+the associations. The hashed pilot logs (31,741 records, snapshot) remain
+separate from the prior_session checkpoint analysis.
+
+A frozen B5 benchmark (320 state-batches per configuration) took 11.37 s,
+10.22 s and 10.20 s for one, two and three workers, respectively. Outputs
+were numerically equivalent at rtol 1e-7 and atol 1e-10 with identical state
+and batch hashes. Two workers used 1,958 MiB peak device VRAM versus
+2,393 MiB with three and were selected for the full collection. Full
+collection took 139.15 s (137.98 state-batches/s), excluding prior integrity
+checks. GPU utilization was 39.8% mean and 62% sampled peak, device VRAM
+2,025 MiB peak, PyTorch CUDA allocation 142.20 MiB peak per process and RSS
+1,652 MiB peak per worker. Benchmark overlap was rechecked after collection.
+
+At the selected inner OOF state, B15 <- B5 had target/aux cosine 0.209 and
+delta Brier -0.003632, while B10 <- B15 had cosine 0.611 and delta Brier
++0.000597. Centered-rank association of cosine and delta Brier was +0.061
+in OOF and -0.135 in May. For the OOF B5/B15 asymmetry, the cosine gap was
+0.019 but the aux/target norm-ratio gap was 0.679. More alignment at a
+checkpoint did not consistently accompany better transfer. Results are
+exploratory, cover sampled endpoints rather than trajectories, and do not
+identify transfer mechanisms or the effects of changing weights. June and
+other architectures were untouched, HPO was outside scope.
+
+Reproduction: docs/dame-t02-checkpoint-gradients.md. Evidence stays local
+under results/t02-checkpoint-{benchmark,collection,report}-v1. Local
+results/t02-checkpoint-executed-runner.py preserves the exact collection
+source hash prior to an equivalent lint-only dict literal edit. Scientific
+report and output hashes are under results/t02-checkpoint-report-v1.

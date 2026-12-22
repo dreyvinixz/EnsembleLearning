@@ -280,12 +280,20 @@ def _batch_order_contract(windows, *, seed, batch_size, target_horizon):
     return digest.hexdigest()
 
 
+def _encoder_task_gradients(model, losses):
+    """Return detached encoder gradients without writing to parameter .grad."""
+    params = tuple(model.encoder.parameters())
+    return [
+        torch.cat([g.detach().reshape(-1) for g in torch.autograd.grad(loss, params, retain_graph=True)])
+        for loss in losses
+    ]
+
+
 def _log_task_gradients(model, losses, horizons, fold, arm, seed, phase, epoch, offset):
     path = os.environ.get("DAME_T02_GRAD_LOG")
     if not path or len(horizons) < 2:
         return
-    params = tuple(model.encoder.parameters())
-    gs = [torch.cat([g.detach().reshape(-1) for g in torch.autograd.grad(l, params, retain_graph=True)]) for l in losses]
+    gs = _encoder_task_gradients(model, losses)
     norms = [g.norm().item() for g in gs]
     with open(path, "a", encoding="utf-8") as f:
         for i in range(len(gs)):
