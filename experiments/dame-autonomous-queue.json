@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "campaign": "DAME-autonomous-research-v1",
+  "tasks": [
+    {
+      "id": "T02.2-longitudinal",
+      "depends_on": [
+        "T02.2-fidelity"
+      ],
+      "status": "COMPLETED",
+      "branch": "research/dame-t02-training-dynamics",
+      "gate": "exact T01 replay and T02.1 reconciliation",
+      "protocol": "experiments/dame-t02-training-dynamics.json",
+      "acceptance": [
+        "120 jobs across 12 arms and 10 seeds",
+        "480 folds exact to T01",
+        "T02.1 batch/task/pair reconciliation",
+        "no June or protocol changes"
+      ],
+      "artifacts": [
+        "results/t02-dynamics-full-v1",
+        "results/t02-dynamics-full-report-v5",
+        "results/t02-dynamics-full-v1/manifest.json",
+        "results/t02-dynamics-full-report-v5/manifest.json"
+      ],
+      "artifact_hashes": {
+        "results/t02-dynamics-full-v1/manifest.json": "83c0a283a82f71001c5ff48f5ece66e16b56b12cbfbf8d8a6b1ec34c379179b7",
+        "results/t02-dynamics-full-report-v5/manifest.json": "d3123b55a120da87829f8bcea64d4039711236f5eb599b6132fdfaa86679630c"
+      },
+      "log": "results/t02-dynamics-full-v1-launch-4workers.log",
+      "checkpoint": "Per-job atomic output and root identity manifest; resume verifies completed jobs",
+      "stop_conditions": [
+        "hash mismatch",
+        "pair mismatch",
+        "instrumentation divergence",
+        "hardware instability",
+        "insufficient storage"
+      ],
+      "attempts": 2,
+      "retries": 1
+    },
+    {
+      "id": "T02.2-fidelity",
+      "depends_on": [],
+      "status": "COMPLETED",
+      "branch": "research/dame-t02-training-dynamics",
+      "protocol": "experiments/dame-t02-training-dynamics.json",
+      "acceptance": [
+        "pilot replay exact to T01",
+        "T02.1 reconciliation",
+        "observer preserved state"
+      ],
+      "artifacts": [
+        "results/t02-dynamics-pilot-v1",
+        "results/t02-dynamics-pilot-v1/manifest.json"
+      ],
+      "artifact_hashes": {
+        "results/t02-dynamics-pilot-v1/manifest.json": "a9a67dcf93eb45164d4df29809e46b5809a33ea3b605f7d550aa7e8ccbf77754"
+      },
+      "log": "results/t02-dynamics-pilot-v1",
+      "checkpoint": "Pilot output identity manifest and per-arm integrity records",
+      "stop_conditions": [
+        "hash mismatch",
+        "instrumentation changes state",
+        "prediction divergence"
+      ],
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "id": "T02.3-transfer-analysis",
+      "depends_on": [
+        "T02.2-longitudinal"
+      ],
+      "status": "COMPLETED",
+      "branch": "research/dame-t02-training-dynamics",
+      "gate": "all 120 jobs validated; OOF and May separated",
+      "protocol": "docs/dame-t02-training-dynamics.md",
+      "acceptance": [
+        "nine directional contrasts and three asymmetries",
+        "seed-level summaries",
+        "OOF and May separated",
+        "no anchor IID inference"
+      ],
+      "artifacts": [
+        "results/t02-dynamics-full-report-v5",
+        "results/t02-dynamics-full-report-v5/manifest.json"
+      ],
+      "artifact_hashes": {
+        "results/t02-dynamics-full-report-v5/manifest.json": "d3123b55a120da87829f8bcea64d4039711236f5eb599b6132fdfaa86679630c"
+      },
+      "log": "results/t02-dynamics-full-report-v5/RELATORIO.md",
+      "checkpoint": "Hash-pinned T02.2 output manifest and report manifest",
+      "stop_conditions": [
+        "hash mismatch",
+        "missing contrast",
+        "failed seed coverage"
+      ],
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "id": "T03.0-method-protocol",
+      "depends_on": [
+        "T02.3-transfer-analysis"
+      ],
+      "status": "COMPLETED",
+      "branch": "research/dame-t03-method-protocol",
+      "gate": "literature and fixed synthetic tests reviewed",
+      "protocol": "docs/dame-t03-method-protocol.md",
+      "acceptance": [
+        "primary methods reviewed",
+        "synthetic identity tests pass",
+        "no real training with modified losses"
+      ],
+      "artifacts": [
+        "docs/dame-t03-method-protocol.md",
+        "scripts/dame_t03_synthetic.py",
+        "tests/test_dame_t03_synthetic.py",
+        "reports/dame-t03-method-protocol/validation.log"
+      ],
+      "artifact_hashes": {
+        "reports/dame-t03-method-protocol/validation.log": "c6b178bef6b56538c87607feb53e3a634fbe41288a95139bb0fb87f3fad1f32c",
+        "docs/dame-t03-method-protocol.md": "7b7627a24ec5d7b16321fbae945ab8ee266cc6258c858ada2ca64e246bcc4da6",
+        "scripts/dame_t03_synthetic.py": "058f18e2cfb482e36b82b8ac9c3c325ee61e6b81508eaf176f0fcac19fc7e61a",
+        "tests/test_dame_t03_synthetic.py": "be0fc37d12f59cf87819336122653099d8d963b3c85a83a6a0ecaff3ab231306"
+      },
+      "log": "reports/dame-t03-method-protocol/validation.log",
+      "checkpoint": "Git revision and fixed deterministic vector fixtures",
+      "stop_conditions": [
+        "method formula mismatch",
+        "test failure",
+        "real-data access"
+      ],
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "id": "E01-synthetic",
+      "depends_on": [
+        "T03.0-method-protocol"
+      ],
+      "status": "BLOCKED",
+      "branch": "research/dame-e01-synthetic",
+      "gate": "E00 calibration/reproducibility criteria pass",
+      "protocol": "experiments/dame-e01-synthetic.json",
+      "acceptance": [
+        "reproducible synthetic identities",
+        "coverage across 48 frozen cells",
+        "coverage acceptable before any confirmatory use"
+      ],
+      "artifacts": [
+        "results/dame-e01-synthetic-v1",
+        "results/dame-e01-synthetic-v1/manifest.json",
+        "results/dame-e01-synthetic-v1/E01.md"
+      ],
+      "artifact_hashes": {
+        "results/dame-e01-synthetic-v1/manifest.json": "c087d7ec2b8cd32bee9238d988909e736a5a72d970a8b371aa4475a237acda27",
+        "results/dame-e01-synthetic-v1/E01.md": "8542fa0c77c1da857ab6ba3c2c91d41a7804d896610a3624a5b6b8f81bf60729"
+      },
+      "log": "results/dame-e01-synthetic-v1/E01.md",
+      "checkpoint": "Fixed seed, design hash, generator hash and output manifest",
+      "stop_conditions": [
+        "coverage failure",
+        "identity failure",
+        "any locked-data access"
+      ],
+      "attempts": 1,
+      "retries": 0,
+      "block_reason": "Observed joint coverage 0.059-0.883 across 48 cells, below nominal 0.95; no interval method changed post hoc."
+    },
+    {
+      "id": "DAME-real-intervention",
+      "depends_on": [
+        "T02.3-transfer-analysis",
+        "T03.0-method-protocol",
+        "E01-synthetic"
+      ],
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "branch": null,
+      "gate": "human review of frozen real-intervention protocol and authorization",
+      "protocol": "docs/dame-t03-method-protocol.md; E01 coverage gate",
+      "acceptance": [
+        "human authorization",
+        "approved frozen intervention protocol",
+        "E01 coverage gate resolved"
+      ],
+      "artifacts": [],
+      "artifact_hashes": {},
+      "log": "reports/dame-real-intervention/review.log",
+      "checkpoint": "Queue state requires human review; no training invocation exists",
+      "stop_conditions": [
+        "no authorization",
+        "E01 coverage failure",
+        "June access"
+      ],
+      "attempts": 0,
+      "retries": 0
+    }
+  ],
+  "retry_limit": 2,
+  "events": [
+    {
+      "task": "T03.0-method-protocol",
+      "from": "PENDING",
+      "to": "RUNNING",
+      "at_utc": "2026-12-22T23:07:28.205088+00:00"
+    },
+    {
+      "task": "T03.0-method-protocol",
+      "from": "RUNNING",
+      "to": "COMPLETED",
+      "at_utc": "2026-12-22T23:07:28.230250+00:00"
+    },
+    {
+      "task": "E01-synthetic",
+      "from": "PENDING",
+      "to": "RUNNING",
+      "at_utc": "2026-12-22T23:07:32.432132+00:00"
+    },
+    {
+      "task": "E01-synthetic",
+      "from": "RUNNING",
+      "to": "BLOCKED",
+      "at_utc": "2026-12-22T23:07:32.486345+00:00"
+    }
+  ],
+  "workers": 4,
+  "data_policy": {
+    "june": "BLOCKED",
+    "may": "DEVELOPMENT_ONLY",
+    "historical_b0": "NOT_EVALUATED"
+  }
+}
