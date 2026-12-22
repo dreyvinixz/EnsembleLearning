@@ -864,3 +864,29 @@ under results/t02-checkpoint-{benchmark,collection,report}-v1. Local
 results/t02-checkpoint-executed-runner.py preserves the exact collection
 source hash prior to an equivalent lint-only dict literal edit. Scientific
 report and output hashes are under results/t02-checkpoint-report-v1.
+
+### DAME T02.2 longitudinal fidelity pilot
+
+Isolated branch research/dame-t02-training-dynamics based on T02.1 6d3af19.
+Implemented guarded optional epoch observations on the T02.1 fixed batches
+and pre/post observations of sampled original AdamW steps. No change to
+the loss, initialization, sampling, selection, precision or optimizer.
+The authorized pilot used two workers, seed 42, IL B15, B15 <- B5, IL B10
+and B10 <- B15 across the four T01 folds. Full campaign remains disabled.
+
+Exact replay against T01: 112 checkpoint payloads, fold metadata, loss
+histories except timings, prediction frames and final metrics. Probe
+optimizer, scaler and RNG tensors were exact. The pilot logged 2,704 fixed
+batch measurements and 1,147 sampled real steps. T02.1 reconciliation
+matched all 640 fixed state-batches, 960 task rows and 320 pair rows at
+rtol 1e-7 and atol 1e-10, with exact state and batch fingerprints. Resume
+validated and skipped all completed arms. Targeted pytest 38 passed and
+one skipped; Ruff and git diff --check passed.
+
+For seed 42 OOF inner fit, B15 <- B5 had lower longitudinal mean cosine
+than B10 <- B15 across all three folds and negative delta Brier in each.
+This is descriptive and does not determine incremental diagnostic value
+over the T02.1 checkpoint analysis. Benchmark omitted at user request.
+May remains development, June untouched, historical availability NOT_EVALUATED.
+See docs/dame-t02-training-dynamics.md and reports/dame-t02-training-dynamics/.
+Detailed evidence is local under results/t02-dynamics-{pilot,report}-v1.

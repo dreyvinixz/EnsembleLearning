@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "t02_checkpoint": "6d3af19c7953d3d62f6212009b0d10f5b305e8c2",
+  "seed": 42,
+  "pilot_arms": ["s42-b15-il", "s42-b15-5", "s42-b10-il", "s42-b10-15"],
+  "folds": ["fold01", "fold02", "fold03", "fold04"],
+  "pilot_step_stride": 32,
+  "fixed_batches": 8,
+  "numeric_reference": {"rtol": 1e-7, "atol": 1e-10},
+  "full_campaign_enabled": false
+}
