@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import pandas as pd
+import pytest
+
+pytest.importorskip("torch")
 
 from scripts.report_dame_t02_dynamics import write_transfer_analysis
 
