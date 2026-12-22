@@ -253,6 +253,22 @@ def _new_model(architecture, strategy, *, input_size, hidden_size, window_minute
     )
 
 
+def _log_task_gradients(model, losses, horizons, fold, arm, seed, phase, epoch, offset):
+    path = os.environ.get("DAME_T02_GRAD_LOG")
+    if not path or len(horizons) < 2:
+        return
+    params = tuple(model.encoder.parameters())
+    gs = [torch.cat([g.detach().reshape(-1) for g in torch.autograd.grad(l, params, retain_graph=True)]) for l in losses]
+    norms = [g.norm().item() for g in gs]
+    with open(path, "a", encoding="utf-8") as f:
+        for i in range(len(gs)):
+            for j in range(i+1, len(gs)):
+                denom = norms[i]*norms[j]
+                cosine = torch.dot(gs[i], gs[j]).item()/denom if denom else None
+                row = dict(fold=fold, arm=arm, seed=seed, phase=phase, epoch=epoch, offset=offset, h1=horizons[i], h2=horizons[j], norm1=norms[i], norm2=norms[j], cosine=cosine)
+                f.write(json.dumps(row)+chr(10))
+
+
 def _train_one_fold(
     *,
     architecture: str,
@@ -354,6 +370,7 @@ def _train_one_fold(
                         outputs[horizon].float(), truth, weight=weights[horizon]
                     ))
                 loss = torch.stack(task_losses).mean()
+            _log_task_gradients(model, task_losses, target_list, fold_name, experiment_id, seed, "fit", epoch, train_count)
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()
@@ -497,6 +514,7 @@ def _train_one_fold(
                             weight=refit_weights[horizon],
                         ))
                     loss = torch.stack(task_losses).mean()
+                _log_task_gradients(refit_model, task_losses, target_list, fold_name, experiment_id, seed, "refit", epoch_index, count)
                 refit_scaler.scale(loss).backward()
                 refit_scaler.step(refit_optimizer)
                 refit_scaler.update()
