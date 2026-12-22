@@ -797,3 +797,30 @@ allowing the project's CPU-only test job to exercise protocol freezing.
 PYTHONPATH=src python scripts/run_dame_t01_robustness.py \
   --snapshot "$SNAPSHOT" --jobs 2 --output results/t01-robustness-v1
 ```
+
+### T01 expanded GRU campaign consolidation
+
+The local three-worker campaign completed 120 probes and 120 final runs
+(exit 0). The versioned consolidator verified all artifact hashes, exact
+pairing, the frozen budgets and resume/refit metadata. Supplementary checks
+replayed target checkpoint selection from validation histories, checked
+480 probe optimizer step counters and verified internal and refit checkpoints.
+All 30 seed/target groups retained cap 20; two folds hit 20 with patience
+exhausted, and zero extended. There were 435,447 inner updates and 286,888
+refit updates. File-clock estimate is 39m47s and 3.02 configurations/min.
+Per-process peaks were 2,117 MiB RSS and 131.42 MiB CUDA allocated. Aggregate
+concurrent memory and continuous utilization were not captured.
+
+Primary OOF B15 <- B5 had delta Brier -0.003632, negative for 10/10 seeds.
+May B10 <- B5 had -0.001628, negative for 10/10 seeds. The signal depends on
+direction and period. Synthetic E00-inspired joint coverage (512 repetitions,
+1,499 draws, 48 cells) ranged from 5.9% to 88.3%; temporal intervals are
+exploratory. May remains development, and historical B0 availability remains
+NOT_EVALUATED.
+
+Versioned analysis outputs: results/t01-robustness-v1-report/.
+Scientific report, derived CSVs, figures, and reproduction code:
+results/t01-robustness-v1-presentation/RELATORIO.md. These outputs remain
+local under the ignored results tree. No new training, benchmark, reserved
+holdout access, or changes to the protocol. Branch remains
+research/dame-t01-robustness; pre-existing AGENTS.md and .codex changes remain.
