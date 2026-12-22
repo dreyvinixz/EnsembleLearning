@@ -674,3 +674,153 @@ Applied the supplied prior-session patch after `git apply --check`; checkout ini
 ### Auditoria temporal local sobre d3eb63e
 
 Ver reports/dame-t01-t02-consolidation/AUDITORIA-TEMPORAL.md. F0 jan–mai, 16/16 partições iguais. Disponibilidade histórica NOT_EVALUATED. Import neural adiado, Ruff corrigido, 62 testes passaram e quatro derivados idênticos em saída temporária sem torch. Sem treino, junho ou publicação. Próxima ação: auditar publicação B0 por sessão. Alterações locais para revisão.
+
+## T01 robustness campaign — local implementation
+
+Branch `research/dame-t01-robustness`, isolated worktree based on PR #17
+checkpoint `b24b31c`. See `docs/dame-t01-robustness.md` and the frozen
+`experiments/dame-t01-robustness.json`. 12 arms × 10 seeds (42–51) × four
+folds. Paired encoder/target-head initialization and seeded batch order,
+prior_session, and target CE checkpoint selection with refit. The internal
+20-epoch stage freezes the extension to 40 for all four arms in a seed/target
+group if any fold reaches the cap with patience remaining. Final execution
+resumes model, optimizer, scaler and RNG state; no OOF scoring during probe.
+
+Runner has dry run, isolated attempts, hash-verified resume and Linux GPU
+locking/admission. Default one worker; comparative 1/2-worker GPU benchmark
+requires training authorization. Consolidation rejects mismatched anchors,
+labels, seed/fold populations or pairing signatures. Nine primary contrasts
+and three directional asymmetries, daily Brier, anchor sensitivity and
+secondary metrics. Temporal simultaneous intervals condition on frozen seeds;
+seed variability is reported separately. Synthetic E00-inspired diagnostic
+(128 repetitions, 499 draws per cell, 48 cells) produced joint coverage from
+4.7% to 89.1%, below nominal. Treat the intervals as exploratory until
+calibrated. No training, June access, label changes, commit, push or merge.
+
+Verified: dry run emits exactly 120 unique experiment IDs (12 arms × 10 seeds).
+53 selected tests passed without optimizer updates or training, including an
+isolated probe/checkpoint continuation with synthetic scoring, strict pairing,
+campaign budget freeze and artifact tamper detection. Ruff and
+`git diff --check` passed. GPU continuation, throughput and memory still need
+an explicitly authorized benchmark on the target hardware.
+
+### T01 controlled RTX 5060 Ti benchmark — 2026-12-22
+
+Executed only the four B5 arms at seed 42 against the pinned Jan–May F0
+(SHA-256 `f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff`),
+with identical protocol in separate output roots. Both 1-worker and 2-worker
+runs completed all four internal probes and final/refit fits. Wall time was
+203.51 s (`--jobs 1`) versus 120.37 s (`--jobs 2`), a 1.69× throughput gain.
+GPU telemetry at 1 s resolution (including existing desktop/background GPU
+load): utilization average/max 34.2%/62% serial and 48.6%/91% parallel;
+total VRAM used peak 1,597 MiB and 1,961 MiB respectively. A repeated two-
+worker run measured process-tree peak 4,217 MiB RSS / 3,659 MiB PSS. The first
+runs' `/usr/bin/time` peak RSS was 2,158,168 KiB serial and 2,147,960 KiB
+parallel (largest individual process; not aggregate concurrent RSS).
+
+The four jobs selected the base 20-epoch budget; no fold hit the extension
+trigger (selection file records empty triggers). Probe checkpoints had 12–15
+epochs and patience exhausted; final manifests report those resumed epoch
+counts and target-selected best epochs/refit lengths. On GPU, serialized
+resume states were inspected and contain model, AdamW optimizer, scaler,
+DataLoader generator, CPU RNG and CUDA RNG. Initial encoder/target-head and
+batch-order signatures match across corresponding arms/runs. Since no probe
+triggered extension, extra optimizer steps after restoring a 20-to-40 budget
+were not exercised on GPU; extension decision and continuation remain covered
+by synthetic tests only.
+
+All 280,792 paired prediction rows across the four arms were exactly equal
+across serial and parallel outputs (including a second two-worker repeat):
+identical keys/labels, bit-identical probabilities, substantive metrics,
+epoch histories excluding timing fields, selected budgets and final checkpoint
+bytes. Runner integrity verification passed for every probe/final artifact in
+all three outputs. The only observed file differences were wall-clock and
+per-epoch duration fields. No correction to model logic was needed. Ruff and
+`git diff --check` passed. Targeted pytest reported 41 passed and two failures
+in pre-existing `test_neural_training.py` normalizer expectations: the fixture
+expects different inner/full normalizers, but both compute to the same values
+(`median/mean=100`, `scale=2`) in both refit modes. This path is outside the
+campaign runner and the campaign's model outputs remain identical; do not
+change normalizer behavior to resolve a fixture assertion without a separate
+investigation.
+
+Recommend `--jobs 2` on this host for the campaign: it reduced measured time
+40.8% with ample GPU memory and about 3.6 GiB peak PSS for the two-worker process
+tree. Linear scaling of the 120.37 s four-configuration benchmark gives about
+60 min for 120 target/auxiliary/seed configurations; allow roughly 60–75 min
+for fold and target variation. Any 40-epoch extension may add runtime. A
+third worker was not benchmarked. Benchmark outputs live only in the ignored
+local `results/t01-bench-*` directories; no complete campaign, June access,
+commit, push or merge occurred.
+
+### T01 benchmark follow-up
+
+Both normalizer regressions passed on an isolated archive of `b24b31c`.
+T01 had moved inner validation ahead of full training in dataset construction.
+The test records normalizers by call order, so it compared the inner
+normalizer with its expected reuse for validation. Restored the checkpoint's
+construction order for complete runs. Probe runs still build only fit and
+inner validation. Normalizer calculation, inputs, and inference policy are
+unchanged. Both original tests passed without edits.
+
+The opt-in synthetic CUDA test exercised one B5 arm and one fold on the RTX
+5060 Ti. Its controlled selection scores triggered 20-to-40 extension, while
+FP32 GRU gradients, fused AdamW updates, evaluation, and refit ran normally.
+The resumed fit took 40 new minibatch steps and reached 80 total. The 40-epoch
+uninterrupted reference matched its AdamW step counters and moments, CPU/CUDA
+RNG trace, continued losses, four checkpoint files, and prediction
+probabilities exactly. To reproduce from the project environment:
+
+```bash
+DAME_T01_CUDA_SMOKE=1 CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONPATH=src:. \
+  pytest -q tests/test_dame_t01_robustness.py -k cuda_extension
+```
+
+50 targeted tests passed (27 temporal audit fixture deprecation warnings),
+including the CUDA test. Ruff and `git diff --check` passed. Two workers are
+now the runner default and the documented campaign and resume setting. The
+benchmark evidence stays in its original output roots. The benchmark and
+the 120-configuration campaign were not rerun.
+
+### T01 expanded campaign delivery
+
+Review branch: `research/dame-t01-robustness`. PR #18. PR base:
+`research/dame-t02-gradient-diagnostic` at PR #17 checkpoint `b24b31c`.
+The delivery contains campaign source, protocol, documentation, and synthetic
+tests. Snapshots, benchmark logs, checkpoints, and predictions stay local.
+Use two workers with the pinned Jan–May F0 and a fresh output directory.
+The first remote CI exposed a PyTorch metadata lookup in the synthetic
+runner test. The fixture now supplies a synthetic version for PyTorch,
+allowing the project's CPU-only test job to exercise protocol freezing.
+
+```bash
+PYTHONPATH=src python scripts/run_dame_t01_robustness.py \
+  --snapshot "$SNAPSHOT" --jobs 2 --output results/t01-robustness-v1
+```
+
+### T01 expanded GRU campaign consolidation
+
+The local three-worker campaign completed 120 probes and 120 final runs
+(exit 0). The versioned consolidator verified all artifact hashes, exact
+pairing, the frozen budgets and resume/refit metadata. Supplementary checks
+replayed target checkpoint selection from validation histories, checked
+480 probe optimizer step counters and verified internal and refit checkpoints.
+All 30 seed/target groups retained cap 20; two folds hit 20 with patience
+exhausted, and zero extended. There were 435,447 inner updates and 286,888
+refit updates. File-clock estimate is 39m47s and 3.02 configurations/min.
+Per-process peaks were 2,117 MiB RSS and 131.42 MiB CUDA allocated. Aggregate
+concurrent memory and continuous utilization were not captured.
+
+Primary OOF B15 <- B5 had delta Brier -0.003632, negative for 10/10 seeds.
+May B10 <- B5 had -0.001628, negative for 10/10 seeds. The signal depends on
+direction and period. Synthetic E00-inspired joint coverage (512 repetitions,
+1,499 draws, 48 cells) ranged from 5.9% to 88.3%; temporal intervals are
+exploratory. May remains development, and historical B0 availability remains
+NOT_EVALUATED.
+
+Versioned analysis outputs: results/t01-robustness-v1-report/.
+Scientific report, derived CSVs, figures, and reproduction code:
+results/t01-robustness-v1-presentation/RELATORIO.md. These outputs remain
+local under the ignored results tree. No new training, benchmark, reserved
+holdout access, or changes to the protocol. Branch remains
+research/dame-t01-robustness; pre-existing AGENTS.md and .codex changes remain.
