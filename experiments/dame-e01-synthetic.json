@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "campaign": "DAME-E01-synthetic-v1",
+  "seed": 2037,
+  "coverage_repetitions": 512,
+  "bootstrap_draws": 1499,
+  "coverage_method": "frozen T01 moving-block simultaneous intervals; E00-style synthetic null",
+  "periods": ["feb_apr_oof", "may_dev"],
+  "scenarios": ["four variance/autocorrelation pairs from T01 protocol"],
+  "identity_sample_size": 100000,
+  "identity_absolute_tolerance": 0.001,
+  "confirmatory_data": false,
+  "june_accessed": false,
+  "real_training": false
+}
