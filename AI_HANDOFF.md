@@ -963,3 +963,20 @@ T03 `9eab261b6cbe8f6abbf89c98018c8443fd18c809`, and E01
 `3be70aa061ed8bc39b317a3d0756fa5a6bc61780`. All three PRs remain open and
 unmerged. The two-worker start/four-worker resume campaign detail above remains
 unchanged; no 2-vs-4 benchmark was run.
+
+### Final autonomous campaign audit · 2026-12-22
+
+See `reports/dame-autonomous-campaign/FINAL_REPORT.md` for the consolidated
+evidence, nine directional contrasts, three asymmetries, costs, E00/E01 gate,
+reproduction commands and pending human decision. Final local integrity pass
+rehashed 6,000 T02 arm files (522,674,549 bytes) with zero mismatches. The only
+campaign-source hash discrepancy is the post-start addition of CLI support for
+four workers; removing that option reproduces the exact recorded runner hash.
+The remote `AI_HANDOFF.md` blob was verified against the complete local file,
+not a truncated excerpt.
+
+The queue retains correct final states and artifact hashes, but historical T02
+state-transition timestamps were not captured; no timestamps were reconstructed.
+`TASK.md` remains the unrelated, older F1 task. T02.2/T02.3/T03.0 are complete;
+E01 remains blocked by its frozen coverage gate, and real intervention remains
+`REQUIRES_HUMAN_REVIEW`. No PR was merged.
