@@ -257,6 +257,29 @@ def _new_model(architecture, strategy, *, input_size, hidden_size, window_minute
     )
 
 
+def _paired_initialization(model, strategy, target_horizon, seed):
+    """Reset the target head from its own CPU RNG stream and attest initial weights."""
+    head = model.head if strategy == "independent" else model.heads[str(target_horizon)]
+    with torch.random.fork_rng(devices=[]):
+        torch.random.default_generator.manual_seed(seed + 100_000 + target_horizon)
+        head.reset_parameters()
+    digest = hashlib.sha256()
+    for module in (model.encoder, head):
+        for name, value in module.state_dict().items():
+            digest.update(name.encode())
+            digest.update(value.detach().cpu().numpy().tobytes())
+    return digest.hexdigest()
+
+
+def _batch_order_contract(windows, *, seed, batch_size, target_horizon):
+    """Attest the ordered population and inputs to the seeded DataLoader shuffle."""
+    keys = ["instrument", "session_date", "decision_time", f"y_{target_horizon}m"]
+    digest = hashlib.sha256(f"{seed}:{batch_size}:shuffle:drop_last=False".encode())
+    digest.update(windows.anchors[keys].to_csv(index=False).encode())
+    digest.update(windows.row_indices.tobytes())
+    return digest.hexdigest()
+
+
 def _log_task_gradients(model, losses, horizons, fold, arm, seed, phase, epoch, offset):
     path = os.environ.get("DAME_T02_GRAD_LOG")
     if not path or len(horizons) < 2:
@@ -304,12 +327,20 @@ def _train_one_fold(
     allow_tf32: bool,
     refit_after_early_stopping: bool,
     target_horizon: int | None = None,
+    paired_initialization: bool = False,
+    validation_only: bool = False,
+    resume_inner_dir: Path | None = None,
 ):
     _seed(seed)
     model = _new_model(
         architecture, strategy, input_size=input_size, hidden_size=hidden_size,
         window_minutes=window_minutes,
-    ).to(device)
+    )
+    initial_sha = (
+        _paired_initialization(model, strategy, target_horizon, seed)
+        if paired_initialization else None
+    )
+    model.to(device)
     model._ensemble_precision = precision
     uncompiled_model = model
     compile_seconds = 0.0
@@ -357,7 +388,38 @@ def _train_one_fold(
     best_state = None
     started = time.perf_counter()
 
-    for epoch in range(1, epochs + 1):
+    epoch = 0
+    if resume_inner_dir is not None:
+        probe_checkpoints = resume_inner_dir / "checkpoints"
+        checkpoint = torch.load(
+            probe_checkpoints / f"{checkpoint_base}_resume.pt", map_location="cpu", weights_only=True
+        )
+        if checkpoint["initial_weights_sha256"] != initial_sha:
+            raise ValueError("Probe initialization differs from the final run")
+        epoch = checkpoint["epoch"]
+        best_epoch, best_loss = checkpoint["best_epoch"], checkpoint["best_loss"]
+        stale_epochs = checkpoint["stale_epochs"]
+        if not 1 <= best_epoch <= epoch <= epochs or stale_epochs != epoch - best_epoch:
+            raise ValueError("Inconsistent inner continuation state")
+        source_best = probe_checkpoints / best_path.name
+        best_state = torch.load(source_best, map_location="cpu", weights_only=True)["state_dict"]
+        shutil.copyfile(source_best, best_path)
+        shutil.copyfile(probe_checkpoints / last_path.name, last_path)
+        uncompiled_model.load_state_dict(checkpoint["model"])
+        optimizer.load_state_dict(checkpoint["optimizer"])
+        scaler.load_state_dict(checkpoint["scaler"])
+        generator.set_state(checkpoint["batch_rng"])
+        torch.set_rng_state(checkpoint["cpu_rng"])
+        if device.type == "cuda":
+            torch.cuda.set_rng_state(checkpoint["cuda_rng"], device)
+        prior = pd.read_csv(resume_inner_dir / "training_history.csv")
+        history = prior.loc[prior.fold.eq(fold_name)].to_dict("records")
+    resumed_epochs = epoch
+
+    for next_epoch in range(epoch + 1, epochs + 1):
+        if stale_epochs >= patience:
+            break
+        epoch = next_epoch
         model.train()
         epoch_start = time.perf_counter()
         train_loss_sum, train_count = 0.0, 0
@@ -464,6 +526,20 @@ def _train_one_fold(
 
     if best_state is None:
         raise RuntimeError("Early stopping did not produce a best checkpoint")
+    if validation_only:
+        torch.save({
+            "epoch": epoch, "best_epoch": best_epoch, "best_loss": best_loss,
+            "stale_epochs": stale_epochs, "model": uncompiled_model.state_dict(),
+            "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(),
+            "batch_rng": generator.get_state(), "cpu_rng": torch.get_rng_state(),
+            "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
+            "initial_weights_sha256": initial_sha,
+        }, checkpoint_dir / f"{checkpoint_base}_resume.pt")
+        return {}, history, {
+            "fold": fold_name, "best_epoch": best_epoch, "epochs_run": epoch,
+            "best_inner_validation_loss": best_loss, "initial_weights_sha256": initial_sha,
+        }
+    refit_initial_sha = None
     refit_seconds = 0.0
     refit_best_path = checkpoint_dir / f"{checkpoint_base}_refit_best.pt"
     refit_last_path = checkpoint_dir / f"{checkpoint_base}_refit_last.pt"
@@ -475,7 +551,10 @@ def _train_one_fold(
         refit_model = _new_model(
             architecture, strategy, input_size=input_size,
             hidden_size=hidden_size, window_minutes=window_minutes,
-        ).to(device)
+        )
+        if paired_initialization:
+            refit_initial_sha = _paired_initialization(refit_model, strategy, target_horizon, seed)
+        refit_model.to(device)
         refit_model._ensemble_precision = precision
         refit_uncompiled_model = refit_model
         if compile_model:
@@ -587,6 +666,8 @@ def _train_one_fold(
     return predictions, history, {
         "fold": fold_name, "architecture": architecture, "strategy": strategy,
         "best_epoch": best_epoch, "epochs_run": epoch, "fit_seconds": elapsed,
+        "resumed_inner_epochs": resumed_epochs,
+        "initial_weights_sha256": initial_sha, "refit_initial_weights_sha256": refit_initial_sha,
         "best_inner_validation_loss": best_loss, "parameter_count": parameter_count,
         "checkpoint_selection_horizon": target_horizon, "active_horizons": target_list,
         "refit_after_early_stopping": refit_after_early_stopping,
@@ -645,6 +726,9 @@ def run_neural_experiment(
     target_horizon: int | None = None,
     auxiliary_horizons: tuple[int, ...] = (),
     label_availability_policy: str | None = None,
+    paired_initialization: bool = False,
+    validation_only: bool = False,
+    resume_inner_dir: Path | None = None,
 ) -> Path:
     """Train one neural architecture/strategy over the Stage 10 folds.
 
@@ -655,6 +739,12 @@ def run_neural_experiment(
     if architecture not in NEURAL_ARCHITECTURES or strategy not in STRATEGIES:
         raise ValueError("Unknown architecture or learning strategy")
     target_runs = resolve_target_runs(strategy, target_horizon, auxiliary_horizons)
+    if resume_inner_dir is not None and (
+        validation_only or not paired_initialization or compile_model or num_workers != 0
+    ):
+        raise ValueError("Inner continuation requires a paired final run without compile or loader workers")
+    if (paired_initialization or validation_only) and target_horizon is None:
+        raise ValueError("Campaign controls require an explicit target")
     if label_availability_policy is None:
         label_availability_policy = "prior_session" if target_horizon is not None else "snapshot"
     if label_availability_policy not in LABEL_AVAILABILITY_POLICIES:
@@ -716,7 +806,9 @@ def run_neural_experiment(
                 label_availability_policy=label_availability_policy,
             )
             normalizer = _fit_normalizer(fit_context, columns)
-            full_train_normalizer = _fit_normalizer(fold["train"], columns)
+            full_train_normalizer = (
+                None if validation_only else _fit_normalizer(fold["train"], columns)
+            )
             prediction_normalizer = full_train_normalizer if refit_after_early_stopping else normalizer
             for configured_targets in target_runs:
                 run_targets = list(configured_targets)
@@ -726,22 +818,25 @@ def run_neural_experiment(
                     output_targets=output_targets, normalizer=normalizer,
                     window_minutes=window_minutes, min_observed=min_observed,
                 )
-                full_train_dataset, full_train_windows = _build_dataset(
-                    fold["train"], columns=columns, anchor_targets=target_columns,
-                    output_targets=output_targets, normalizer=full_train_normalizer,
-                    window_minutes=window_minutes, min_observed=min_observed,
-                )
+                full_train_dataset = full_train_windows = prediction_dataset = prediction_windows = None
+                if not validation_only:
+                    full_train_dataset, full_train_windows = _build_dataset(
+                        fold["train"], columns=columns, anchor_targets=target_columns,
+                        output_targets=output_targets, normalizer=full_train_normalizer,
+                        window_minutes=window_minutes, min_observed=min_observed,
+                    )
                 validation_dataset, validation_windows = _build_dataset(
                     inner_validation_context, columns=columns, anchor_targets=target_columns,
                     output_targets=output_targets, normalizer=normalizer,
                     window_minutes=window_minutes, min_observed=min_observed,
                 )
-                prediction_dataset, prediction_windows = _build_dataset(
-                    fold["oof"], columns=columns, anchor_targets=target_columns,
-                    output_targets=output_targets, normalizer=prediction_normalizer,
-                    window_minutes=window_minutes, min_observed=min_observed,
-                )
-                if run_targets == target_runs[0]:
+                if not validation_only:
+                    prediction_dataset, prediction_windows = _build_dataset(
+                        fold["oof"], columns=columns, anchor_targets=target_columns,
+                        output_targets=output_targets, normalizer=prediction_normalizer,
+                        window_minutes=window_minutes, min_observed=min_observed,
+                    )
+                if not validation_only and run_targets == target_runs[0]:
                     for partition, context, windows in (
                         ("fit", fit_context, fit_windows),
                         ("inner_validation", inner_validation_context, validation_windows),
@@ -766,8 +861,19 @@ def run_neural_experiment(
                     precision=precision, num_workers=num_workers,
                     compile_model=compile_model, allow_tf32=allow_tf32,
                     refit_after_early_stopping=refit_after_early_stopping,
-                    target_horizon=target_horizon,
+                    target_horizon=target_horizon, paired_initialization=paired_initialization,
+                    validation_only=validation_only, resume_inner_dir=resume_inner_dir,
                 )
+                if paired_initialization:
+                    for key, windows in (("fit", fit_windows), ("refit", full_train_windows)):
+                        if windows is not None:
+                            fit_manifest[f"{key}_batch_order_sha256"] = _batch_order_contract(
+                                windows, seed=seed, batch_size=batch_size, target_horizon=target_horizon
+                            )
+                if validation_only:
+                    histories.extend(fold_history)
+                    fits.append(fit_manifest)
+                    continue
                 fit_manifest["fit_start"] = fit_windows.anchors.session_date.min()
                 fit_manifest["fit_end"] = fit_windows.anchors.session_date.max()
                 fit_manifest["refit_train_start"] = full_train_windows.anchors.session_date.min()
@@ -809,6 +915,17 @@ def run_neural_experiment(
                     prediction_windows, fold_predictions, fold_history,
                 )
 
+        if validation_only:
+            (building / "manifest.json").write_text(json.dumps({
+                "experiment_id": exp_id, "seed": seed, "target_horizon": target_horizon,
+                "auxiliary_horizons": list(auxiliary_horizons), "data_sha256": snapshot_sha256,
+                "label_availability_policy": label_availability_policy, "validation_only": True,
+                "folds": fits, "environment": _device_info(device),
+                "duration_seconds": time.perf_counter() - started, "test_june_accessed": False,
+            }, indent=2) + "\n")
+            pd.DataFrame(histories).to_csv(building / "training_history.csv", index=False)
+            os.replace(building, final_dir)
+            return final_dir
         prediction_frame = pd.concat(predictions, ignore_index=True)
         pd.DataFrame(coverage).to_csv(building / "coverage.csv", index=False)
         by_fold, by_session, by_instrument = [], [], []
