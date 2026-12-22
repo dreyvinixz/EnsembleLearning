@@ -67,3 +67,21 @@ relação aos checkpoints. A persistência é observada nos mesmos lotes e
 pares de épocas consecutivas. A duração efetiva fica explicitada em épocas
 absolutas e progresso normalizado. O deslocamento AdamW inclui momentos
 e weight decay e não atribui causalidade a uma tarefa.
+
+## Campanha longitudinal ampliada
+
+A extensão completa agora reproduz os 12 braços do T01, seeds 42–51 e quatro folds. Cada um dos
+120 trabalhos executa as fases probe e final/refit; seleção e orçamento permanecem definidos
+apenas pelo pipeline T01. O relatório valida 3.360 payloads de checkpoint exatamente e
+reconcilia 19.200 diagnósticos de lote, 38.400 linhas de tarefa e 24.000 pares com T02.1.
+
+A execução foi interrompida após 29 trabalhos completos com dois workers, por solicitação do
+pesquisador, e retomada com quatro. Os 29 trabalhos completos foram verificados e reutilizados;
+dois diretórios de probe incompletos foram preservados e reiniciados. Não foi executado benchmark
+controlado 2 versus 4; paralelismo deve ser tratado como uma decisão operacional, sem alegação de
+equivalência numérica por causalidade. Os 120 resultados passaram comparação exata com T01.
+
+O relatório T02.3 agrega folds OOF dentro de cada seed, distingue maio de desenvolvimento e não
+usa âncoras intradiárias como observações IID. As correlações entre gradientes e ΔBrier são
+descritivas, e não selecionam braços ou métodos. A tabela integral e as trajetórias ficam em
+results/t02-dynamics-full-report-v5, fora do Git.

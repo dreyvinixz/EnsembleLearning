@@ -890,3 +890,58 @@ over the T02.1 checkpoint analysis. Benchmark omitted at user request.
 May remains development, June untouched, historical availability NOT_EVALUATED.
 See docs/dame-t02-training-dynamics.md and reports/dame-t02-training-dynamics/.
 Detailed evidence is local under results/t02-dynamics-{pilot,report}-v1.
+
+## DAME autonomous campaign checkpoint · 2026-12-22
+
+### T02.2 and T02.3 complete
+
+The full GRU diagnostics ran all 120 T01 arms/seeds across four folds, in probe and final/refit
+phases. T01 was replayed without changing its loss, optimizer, initialization, sampler, budget,
+selection, refit, snapshot, or prior_session contract. Validation passed for 3,360 exact
+checkpoint payloads and 480 folds; 81,712 fixed-batch and 35,481 sampled real-update records
+were collected. T02.1 reconciliation matched 19,200 batch, 38,400 task, and 24,000 pair rows
+under frozen tolerances (rtol 1e-7, atol 1e-10).
+
+The run began with two workers and 29 complete arms. At the researcher's explicit direction it
+was stopped and resumed with four. Completed arms were kept, two partial seed-44 attempts were
+retained as hidden staging records, and those two arms were restarted. All 120 final arm
+directories passed exact T01 comparison. The worker count changed only execution concurrency.
+No controlled 2-vs-4 benchmark was run. The source supports the 1, 2, and 4 worker settings.
+The full local output is results/t02-dynamics-full-v1; its report is
+results/t02-dynamics-full-report-v5.
+
+Observed run: 40 minutes from first completed job to last; sum of per-job wall times 2.15 hours.
+The four-worker monitor sampled peak 2,804 MiB VRAM, 53 °C, mean GPU utilization 66% (95th
+percentile 95%), peak sampled process RSS 8,852 MiB and minimum available RAM 18,334 MiB.
+The result tree is about 0.49 GiB. June was not read.
+
+T02.3 gives the nine directed transfer contrasts and three asymmetries, with seed-level summaries
+and separate February–April OOF and May development. Mean OOF ΔBrier ranged from −0.00363
+(B15←B5) to +0.00060 (B10←B15); the latter was positive in 6/10 seeds. May examples include
+B5←B10+B15 at +0.00124 (9/10 seeds positive) and B10←B5 at −0.00163 (0/10 positive).
+Variation by seed and period is retained in CSV. Gradient correlations are descriptive at the
+seed level and do not establish causal mechanisms or justify configuration selection.
+
+### T03.0 and E01 gate
+
+T03.0 records primary literature, hypotheses, controls, and a synthetic-only algebra module.
+The 19 targeted tests and full suite (257 passed, 1 skipped) passed; Ruff and diff-check passed.
+No modified-loss training occurred.
+
+E01 ran 48 frozen synthetic coverage cells (512 replications, 1,499 bootstrap draws). Joint
+coverage ranged from 0.059 to 0.883, below the nominal 0.95 across the tested cells. This
+confirms that current temporal intervals are not calibrated for confirmatory use. No interval
+method was changed after seeing these results. Paired generator identities passed: analytic
+Brier gain 0.003600 versus observed 0.003560 on 100,020 synthetic observations (absolute
+difference 0.000040, declared tolerance 0.001); exact duplicate experts were confirmed.
+
+Queue state: T02.2, T02.3 and T03.0 completed; E01 is blocked at its coverage gate; DAME real
+intervention remains REQUIRES_HUMAN_REVIEW. Do not start a real intervention until the interval
+procedure is revised and independently calibrated, then reviewed. May stays development-only;
+June stays blocked; historical B0 availability stays NOT_EVALUATED.
+
+Reproduction commands:
+
+- PYTHONPATH=src:. python scripts/run_dame_t02_dynamics.py ../t01-robustness/results/t01-robustness-v1 ../t01-robustness/results/t01-robustness-v1-report ../t02-checkpoint-gradients/results/t02-checkpoint-collection-v1 /home/ginfolab/EnsembleLearning-screening-v1-run/data/processed/win_2026_single_contract_sequence_jan_may_v1.csv results/t02-dynamics-full-v1 --jobs 4 --resume
+- PYTHONPATH=src:. python scripts/report_dame_t02_dynamics.py ../t01-robustness/results/t01-robustness-v1 ../t02-checkpoint-gradients/results/t02-checkpoint-collection-v1 ../t01-robustness/results/t01-robustness-v1-report/paired-by-seed-and-period.csv results/t02-dynamics-full-v1 results/t02-dynamics-full-report-v5 --full-campaign
+- PYTHONPATH=src:. python scripts/run_dame_e01_synthetic.py results/dame-e01-synthetic-v1

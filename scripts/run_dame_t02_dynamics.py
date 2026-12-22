@@ -67,8 +67,11 @@ def run(args):
     config, units = prepare_roster(args.campaign, args.analysis)
     selection = read_json(args.campaign / "selection.json")
     selected = {job["id"]: job for job, fold, _, _ in units
-                if job["id"] in design["pilot_arms"] and fold["fold"] in design["folds"]}
-    if len(selected) != 4 or sha(args.snapshot) != config["snapshot_sha256"]:
+                if (design["full_campaign_enabled"] or (
+                    job["seed"] == design["seed"] and job["id"] in design["pilot_arms"]
+                )) and fold["fold"] in design["folds"]}
+    expected_jobs = 120 if design["full_campaign_enabled"] else 4
+    if len(selected) != expected_jobs or sha(args.snapshot) != config["snapshot_sha256"]:
         raise ValueError("Pilot roster or snapshot differs from T01")
     t02 = read_json(args.static / "manifest.json")
     if (t02["benchmark"] or t02["source_campaign_sha256"] != sha(args.campaign / "campaign.json")
@@ -146,7 +149,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("campaign", "analysis", "static", "snapshot", "output"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--jobs", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--jobs", type=int, choices=(1, 2, 4), default=2)
     parser.add_argument("--gpu", default="0")
     parser.add_argument("--resume", action="store_true")
     run(parser.parse_args())
