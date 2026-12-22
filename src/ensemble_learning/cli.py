@@ -121,13 +121,12 @@ def neural_walk_forward_main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     from ensemble_learning.contracts import validate_sequence_frame
+    from ensemble_learning.dame_target_tasks import resolve_target_runs
     from ensemble_learning.neural_training import (
         NEURAL_ARCHITECTURES,
         STRATEGIES,
         run_neural_experiment,
     )
-
-    from ensemble_learning.dame_target_tasks import resolve_target_runs
 
     if args.target_horizon is not None or args.auxiliary_horizons:
         try:

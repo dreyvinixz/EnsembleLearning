@@ -1,12 +1,14 @@
 """Summarize archived T01 predictions and T02 gradient logs; never fit models."""
-import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from run_dame_t01_b5 import ARMS, digest, summarize, target_predictions
+if __package__:
+    from .run_dame_t01_b5 import ARMS, digest, summarize, target_predictions
+else:
+    from run_dame_t01_b5 import ARMS, digest, summarize, target_predictions
 
 ROOT = Path('results/dame-t02-b5-gradient-20261217')
 OUT = Path('reports/dame-t01-t02-consolidation')

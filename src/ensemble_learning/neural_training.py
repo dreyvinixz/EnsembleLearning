@@ -21,10 +21,10 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset
 
 from ensemble_learning import HORIZONS
-from ensemble_learning.dame_target_tasks import resolve_target_runs, selection_loss
 from ensemble_learning.contracts import (
     validate_sequence_frame,
 )
+from ensemble_learning.dame_target_tasks import resolve_target_runs, selection_loss
 from ensemble_learning.feature_contract import contract_for_snapshot, explicit_feature_matrix
 from ensemble_learning.sequence_models import (
     NEURAL_ARCHITECTURES,
@@ -269,7 +269,7 @@ def _log_task_gradients(model, losses, horizons, fold, arm, seed, phase, epoch, 
             for j in range(i+1, len(gs)):
                 denom = norms[i]*norms[j]
                 cosine = torch.dot(gs[i], gs[j]).item()/denom if denom else None
-                row = dict(fold=fold, arm=arm, seed=seed, phase=phase, epoch=epoch, offset=offset, h1=horizons[i], h2=horizons[j], norm1=norms[i], norm2=norms[j], cosine=cosine)
+                row = {"fold": fold, "arm": arm, "seed": seed, "phase": phase, "epoch": epoch, "offset": offset, "h1": horizons[i], "h2": horizons[j], "norm1": norms[i], "norm2": norms[j], "cosine": cosine}
                 f.write(json.dumps(row)+chr(10))
 
 

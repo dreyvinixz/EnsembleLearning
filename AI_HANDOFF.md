@@ -669,3 +669,8 @@ experiment was retrained, replaced or reclassified as confirmatory.
 ### Consolidação T01/T02 — 2026-12-21
 
 Applied the supplied prior-session patch after `git apply --check`; checkout initially clean. Archived two-seed, four-arm T01 B5 predictions and T02 gradient logs were summarized without model fitting or June access. `reports/dame-t01-t02-consolidation/RELATORIO.md` documents descriptive results, provenance and limits; `scripts/consolidate_dame_t01_t02.py` validates archived manifest/prediction hashes, exact pairing and recomputed summaries. 31,741 gradient pair records were summarized by seed, arm, fold, phase and epoch. Three targeted synthetic prior-session tests passed in the existing `/home/ginfolab/EnsembleLearning/.venv`; `pytest` was absent from the default PATH. Historical labels remain unchanged and may use the candle starting at 18:00, which closes after 18:01; the new availability assumption does not establish label inputs available by 18:00. Actual historical availability remains NOT_EVALUATED; no confirmatory claim or adaptive-weight comparison is supported.
+
+
+### Auditoria temporal local sobre d3eb63e
+
+Ver reports/dame-t01-t02-consolidation/AUDITORIA-TEMPORAL.md. F0 jan–mai, 16/16 partições iguais. Disponibilidade histórica NOT_EVALUATED. Import neural adiado, Ruff corrigido, 62 testes passaram e quatro derivados idênticos em saída temporária sem torch. Sem treino, junho ou publicação. Próxima ação: auditar publicação B0 por sessão. Alterações locais para revisão.
