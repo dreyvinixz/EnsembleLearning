@@ -23,7 +23,6 @@ from torch.utils.data import DataLoader, Dataset
 from ensemble_learning import HORIZONS
 from ensemble_learning.dame_target_tasks import resolve_target_runs, selection_loss
 from ensemble_learning.contracts import (
-    latest_label_confirmation,
     validate_sequence_frame,
 )
 from ensemble_learning.feature_contract import contract_for_snapshot, explicit_feature_matrix
@@ -38,7 +37,11 @@ from ensemble_learning.tracking import (
     classification_metrics,
     walk_forward_folds,
 )
-from ensemble_learning.validation import validate_label_availability
+from ensemble_learning.validation import (
+    LABEL_AVAILABILITY_POLICIES,
+    unavailable_label_mask,
+    validate_label_availability,
+)
 
 STRATEGIES = ("independent", "mtl")
 
@@ -67,6 +70,7 @@ def _training_validation_split(
     training_context: pd.DataFrame,
     *,
     validation_fraction: float,
+    label_availability_policy: str = "snapshot",
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     sessions = sorted(training_context.session_date.astype(str).unique())
     if len(sessions) < 2 or not 0 < validation_fraction < 1:
@@ -78,9 +82,9 @@ def _training_validation_split(
         training_context.session_date.astype(str).isin(validation_sessions)
     ].copy()
     first_validation_decision = validation.decision_time.min()
-    unavailable = latest_label_confirmation(fit).ge(first_validation_decision)
+    unavailable = unavailable_label_mask(fit, first_validation_decision, policy=label_availability_policy)
     fit.loc[unavailable, [f"y_{h}m" for h in HORIZONS]] = np.nan
-    validate_label_availability(fit, first_validation_decision)
+    validate_label_availability(fit, first_validation_decision, policy=label_availability_policy)
     if fit.session_date.nunique() == 0 or validation.session_date.nunique() == 0:
         raise ValueError("Purging leaves an empty internal train or validation partition")
     return fit, validation
@@ -640,6 +644,7 @@ def run_neural_experiment(
     refit_after_early_stopping: bool = True,
     target_horizon: int | None = None,
     auxiliary_horizons: tuple[int, ...] = (),
+    label_availability_policy: str | None = None,
 ) -> Path:
     """Train one neural architecture/strategy over the Stage 10 folds.
 
@@ -650,6 +655,10 @@ def run_neural_experiment(
     if architecture not in NEURAL_ARCHITECTURES or strategy not in STRATEGIES:
         raise ValueError("Unknown architecture or learning strategy")
     target_runs = resolve_target_runs(strategy, target_horizon, auxiliary_horizons)
+    if label_availability_policy is None:
+        label_availability_policy = "prior_session" if target_horizon is not None else "snapshot"
+    if label_availability_policy not in LABEL_AVAILABILITY_POLICIES:
+        raise ValueError("Unknown label availability policy")
     if min_observed != 48 or window_minutes != 60:
         raise ValueError("The current Stage 11 protocol fixes windows at 60 minutes and 48 candles")
     if epochs < 1 or patience < 1 or batch_size < 1 or hidden_size < 1:
@@ -698,12 +707,13 @@ def run_neural_experiment(
         if device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(device)
         snapshot_sha256 = _sha256(Path(data_path))
-        folds = walk_forward_folds(frame)
+        folds = walk_forward_folds(frame, label_availability_policy=label_availability_policy)
         predictions, histories, fits, coverage = [], [], [], []
 
         for fold in folds:
             fit_context, inner_validation_context = _training_validation_split(
-                fold["train"], validation_fraction=validation_fraction
+                fold["train"], validation_fraction=validation_fraction,
+                label_availability_policy=label_availability_policy,
             )
             normalizer = _fit_normalizer(fit_context, columns)
             full_train_normalizer = _fit_normalizer(fold["train"], columns)
@@ -864,6 +874,7 @@ def run_neural_experiment(
             "optimizer_fused_on_cuda": device.type == "cuda",
             "primary_metric": "MCC (provisional)", "probability_threshold": 0.5,
             "fold_protocol": "Expanding Jan-Apr OOF; May external validation; June reserved",
+            "label_availability_policy": label_availability_policy,
         }
         (building / "config.yaml").write_text(
             json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -895,7 +906,13 @@ def run_neural_experiment(
             "checkpoint_selection": config["checkpoint_selection"],
             "folds": fits, "duration_seconds": time.perf_counter() - started,
             "test_june_accessed": False,
-            "label_release_assumption": "Conservative simulated post-session B0 availability; not historically observed.",
+            "label_availability_policy": label_availability_policy,
+            "label_release_assumption": (
+                "Retrospective B0 assumed released before the next session; "
+                "strict prior-session and information-end cutoff; not historically observed."
+                if label_availability_policy == "prior_session" else
+                "Conservative simulated post-session B0 availability; not historically observed."
+            ),
             "metric_protocol": {
                 "primary": "MCC provisional", "threshold": 0.5, "ece_bins": 10,
                 "bootstrap": "500 resamples of whole sessions; diagnostic percentile interval",

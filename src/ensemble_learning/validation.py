@@ -6,6 +6,8 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 import pandas as pd
 
+from ensemble_learning.contracts import latest_label_confirmation
+
 REQUIRED_QUALITY_CHECKS = (
     "snapshot_correct", "june_absent", "temporal_partitions", "preprocessing_compatible",
     "checkpoint_compatible", "prediction_keys_complete_unique", "labels_match",
@@ -48,10 +50,44 @@ def validate_prediction_frame(
             raise ValueError(f"Invalid probabilities in {column}")
 
 
+LABEL_AVAILABILITY_POLICIES = ("snapshot", "prior_session")
+
+
+def unavailable_label_mask(training: pd.DataFrame, evaluation_cutoff, *, policy="snapshot"):
+    """Select ineligible B0 rows without changing their historical metadata.
+
+    prior_session is an explicitly simulated release policy, not observed
+    publication. Use only for the audited retrospective session-local B0.
+    """
+    cutoff = pd.to_datetime(evaluation_cutoff, utc=True)
+    if policy == "snapshot":
+        return latest_label_confirmation(training).ge(cutoff)
+    if policy != "prior_session":
+        raise ValueError(f"Unknown label availability policy: {policy}")
+    cutoff_date = cutoff.tz_convert("America/Sao_Paulo").date().isoformat()
+    sessions = training.session_date.astype(str)
+    if not sessions.str.fullmatch(r"\d{4}-\d{2}-\d{2}").all():
+        raise ValueError("Expected exchange-local session dates")
+    unavailable = sessions.ge(cutoff_date)
+    for horizon in (5, 10, 15):
+        labeled = training[f"y_{horizon}m"].notna()
+        end = pd.to_datetime(training[f"label_info_end_{horizon}m"], utc=True, errors="raise")
+        unavailable |= labeled & (end.isna() | end.ge(cutoff))
+    return unavailable
+
+
 def validate_label_availability(
-    training: pd.DataFrame, evaluation_cutoff, *, horizons: Sequence[int] = (5, 10, 15)
+    training: pd.DataFrame, evaluation_cutoff, *, horizons: Sequence[int] = (5, 10, 15),
+    policy="snapshot",
 ) -> None:
     cutoff = pd.to_datetime(evaluation_cutoff, utc=True)
+    if policy == "prior_session":
+        if (training[[f"y_{h}m" for h in horizons]].notna().any(axis=1)
+                & unavailable_label_mask(training, cutoff, policy=policy)).any():
+            raise ValueError("Training contains labels outside eligible prior sessions")
+        return
+    if policy != "snapshot":
+        raise ValueError(f"Unknown label availability policy: {policy}")
     for horizon in horizons:
         target = f"y_{horizon}m"
         known = f"label_known_at_{horizon}m"

@@ -349,3 +349,21 @@ def test_dame_target_ablation_pairs_identical_anchors(tmp_path):
         ]
         assert not primary.empty
         assert (primary.checkpoint_selection_loss - primary.validation_loss).abs().max() < 1e-10
+
+
+def test_prior_session_policy_preserves_historical_fold_population_without_fit():
+    from ensemble_learning.tracking import walk_forward_folds
+
+    frame = validate_sequence_frame(_neural_development_frame())
+    historical = walk_forward_folds(frame)
+    revised = walk_forward_folds(frame, label_availability_policy="prior_session")
+    assert len(historical) == len(revised) == 4
+    for old, new in zip(historical, revised, strict=True):
+        for key in ("train", "oof"):
+            pd.testing.assert_frame_equal(old[key], new[key])
+        old_fit, old_val = _training_validation_split(old["train"], validation_fraction=.5)
+        new_fit, new_val = _training_validation_split(
+            new["train"], validation_fraction=.5, label_availability_policy="prior_session",
+        )
+        pd.testing.assert_frame_equal(old_fit, new_fit)
+        pd.testing.assert_frame_equal(old_val, new_val)

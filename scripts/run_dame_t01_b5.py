@@ -86,6 +86,7 @@ def main():
             epochs=5, patience=2, batch_size=256, hidden_size=32,
             learning_rate=0.001, weight_decay=0.0001, precision="fp32",
             target_horizon=5, auxiliary_horizons=auxiliary, refit_after_early_stopping=True,
+            label_availability_policy="snapshot",  # frozen historical pilot replay
         )
         pred = target_predictions(path, args.seed)
         if reference is None:

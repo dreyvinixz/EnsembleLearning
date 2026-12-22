@@ -91,6 +91,10 @@ def neural_walk_forward_main(argv: list[str] | None = None) -> int:
     parser.add_argument("--strategy", choices=("all", "independent", "mtl"), default="all")
     parser.add_argument("--target-horizon", type=int, choices=(5, 10, 15))
     parser.add_argument("--auxiliary-horizons", nargs="+", type=int, choices=(5, 10, 15), default=[])
+    parser.add_argument(
+        "--label-availability-policy", choices=("snapshot", "prior_session"),
+        help="Target-oriented experiments default to prior_session; snapshot replays the archived policy.",
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", default="cuda", help="cuda by default; also accepts cpu or auto")
     parser.add_argument("--results", type=Path, default=Path("results"))
@@ -150,6 +154,7 @@ def neural_walk_forward_main(argv: list[str] | None = None) -> int:
                 refit_after_early_stopping=args.refit_after_early_stopping,
                 target_horizon=args.target_horizon,
                 auxiliary_horizons=tuple(args.auxiliary_horizons),
+                label_availability_policy=args.label_availability_policy,
             )
             outputs.append(str(result))
     print("\n".join(outputs))
