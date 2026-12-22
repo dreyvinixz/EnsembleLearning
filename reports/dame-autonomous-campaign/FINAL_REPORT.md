@@ -135,11 +135,14 @@ missão foi conduzida segundo o pedido explícito e os protocolos T02/T03/E01.
 
 Branches/PRs permanecem abertos, sem merge:
 
-| PR | Branch | Commit remoto atual | CI |
+| PR | Branch | Revisão auditada antes do relatório | CI |
 | --- | --- | --- | --- |
 | [#19](https://github.com/dreyvinixz/EnsembleLearning/pull/19) | `research/dame-t02-training-dynamics` | `264b7b80` | pytest e neural passaram |
 | [#20](https://github.com/dreyvinixz/EnsembleLearning/pull/20) | `research/dame-t03-method-protocol` | `9eab261b` | pytest e neural passaram |
-| [#21](https://github.com/dreyvinixz/EnsembleLearning/pull/21) | `research/dame-e01-synthetic` | `89e62df0` | pytest e neural passaram |
+| [#21](https://github.com/dreyvinixz/EnsembleLearning/pull/21) | `research/dame-e01-synthetic` | `89e62df0` (base da revisão final) | pytest e neural passaram |
+
+O relatório e o handoff foram adicionados em commits posteriores na mesma branch;
+o SHA atual da branch está no estado do PR #21.
 
 A correção de CI mantém o teste de análise T02 no job que instala PyTorch e o
 ignora apenas no job geral sem PyTorch. O teste direcionado, a suíte local
