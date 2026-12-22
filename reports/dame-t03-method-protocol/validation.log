@@ -1,0 +1,13 @@
+T03.0 synthetic-only validation
+
+Command:
+PYTHONPATH=src:. /home/ginfolab/EnsembleLearning/.venv/bin/pytest -q tests/test_dame_t03_synthetic.py tests/test_dame_research_queue.py tests/test_dame_t02_transfer_analysis.py tests/test_dame_t02_dynamics.py tests/test_synthetic_regimes.py
+
+Focused result: 19 passed.
+
+Full suite result after all campaign additions: 257 passed, 1 skipped, 123
+pre-existing warnings in 40.47 seconds.
+
+Ruff check passed for all changed T02/T03/E01 scripts and tests.
+git diff --check passed.
+No real data, modified-loss training, June data, or private artifacts were used.
