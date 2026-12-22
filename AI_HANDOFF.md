@@ -644,3 +644,33 @@ Branch research/dame-t01-target-auxiliary starts from E00 087ffcc. Implements ex
 ### T01 protocol clarification — 2026-12-17
 
 Research owner confirmed the original four-fold expanding walk-forward, including May as separate development validation, June reserved. This supersedes the earlier T01-specific May reservation note only. Frozen B5 pilot runner uses A04 F0 SHA, four GRU arms per seed (42/43), historical five-epoch/patience-two budget and exact per-fold anchor counts; descriptive paired comparisons are separate for OOF and May. No real results in this code commit. E00/D02 confirmation restrictions remain unchanged.
+
+## T01/T02 — B0 availability policy amendment (2026-12-21)
+
+Research owner approved replacing the simulated 18:02 dependency with
+prior-session eligibility for new target-oriented neural experiments.
+The legacy snapshot policy remains explicitly selected by the frozen T01
+runner and historical aggregation replay; raw F0 and all prior outputs
+remain unchanged. New policy checks exchange-local session dates and
+strict information-end cutoff, never claims observed label publication.
+Manifests/config record the policy. T02 consolidation uses archived
+predictions/gradients, requiring no training.
+
+Validation performed against an isolated copy of these source changes:
+4 targeted synthetic tests passed (no model training). F0 SHA matched the
+pinned digest; direct comparison of train, OOF, inner fit and validation
+frames across all four existing folds yielded exact equality (16/16).
+Eligible anchor counts fit/inner/refit/OOF:
+fold01 7638/2188/9826/7858; fold02 13859/3825/17684/10091;
+fold03 22454/5321/27775/9029; fold04 29345/7459/36804/8121.
+June was not accessed. Historical B0 remains NOT_EVALUATED. No preexisting
+experiment was retrained, replaced or reclassified as confirmatory.
+
+### Consolidação T01/T02 — 2026-12-21
+
+Applied the supplied prior-session patch after `git apply --check`; checkout initially clean. Archived two-seed, four-arm T01 B5 predictions and T02 gradient logs were summarized without model fitting or June access. `reports/dame-t01-t02-consolidation/RELATORIO.md` documents descriptive results, provenance and limits; `scripts/consolidate_dame_t01_t02.py` validates archived manifest/prediction hashes, exact pairing and recomputed summaries. 31,741 gradient pair records were summarized by seed, arm, fold, phase and epoch. Three targeted synthetic prior-session tests passed in the existing `/home/ginfolab/EnsembleLearning/.venv`; `pytest` was absent from the default PATH. Historical labels remain unchanged and may use the candle starting at 18:00, which closes after 18:01; the new availability assumption does not establish label inputs available by 18:00. Actual historical availability remains NOT_EVALUATED; no confirmatory claim or adaptive-weight comparison is supported.
+
+
+### Auditoria temporal local sobre d3eb63e
+
+Ver reports/dame-t01-t02-consolidation/AUDITORIA-TEMPORAL.md. F0 jan–mai, 16/16 partições iguais. Disponibilidade histórica NOT_EVALUATED. Import neural adiado, Ruff corrigido, 62 testes passaram e quatro derivados idênticos em saída temporária sem torch. Sem treino, junho ou publicação. Próxima ação: auditar publicação B0 por sessão. Alterações locais para revisão.

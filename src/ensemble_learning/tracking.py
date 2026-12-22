@@ -30,12 +30,11 @@ from sklearn.metrics import (
 from ensemble_learning import HORIZONS
 from ensemble_learning.baselines import make_classical_model
 from ensemble_learning.contracts import (
-    latest_label_confirmation,
     validate_sequence_frame,
 )
 from ensemble_learning.feature_contract import contract_for_snapshot, explicit_feature_matrix
 from ensemble_learning.sequences import build_causal_windows, summarize_eligibility
-from ensemble_learning.validation import validate_label_availability
+from ensemble_learning.validation import unavailable_label_mask, validate_label_availability
 
 
 def _sha(path: Path) -> str:
@@ -46,7 +45,9 @@ def _sha(path: Path) -> str:
     return h.hexdigest()
 
 
-def walk_forward_folds(frame: pd.DataFrame, *, start_month: int = 2, end_month: int = 5):
+def walk_forward_folds(
+    frame: pd.DataFrame, *, start_month: int = 2, end_month: int = 5, label_availability_policy="snapshot",
+):
     """Expanding Jan-Apr OOF folds followed by May external validation."""
     dates = pd.to_datetime(frame.session_date)
     folds = []
@@ -56,10 +57,10 @@ def walk_forward_folds(frame: pd.DataFrame, *, start_month: int = 2, end_month: 
         if train.empty or test.empty:
             continue
         cutoff = test.decision_time.min()
-        unavailable = latest_label_confirmation(train).ge(cutoff)
+        unavailable = unavailable_label_mask(train, cutoff, policy=label_availability_policy)
         targets = [f"y_{h}m" for h in HORIZONS]
         train.loc[unavailable, targets] = np.nan
-        validate_label_availability(train, cutoff)
+        validate_label_availability(train, cutoff, policy=label_availability_policy)
         if not train[targets].notna().all(axis=1).any():
             continue
         folds.append({"fold": f"fold{month-1:02d}", "train": train, "oof": test,

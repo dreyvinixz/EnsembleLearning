@@ -10,7 +10,6 @@ import pandas as pd
 
 from ensemble_learning.contracts import validate_sequence_frame
 from ensemble_learning.feature_contract import F0_SHA256
-from ensemble_learning.neural_training import run_neural_experiment
 from ensemble_learning.pairing import paired_metrics
 from ensemble_learning.tracking import classification_metrics
 
@@ -67,6 +66,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, choices=(42, 43), required=True)
     args = parser.parse_args()
+    from ensemble_learning.neural_training import run_neural_experiment
+
     if digest(args.snapshot) != F0_SHA256:
         parser.error("Snapshot differs from the authorized A04/F0 hash")
     frame = pd.read_csv(args.snapshot)
@@ -86,6 +87,7 @@ def main():
             epochs=5, patience=2, batch_size=256, hidden_size=32,
             learning_rate=0.001, weight_decay=0.0001, precision="fp32",
             target_horizon=5, auxiliary_horizons=auxiliary, refit_after_early_stopping=True,
+            label_availability_policy="snapshot",  # frozen historical pilot replay
         )
         pred = target_predictions(path, args.seed)
         if reference is None:

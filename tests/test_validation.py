@@ -74,3 +74,42 @@ def test_quality_gates_preserve_unknown_as_not_evaluated():
     assert statuses["probabilities_finite"] == "PASS"
     assert statuses["feature_causality"] == "NOT_EVALUATED"
     assert "FAIL" not in statuses.values()
+
+
+def test_prior_session_policy_ignores_simulated_release_but_preserves_information_cutoff():
+    from ensemble_learning.validation import unavailable_label_mask
+
+    cutoff = pd.Timestamp("2026-02-02T13:00:00Z")
+    frame = pd.DataFrame({
+        "session_date": ["2026-01-30", "2026-02-02", "2026-01-30", "2026-01-30"],
+    })
+    for horizon in (5, 10, 15):
+        frame[f"y_{horizon}m"] = 1
+        frame[f"label_info_end_{horizon}m"] = pd.to_datetime([
+            "2026-01-30T21:01:00Z", "2026-02-02T21:01:00Z",
+            "2026-02-02T13:00:00Z", None,
+        ], utc=True)
+        # Deliberately late simulated release to distinguish the new policy.
+        frame[f"label_known_at_{horizon}m"] = cutoff + pd.Timedelta(days=1)
+    original = frame.copy(deep=True)
+    mask = unavailable_label_mask(frame, cutoff, policy="prior_session")
+    assert mask.tolist() == [False, True, True, True]
+    assert unavailable_label_mask(frame, cutoff, policy="snapshot").all()
+    validate_label_availability(frame.loc[~mask], cutoff, policy="prior_session")
+    with pytest.raises(ValueError, match="prior sessions"):
+        validate_label_availability(frame, cutoff, policy="prior_session")
+    pd.testing.assert_frame_equal(frame, original)
+
+
+def test_prior_session_uses_exchange_local_date_not_utc_date():
+    from ensemble_learning.validation import unavailable_label_mask
+
+    # 00:30 UTC is still 21:30 on February 1 in São Paulo.
+    cutoff = pd.Timestamp("2026-02-02T00:30:00Z")
+    frame = pd.DataFrame({"session_date": ["2026-02-01", "2026-01-30"]})
+    for horizon in (5, 10, 15):
+        frame[f"y_{horizon}m"] = 1
+        frame[f"label_info_end_{horizon}m"] = pd.to_datetime(
+            ["2026-02-01T21:01:00Z", "2026-01-30T21:01:00Z"]
+        )
+    assert unavailable_label_mask(frame, cutoff, policy="prior_session").tolist() == [True, False]

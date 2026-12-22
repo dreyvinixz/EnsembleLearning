@@ -60,3 +60,16 @@ CLI synthetic example:
 
 Run the frozen pilot (local ignored results, no raw data uploaded):
 `PYTHONPATH=src python scripts/run_dame_t01_b5.py --snapshot PATH --output results/dame-t01-b5-seed42 --seed 42`.
+
+## Availability policy amendment (2026-12-21)
+
+For new target-oriented neural experiments use `prior_session`: only labels
+from exchange-local dates strictly before the evaluation cutoff's local date,
+whose documented information ends strictly before the cutoff, are eligible.
+This assumes source finalization and B0 computation have completed before the
+next session. No intraday label updates; historical availability remains
+NOT_EVALUATED. The simulation no longer uses 18:02 as a release instant.
+The frozen T01 runner explicitly retains `snapshot` policy for reproduction.
+Historical F0 bytes, targets, features, reports, predictions and the B03–D01
+replay code are untouched. New runs must record the policy in their manifest.
+No model fitting or holdout access is necessary for T02 consolidation.
