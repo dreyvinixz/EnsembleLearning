@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "design": "aaf21b19d700e8f44f62c90c06d1840387cec62d27d7e129abf7880bfcbe806f",
+  "source": "46d8f49b5a381dc441e34f5b443035657cd75dcc7a43f9d5687c5808cf19e458",
+  "protocol": "a8a81fde578409998211320b54dafcba7db2d6fef9ac4181aab076847cde5197",
+  "rows": 3024,
+  "gate": "REQUIRES_HUMAN_REVIEW",
+  "wall_seconds": 7.475339688011445,
+  "files": {
+    "archived-asymmetry.csv": "1ce83dba2a449d6d1d6b369eb94401fa1fb5b97395c8a9ba4aa8f9850f74661c",
+    "power.csv": "e208a15a907ef49b1545ae24122700cc3de0f3c08903fce887713c5569523dfe"
+  }
+}

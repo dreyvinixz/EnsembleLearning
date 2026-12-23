@@ -1,4 +1,5 @@
 """Compare the frozen T02.5 blocks at matched effective degrees of freedom."""
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -9,8 +10,15 @@ from scripts.audit_dame_mission02 import sha, write_manifest
 from scripts.run_dame_t02_4 import evaluate, splits
 from scripts.run_dame_t02_5 import DESIGN, feature_matrix, fit
 
+
+def matching(logpenalty, x, z, ref_df):
+    return fit(x, np.zeros(len(x)), z, np.exp(logpenalty))[1] - ref_df
+
+
 if __name__ == "__main__":
-    root = Path("results/dame-m03-t025-edf-v1")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, nargs="?", default=Path("results/dame-m03-t025-edf-v1"))
+    root = parser.parse_args().output
     data, inputs = feature_matrix()
     base = ["direction", "gap", "target_scale"]
     groups = {
@@ -27,10 +35,7 @@ if __name__ == "__main__":
         for block, features in groups.items():
             columns = base + features
             x, z = a[columns].to_numpy(), b[columns].to_numpy()
-            def matching(logpenalty):
-                return fit(x, np.zeros(len(a)), z, np.exp(logpenalty))[1] - ref_df
-
-            penalty = np.exp(brentq(matching, -15, 15))
+            penalty = np.exp(brentq(matching, -15, 15, args=(x, z, ref_df)))
             prediction, edf = fit(x, a.equal_day.to_numpy(), z, penalty)
             rows.append(b[["seed", "fold", "contrast"]].assign(
                 family=block, penalty=penalty, edf=edf, prediction=prediction,

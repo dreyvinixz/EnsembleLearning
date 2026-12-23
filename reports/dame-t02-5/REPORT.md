@@ -32,6 +32,6 @@ fixa está separada. As tabelas incluem medidas por assimetria, penalidades
 
 ```sh
 PYTHONPATH=src:. python scripts/run_dame_t02_5.py results/dame-m03-t025-reproduction
-PYTHONPATH=src:. python scripts/sensitivity_dame_t02_5.py
+PYTHONPATH=src:. python scripts/sensitivity_dame_t02_5.py results/dame-m03-t025-edf-reproduction
 python scripts/plot_dame_mission03.py t025 results/dame-m03-t025-reproduction /tmp/t025.png
 ```
