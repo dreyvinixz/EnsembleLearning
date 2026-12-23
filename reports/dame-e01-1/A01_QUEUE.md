@@ -30,3 +30,8 @@ da execução E01.1 significa que as simulações e a análise terminaram.
 A decisão de cobertura está em gate.csv, e a revisão humana continua
 separada. O lock não protege contra edição externa direta do JSON e
 `--verify` precisa da árvore local de evidências.
+
+A integração direcionada que precedeu a execução verificou 9 testes, incluindo
+hash de evidência alterada, gate protegido, cortes cronológicos, pré-processamento
+só no treino e variância sintética com rho zero. A fila registrou as importações
+de A00, A01 e T02.4 e a execução por subprocesso dos experimentos sintéticos.

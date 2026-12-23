@@ -52,3 +52,9 @@ Reprodução, na raiz da worktree com o ambiente existente:
 ```sh
 PYTHONPATH=src:. python scripts/audit_dame_mission02.py results/dame-mission02-audit-reproduction
 ```
+
+A fonte executada de T02.1 foi verificada separadamente no arquivo local
+`results/t02-checkpoint-executed-runner.py` da worktree T02.1. Seu SHA-256
+`31a750bfff970448cc6fa94ac10db37f559be2689b636a059867c1090ff0fe27`
+coincide com o manifesto de coleta. Os dois módulos de diagnóstico e
+treinamento também coincidem com o manifesto naquela worktree.
