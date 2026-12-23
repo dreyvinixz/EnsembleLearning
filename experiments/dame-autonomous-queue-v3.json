@@ -1,0 +1,230 @@
+{
+  "schema": 3,
+  "retry_limit": 2,
+  "events": [],
+  "tasks": [
+    {
+      "id": "L01",
+      "depends_on": [],
+      "status": "VALIDATING",
+      "protocol": "reports/dame-mission03/PROTOCOL.md",
+      "acceptance": [
+        "Hash verified manifest"
+      ],
+      "artifacts": [
+        "results/dame-m03-l01-v1"
+      ],
+      "artifact_hashes": {},
+      "log": "results/dame-mission03-queue-logs",
+      "checkpoint": "results/dame-m03-l01-v1/manifest.json",
+      "stop_conditions": [
+        "hash mismatch",
+        "failed pilot",
+        "time budget",
+        "unauthorized data"
+      ],
+      "attempts": 0,
+      "retries": 0,
+      "authorized": false
+    },
+    {
+      "id": "T05",
+      "depends_on": [],
+      "status": "PENDING",
+      "protocol": "reports/dame-mission03/PROTOCOL.md",
+      "acceptance": [
+        "Hash verified manifest"
+      ],
+      "artifacts": [
+        "results/dame-m03-t05-v1"
+      ],
+      "artifact_hashes": {},
+      "log": "results/dame-mission03-queue-logs",
+      "checkpoint": "results/dame-m03-t05-v1/manifest.json",
+      "stop_conditions": [
+        "hash mismatch",
+        "failed pilot",
+        "time budget",
+        "unauthorized data"
+      ],
+      "attempts": 0,
+      "retries": 0,
+      "authorized": true
+    },
+    {
+      "id": "T04",
+      "depends_on": [],
+      "status": "PENDING",
+      "protocol": "reports/dame-mission03/PROTOCOL.md",
+      "acceptance": [
+        "Hash verified manifest"
+      ],
+      "artifacts": [
+        "results/dame-m03-t04-v1"
+      ],
+      "artifact_hashes": {},
+      "log": "results/dame-mission03-queue-logs",
+      "checkpoint": "results/dame-m03-t04-v1/manifest.json",
+      "stop_conditions": [
+        "hash mismatch",
+        "failed pilot",
+        "time budget",
+        "unauthorized data"
+      ],
+      "attempts": 0,
+      "retries": 0,
+      "authorized": true
+    },
+    {
+      "id": "T06",
+      "depends_on": [],
+      "status": "PENDING",
+      "protocol": "reports/dame-mission03/PROTOCOL.md",
+      "acceptance": [
+        "Hash verified manifest"
+      ],
+      "artifacts": [
+        "results/dame-m03-t06-v1"
+      ],
+      "artifact_hashes": {},
+      "log": "results/dame-mission03-queue-logs",
+      "checkpoint": "results/dame-m03-t06-v1/manifest.json",
+      "stop_conditions": [
+        "hash mismatch",
+        "failed pilot",
+        "time budget",
+        "unauthorized data"
+      ],
+      "attempts": 0,
+      "retries": 0,
+      "authorized": true
+    },
+    {
+      "id": "T02.5",
+      "depends_on": [
+        "T05"
+      ],
+      "status": "PENDING",
+      "protocol": "reports/dame-mission03/PROTOCOL.md",
+      "acceptance": [
+        "Hash verified manifest"
+      ],
+      "artifacts": [
+        "results/dame-m03-t025-v1"
+      ],
+      "artifact_hashes": {},
+      "log": "results/dame-mission03-queue-logs",
+      "checkpoint": "results/dame-m03-t025-v1/manifest.json",
+      "stop_conditions": [
+        "hash mismatch",
+        "failed pilot",
+        "time budget",
+        "unauthorized data"
+      ],
+      "attempts": 0,
+      "retries": 0,
+      "authorized": true
+    },
+    {
+      "id": "E01.3",
+      "depends_on": [],
+      "status": "PENDING",
+      "protocol": "reports/dame-mission03/PROTOCOL.md",
+      "acceptance": [
+        "Hash verified manifest"
+      ],
+      "artifacts": [
+        "results/dame-m03-e013-v1"
+      ],
+      "artifact_hashes": {},
+      "log": "results/dame-mission03-queue-logs",
+      "checkpoint": "results/dame-m03-e013-v1/manifest.json",
+      "stop_conditions": [
+        "hash mismatch",
+        "failed pilot",
+        "time budget",
+        "unauthorized data"
+      ],
+      "attempts": 0,
+      "retries": 0,
+      "authorized": true
+    },
+    {
+      "id": "T04-real",
+      "depends_on": [
+        "L01",
+        "T04"
+      ],
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "protocol": "reports/dame-mission03/PROTOCOL.md",
+      "acceptance": [
+        "Explicit researcher authorization"
+      ],
+      "artifacts": [],
+      "artifact_hashes": {},
+      "log": "results/dame-mission03-queue-logs",
+      "checkpoint": "protected",
+      "stop_conditions": [
+        "hash mismatch",
+        "failed pilot",
+        "time budget",
+        "unauthorized data"
+      ],
+      "attempts": 0,
+      "retries": 0,
+      "authorized": false
+    },
+    {
+      "id": "T03-real",
+      "depends_on": [
+        "L01",
+        "T02.5",
+        "T06"
+      ],
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "protocol": "reports/dame-mission03/PROTOCOL.md",
+      "acceptance": [
+        "Explicit researcher authorization"
+      ],
+      "artifacts": [],
+      "artifact_hashes": {},
+      "log": "results/dame-mission03-queue-logs",
+      "checkpoint": "protected",
+      "stop_conditions": [
+        "hash mismatch",
+        "failed pilot",
+        "time budget",
+        "unauthorized data"
+      ],
+      "attempts": 0,
+      "retries": 0,
+      "authorized": false
+    },
+    {
+      "id": "MTL-confirmation",
+      "depends_on": [
+        "E01.3",
+        "T05",
+        "T04-real"
+      ],
+      "status": "REQUIRES_HUMAN_REVIEW",
+      "protocol": "reports/dame-mission03/PROTOCOL.md",
+      "acceptance": [
+        "Explicit researcher authorization"
+      ],
+      "artifacts": [],
+      "artifact_hashes": {},
+      "log": "results/dame-mission03-queue-logs",
+      "checkpoint": "protected",
+      "stop_conditions": [
+        "hash mismatch",
+        "failed pilot",
+        "time budget",
+        "unauthorized data"
+      ],
+      "attempts": 0,
+      "retries": 0,
+      "authorized": false
+    }
+  ]
+}
