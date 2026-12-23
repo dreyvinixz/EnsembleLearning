@@ -37,6 +37,41 @@
       "to": "RUNNING",
       "at_utc": "2026-12-23T19:51:11.757608+00:00",
       "reason": "authorized local executor"
+    },
+    {
+      "task": "E01.1",
+      "from": "RUNNING",
+      "to": "VALIDATING",
+      "at_utc": "2026-12-23T19:55:32.923015+00:00",
+      "reason": "manifest available for verification"
+    },
+    {
+      "task": "E01.1",
+      "from": "VALIDATING",
+      "to": "COMPLETED",
+      "at_utc": "2026-12-23T19:55:32.934882+00:00",
+      "reason": "verified completion evidence"
+    },
+    {
+      "task": "E01.2",
+      "from": "PENDING",
+      "to": "RUNNING",
+      "at_utc": "2026-12-23T19:55:32.974202+00:00",
+      "reason": "authorized local executor"
+    },
+    {
+      "task": "E01.2",
+      "from": "RUNNING",
+      "to": "VALIDATING",
+      "at_utc": "2026-12-23T19:55:41.303426+00:00",
+      "reason": "manifest available for verification"
+    },
+    {
+      "task": "E01.2",
+      "from": "VALIDATING",
+      "to": "COMPLETED",
+      "at_utc": "2026-12-23T19:55:41.318025+00:00",
+      "reason": "verified completion evidence"
     }
   ],
   "tasks": [
@@ -135,7 +170,7 @@
         "A00",
         "A01"
       ],
-      "status": "RUNNING",
+      "status": "COMPLETED",
       "protocol": "reports/dame-e01-1/PROTOCOL.md",
       "acceptance": [
         "Validate manifest and gate.csv"
@@ -143,7 +178,9 @@
       "artifacts": [
         "results/dame-e01-1-v2/final"
       ],
-      "artifact_hashes": {},
+      "artifact_hashes": {
+        "results/dame-e01-1-v2/final/manifest.json": "e64628eba0ba891fced257fc432b60d6234ce26ac4172224a0e5e8a01a0de5b8"
+      },
       "log": "results/dame-mission02-queue-logs/E01.1",
       "checkpoint": "results/dame-e01-1-v2/final/manifest.json",
       "stop_conditions": [
@@ -164,7 +201,7 @@
         "A00",
         "A01"
       ],
-      "status": "PENDING",
+      "status": "COMPLETED",
       "protocol": "reports/dame-e01-2/PROTOCOL.md",
       "acceptance": [
         "Validate manifest and summary.csv"
@@ -172,7 +209,9 @@
       "artifacts": [
         "results/dame-e01-2-v1"
       ],
-      "artifact_hashes": {},
+      "artifact_hashes": {
+        "results/dame-e01-2-v1/manifest.json": "8f74b1873e52bcaea5730432956548642ea8eefadd07f086990f7b6b19505373"
+      },
       "log": "results/dame-mission02-queue-logs/E01.2",
       "checkpoint": "results/dame-e01-2-v1/manifest.json",
       "stop_conditions": [
@@ -181,7 +220,7 @@
         "unauthorized data",
         "budget exhaustion"
       ],
-      "attempts": 0,
+      "attempts": 1,
       "retries": 0,
       "evidence": "summary.csv",
       "budget_seconds": 1800,
