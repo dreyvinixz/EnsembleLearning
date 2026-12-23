@@ -1004,3 +1004,15 @@ seed and fold holdouts. In-sample association improved, but trajectories
 worsened chronological held-out RMSE in OOF and May for both availability
 cutoffs. Sensitivities preserved this direction. No additional GRU
 training or gradient collection was needed.
+
+### E01.2 — Synthetic aggregation mechanism study
+
+See reports/dame-e01-2/REPORT.md for matched scenarios and
+reports/dame-mission02/FINAL_REPORT.md for the completed mission.
+RAW and STRUCTURED benefited from stable observable auxiliary signals,
+but both degraded with hidden, uninformative or inverted inputs. C01
+simplex and P1 were evaluated separately. E01.1 failed its frozen criteria.
+June and the external confirmatory recuts remain blocked, May remains
+development, and historical B0 remains NOT_EVALUATED. E01.2 is exploratory.
+All authorized Mission 02 queue tasks have manifested outputs. Real T03
+and D02 confirmation still require explicit human review.

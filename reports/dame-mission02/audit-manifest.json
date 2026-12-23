@@ -1,0 +1,41 @@
+{
+  "sources": {
+    "t01-robustness/results/t01-robustness-v1/campaign.json": "34bd6510a987249ea87f9dc0f26bc2261cfc91a91fe98aa4321f9cbcc6ca858c",
+    "t01-robustness/results/t01-robustness-v1/selection.json": "ea9b4fc667c3e71a32f5e4ae243b5f5d4b96030936e91ead8b0c3c1ef8a45f8f",
+    "t01-robustness/results/t01-robustness-v1-report/analysis-manifest.json": "e4b2402e2d7c1d08d32183c54f7da230997b32c6f5bfc5ea2cd6d6cc1206d87f",
+    "t01-robustness/results/t01-robustness-v1-report/paired-daily.csv": "fc9536f2e8430418aed3a5b6cdaee11ea786b4c574677fe65f32f983f81eba86",
+    "t01-robustness/results/t01-robustness-v1-report/paired-by-seed-and-period.csv": "1ee1a2aac157a91c5872440a9d246c09d9e2e32b2b95ed6eedc2bfc40193376f",
+    "t02-checkpoint-gradients/results/t02-checkpoint-collection-v1/manifest.json": "8c3e22f27f85ae8054e211307c09c2f7301f99a6ab8d5cb8f3391cee0d910f6d",
+    "t02-checkpoint-gradients/results/t02-checkpoint-report-v1/analysis-manifest.json": "ce387840a4938a0e0bfb0da7d130d4b4fea60bf09225894fbccc5382d3e846bc",
+    "t02-training-dynamics/results/t02-dynamics-full-v1/manifest.json": "83c0a283a82f71001c5ff48f5ece66e16b56b12cbfbf8d8a6b1ec34c379179b7",
+    "t02-training-dynamics/results/t02-dynamics-full-report-v5/manifest.json": "d3123b55a120da87829f8bcea64d4039711236f5eb599b6132fdfaa86679630c",
+    "t02-training-dynamics/results/dame-e01-synthetic-v1/manifest.json": "c087d7ec2b8cd32bee9238d988909e736a5a72d970a8b371aa4475a237acda27",
+    "t02-training-dynamics/docs/dame-t03-method-protocol.md": "7b7627a24ec5d7b16321fbae945ab8ee266cc6258c858ada2ca64e246bcc4da6"
+  },
+  "checked_files": {
+    "t02_1": 7,
+    "t02_1_report": 16,
+    "t02_2_and_3_report": 17,
+    "e01": 3
+  },
+  "replay_files": 6000,
+  "verified_arms": 120,
+  "t02_source_exceptions": {
+    "scripts/run_dame_t02_dynamics.py": "Historical hash recovered by removing CLI worker option 4."
+  },
+  "t01_unrecovered_code_hashes": {},
+  "fold_counts": {
+    "fold01": 17,
+    "fold02": 22,
+    "fold03": 20,
+    "fold04": 17
+  },
+  "source_code_sha256": "8ee427a44d29b96d3505608002b9acf41d01a1244720837134ade3eac30c8c57",
+  "june_accessed": false,
+  "status": "complete",
+  "files": {
+    "estimands.csv": "1927f1f1f5050751a499f74f0edbbc832b72e13ec70cd7c1544d46ee2c35516f",
+    "fold-response-audit.csv": "cd00e547fba3d1d5e4f50544b0d0be17b8efb36524f0b1130169b744b145d99d",
+    "reconstructed-daily.csv": "c14b1a17df85a8fc741e966f02dc94428587ce51d5e738d9487cd2649cc75d68"
+  }
+}
