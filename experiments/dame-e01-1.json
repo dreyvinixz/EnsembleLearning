@@ -217,6 +217,19 @@
       "window_sd": 0.003,
       "stress": true,
       "final_only": true
+    },
+    {
+      "id": "unseen_conditional",
+      "sizes": [
+        19,
+        26,
+        23
+      ],
+      "rho": 0.5,
+      "corr": 0.8,
+      "heterogeneous": true,
+      "stress": true,
+      "final_only": true
     }
   ],
   "alternative": [
