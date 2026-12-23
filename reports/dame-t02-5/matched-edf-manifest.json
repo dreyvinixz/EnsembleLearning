@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "design": "aaf21b19d700e8f44f62c90c06d1840387cec62d27d7e129abf7880bfcbe806f",
+  "inputs": {
+    "results/dame-m03-t05-v1": "006b2ef614c68c96744002e1c622d9bbc037f06fbe82a5760aeb9aac70f4b318",
+    "results/dame-t02-4-v1": "438953b8f68331a114bb64019030b7246a8f48ca554190680e95a92023993c90",
+    "results/dame-mission02-audit-v1": "b597a6807f04029f29791a0e5e2fcdd92588f9c46d2a52890e0c26a1b0fd5cec"
+  },
+  "source": "0e839abe22c57520e31c9eefc675d19b6a395a4fb11298ae89883353ddfe51bc",
+  "exploratory_sensitivity": true,
+  "files": {
+    "predictions.csv": "f1ddd4d48b7ba788982d4114958af3f1ca8c1d2a124473e378ca4000c1b4c4fa",
+    "scores.csv": "0bc1fe1051c55870a258021779a2b22dc757351fc143278a5564f4ebdfbc5d18"
+  }
+}

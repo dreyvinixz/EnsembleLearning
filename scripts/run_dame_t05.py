@@ -10,9 +10,9 @@ import pandas as pd
 from scipy.special import entr
 from sklearn.metrics import matthews_corrcoef
 
+from ensemble_learning.contracts import validate_sequence_frame
 from ensemble_learning.feature_contract import contract_for_snapshot, explicit_feature_matrix
 from ensemble_learning.sequences import build_causal_windows
-from ensemble_learning.contracts import validate_sequence_frame
 from ensemble_learning.tracking import walk_forward_folds
 from scripts.audit_dame_mission02 import read, require, sha, verify_files, write_manifest
 
