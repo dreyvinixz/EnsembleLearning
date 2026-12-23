@@ -1,24 +1,247 @@
 {
   "stages": {
-    "development": {"seed": 70101, "replications": 96, "draws": 399},
-    "calibration": {"seed": 70102, "replications": 256, "draws": 799},
-    "final": {"seed": 70103, "replications": 512, "draws": 799}
+    "development": {
+      "seed": 70101,
+      "replications": 96,
+      "draws": 399
+    },
+    "calibration": {
+      "seed": 70102,
+      "replications": 256,
+      "draws": 799
+    },
+    "final": {
+      "seed": 70103,
+      "replications": 512,
+      "draws": 799
+    }
   },
   "scenarios": [
-    {"id": "iid59", "sizes": [17, 22, 20], "rho": 0.0, "corr": 0.6},
-    {"id": "ar30", "sizes": [17, 22, 20], "rho": 0.3, "corr": 0.6},
-    {"id": "ar60", "sizes": [17, 22, 20], "rho": 0.6, "corr": 0.6},
-    {"id": "cross00", "sizes": [17, 22, 20], "rho": 0.3, "corr": 0.0},
-    {"id": "cross90", "sizes": [17, 22, 20], "rho": 0.3, "corr": 0.9},
-    {"id": "short17", "sizes": [17], "rho": 0.6, "corr": 0.6},
-    {"id": "long118", "sizes": [34, 44, 40], "rho": 0.6, "corr": 0.6},
-    {"id": "heterogeneity", "sizes": [17, 22, 20], "rho": 0.3, "corr": 0.6, "heterogeneous": true},
-    {"id": "seed_variance", "sizes": [17, 22, 20], "rho": 0.3, "corr": 0.6, "seed_sd": 0.006},
-    {"id": "unseen_shift", "sizes": [19, 26, 23], "rho": 0.5, "corr": 0.8,
-     "heterogeneous": true, "stress": true, "seed_sd": 0.004, "final_only": true}
+    {
+      "id": "iid59",
+      "sizes": [
+        17,
+        22,
+        20
+      ],
+      "rho": 0.0,
+      "corr": 0.6
+    },
+    {
+      "id": "ar30",
+      "sizes": [
+        17,
+        22,
+        20
+      ],
+      "rho": 0.3,
+      "corr": 0.6
+    },
+    {
+      "id": "ar60",
+      "sizes": [
+        17,
+        22,
+        20
+      ],
+      "rho": 0.6,
+      "corr": 0.6
+    },
+    {
+      "id": "cross00",
+      "sizes": [
+        17,
+        22,
+        20
+      ],
+      "rho": 0.3,
+      "corr": 0.0
+    },
+    {
+      "id": "cross90",
+      "sizes": [
+        17,
+        22,
+        20
+      ],
+      "rho": 0.3,
+      "corr": 0.9
+    },
+    {
+      "id": "short17",
+      "sizes": [
+        17
+      ],
+      "rho": 0.6,
+      "corr": 0.6
+    },
+    {
+      "id": "long118",
+      "sizes": [
+        34,
+        44,
+        40
+      ],
+      "rho": 0.6,
+      "corr": 0.6
+    },
+    {
+      "id": "heterogeneity",
+      "sizes": [
+        17,
+        22,
+        20
+      ],
+      "rho": 0.3,
+      "corr": 0.6,
+      "heterogeneous": true
+    },
+    {
+      "id": "seed_variance",
+      "sizes": [
+        17,
+        22,
+        20
+      ],
+      "rho": 0.3,
+      "corr": 0.6,
+      "seed_sd": 0.006
+    },
+    {
+      "id": "unseen_shift",
+      "sizes": [
+        19,
+        26,
+        23
+      ],
+      "rho": 0.5,
+      "corr": 0.8,
+      "heterogeneous": true,
+      "stress": true,
+      "seed_sd": 0.004,
+      "final_only": true
+    },
+    {
+      "id": "weak59",
+      "sizes": [
+        17,
+        22,
+        20
+      ],
+      "rho": 0.12,
+      "corr": 0.6
+    },
+    {
+      "id": "shared_il59",
+      "sizes": [
+        17,
+        22,
+        20
+      ],
+      "rho": 0.3,
+      "corr": 0.15,
+      "shared_il": 0.45
+    },
+    {
+      "id": "d02_iid",
+      "sizes": [
+        63,
+        63,
+        63,
+        63,
+        63,
+        63
+      ],
+      "rho": 0,
+      "corr": 0.6,
+      "design": "B"
+    },
+    {
+      "id": "d02_ar",
+      "sizes": [
+        126,
+        126,
+        126,
+        126,
+        126,
+        126
+      ],
+      "rho": 0.3,
+      "corr": 0.6,
+      "design": "B"
+    },
+    {
+      "id": "d02_strong",
+      "sizes": [
+        252,
+        252,
+        252,
+        252,
+        252,
+        252
+      ],
+      "rho": 0.6,
+      "corr": 0.6,
+      "design": "B"
+    },
+    {
+      "id": "d02_heterogeneous",
+      "sizes": [
+        63,
+        63,
+        63,
+        126,
+        126,
+        126
+      ],
+      "rho": 0.3,
+      "corr": 0.6,
+      "design": "B",
+      "heterogeneous": true,
+      "offset": true
+    },
+    {
+      "id": "d02_coupled",
+      "sizes": [
+        63,
+        63,
+        63,
+        63,
+        63,
+        63
+      ],
+      "rho": 0.3,
+      "corr": 0.6,
+      "design": "B",
+      "offset": true,
+      "window_sd": 0.003,
+      "stress": true,
+      "final_only": true
+    }
   ],
-  "alternative": [-0.003, 0, 0.003, 0, 0.003, 0, 0, 0, 0.003],
+  "alternative": [
+    -0.003,
+    0,
+    0.003,
+    0,
+    0.003,
+    0,
+    0,
+    0,
+    0.003
+  ],
   "calibration_quantile": 0.96,
-  "gate": {"joint_lower": 0.925, "mixed_fwer_upper": 0.075, "marginal_lower": 0.90,
-           "reference_power": 0.80, "reference_width": 0.006}
+  "gate": {
+    "joint_lower": 0.925,
+    "mixed_fwer_upper": 0.075,
+    "marginal_lower": 0.9,
+    "reference_power": 0.8,
+    "reference_width": 0.006
+  },
+  "margin": 0.001,
+  "budget": {
+    "workers_max": 4,
+    "wall_seconds_per_stage": 3600,
+    "blas_threads_per_worker": 1
+  }
 }

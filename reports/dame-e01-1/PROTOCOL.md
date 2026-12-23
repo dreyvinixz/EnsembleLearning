@@ -58,3 +58,36 @@ Referências: [Künsch, 1989](https://doi.org/10.1214/aos/1176347265),
 [Politis e Romano, 1994, stationary bootstrap](https://doi.org/10.1080/01621459.1994.10476870),
 [Romano e Wolf, 2005, controle múltiplo](https://doi.org/10.1198/016214504000000539),
 [Newey e West, 1987, HAC](https://www.nber.org/papers/t0055).
+
+## Revisão da missão antes da primeira execução
+
+O desenho A inclui também um fator comum às três diferenças que reutilizam
+cada IL, além do fator global. A variabilidade entre seeds é uma análise de
+sensibilidade com estimando marginal. O gate temporal principal do desenho A é
+condicional às seeds congeladas e exclui a célula de efeito aleatório de seeds.
+O cenário novo de estresse tem duas versões, condicional após retirar a
+componente entre seeds e marginal com ela.
+
+O desenho B é independente. Seis janelas independentes na referência,
+três por estrato (peso 1/2 por estrato e por tempo dentro de estrato), dimensão
+dois, referência E00 de 378 dias efetivos e margem fixa 0,001. O perfil
+heterogêneo tem SD 0,003/0,008, rho 0,2/0,6 e deslocamentos centrados entre
+estratos e janelas. O estresse final acrescenta um choque comum às três
+janelas de cada estrato e assimetria de inovação. Testar também a referência
+E00 MBB básico com Bonferroni, lags e blocos conforme o protocolo citado
+(blocos 5/10/20 como sensibilidades, bloco 10 primário). O controle com
+variância conhecida usa quantis normais com Bonferroni e a variância exata
+do gerador, incluindo a componente comum quando presente. Não é candidato.
+
+Reportar as taxas conjuntas de superioridade (intervalos abaixo de −0,001),
+deterioração (acima de +0,001), equivalência (intervalos dentro da margem)
+e inconclusão em Δ=0, ±0,001 e ±0,002. A taxa de alegação falsa na
+fronteira deve satisfazer o mesmo limite Wilson superior 0,075. O gate B
+usa as mesmas tolerâncias de cobertura e FWER, com poder de superioridade
+e equivalência >=0,80 no perfil de referência e largura <=0,006.
+A calibração é separada por desenho e família. A célula de referência de
+poder de A é IID59 e a de B é d02_iid. Erro interno avaliado reestimando
+o crítico na primeira metade dos sorteios, com a mesma amostra externa.
+Três fases com shards atômicos por cenário, até quatro processos CPU
+com BLAS de uma thread, teto de 60 minutos por fase. Sem ampliação do grid
+após a avaliação final. Inspecionar piloto curto antes das três fases.

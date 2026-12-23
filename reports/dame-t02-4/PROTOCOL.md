@@ -44,3 +44,35 @@ e estabilidade de sinal nas sensibilidades de penalidade para descrever
 evidência exploratória de valor incremental geral. Descrever resultados
 locais mesmo se o critério geral falhar. Sem p-valores IID, causalidade,
 treinamento GRU, HPO, pesquisa de variáveis ou confirmação.
+
+## Revisão da missão antes da primeira execução
+
+A resposta por fold é reconstruída a partir das previsões e verificada
+contra paired-daily e os resumos do T01. OOF por período pondera pregões
+igualmente. Média simples por fold e pesos por âncora são sensibilidades.
+Os resumos históricos de T02.3 com resposta por período repetida nas
+linhas de folds serão preservados e explicados na auditoria.
+
+M0 inclui orçamento planejado inicial de 20 épocas (constante e absorvido
+pelo intercepto). Extensão observada entra somente no retrospectivo. M2
+acrescenta produto escalar, log normas, magnitude de conflito
+(max(−produto escalar,0)), dispersão entre épocas e deslocamento AdamW amostrado.
+Pares são mantidos em canais alvo–auxiliar 1, alvo–auxiliar 2 e
+auxiliar 1–auxiliar 2, com ordem crescente dos horizontes auxiliares.
+M1 mantém também os cossenos por canal quando disponíveis e as demais
+métricas do checkpoint agregadas por braço. Dados não aplicáveis ou
+indefinidos viram NaN mais indicadores quando a coluna varia entre
+linhas do treino. Nunca converter norma zero em razão válida.
+Usar AdamW com fold original de batches.csv. O perfil adamw-by-epoch.csv
+agrupa folds OOF e não serve como feature por fold.
+Verificar os prefixos por braço. Havendo braços sem época 3, a análise
+precoce se restringe às chaves elegíveis para as quatro famílias e
+reporta também época 1, sem extrapolar épocas não observadas.
+
+Adicionar validação cruzada temporal/seed/contraste excluindo do treino
+a identidade do contraste testado em todos os folds, e validação
+temporal/seed/tarefa excluindo o alvo e seu controle IL. Implementar também
+LOSO dentro dos folds OOF (mesmas datas) como diagnóstico separado.
+Usar R² com referência média de treino em cada split e Spearman e acerto
+de sinal descritivos. Distinguir a cobertura de grupos testados e o
+compartilhamento de IL no cenário de contraste novo para alvo conhecido.

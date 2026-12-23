@@ -10,3 +10,6 @@
 - O gate confirmatório exige revisão humana explícita, mesmo se E01.1 passar.
 
 A tarefa anterior de F1 está em [docs/task-f1-archive.md](docs/task-f1-archive.md).
+
+A versão ampliada inclui a auditoria A00, a fila v2 A01 e a campanha
+sintética E01.2. E01.1 avalia separadamente T01/T02 e D02/E00.
