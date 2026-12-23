@@ -56,11 +56,23 @@ T02.4 tem SHA-256 de fonte
 `758d088c93e2de292020ac918f4d3a8267e99d504de64a659161415bbe0bf36f`.
 Fonte executada E01.2:
 `cd66037bc2a79933b195911d78518aa0a28072ba4a360a1cb712904b2a73f76b`.
-Os commits de conteúdo e o CI estão nos PRs da pilha.
+O CI remoto passou nos dois jobs, `pytest` e `neural`, nas revisões
+científicas abaixo. O registro de CI foi anexado em commit documental
+posterior no PR #24.
+
+| PR | Revisão validada | Execução CI |
+| --- | --- | --- |
+| #22 | `8167f8127f26ec10fd394935e4c6c8044f7d3429` | [51424969254](https://github.com/dreyvinixz/EnsembleLearning/actions/runs/51424969254) |
+| #23 | `5c3f94af8811dd8ab9d992cd84716d07b4e92f5b` | [51424999140](https://github.com/dreyvinixz/EnsembleLearning/actions/runs/51424999140) |
+| #24 | `92c6a324f112a7d360410f462d7fad1aba4bb465` | [51425145677](https://github.com/dreyvinixz/EnsembleLearning/actions/runs/51425145677) |
 
 Validação local da missão: 264 testes passaram e um foi ignorado.
 Ruff e `git diff --check` passaram. Os manifestos foram verificados na
-fila v2. Os resultados brutos permanecem em diretórios imutáveis locais.
+fila v2. Um teste local de contenção rejeitou acesso concorrente à fila
+durante o lock. A reabertura de E01.1 e E01.2 concluídos conferiu as
+evidências e preservou o hash da fila. As 360 linhas históricas por
+seed e as 1.440 linhas de assimetria reconciliaram a resposta por período.
+Os resultados brutos permanecem em diretórios imutáveis locais.
 A custódia publicada contém apenas código, notas, figuras e tabelas
 agregadas ou sintéticas. Os comandos por etapa estão nos relatórios
 vinculados. A fila oferece `--verify` e execução restrita `--run`
