@@ -1,0 +1,26 @@
+{
+  "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "mission02": "b2e9862ecc71959cdee7d2669a95262f02603abc",
+  "horizons": [5, 10, 15],
+  "replication": {"architectures": ["lstm", "cnn1d", "mlp"], "pilot_seed": 2027, "pilot_epochs": 1, "real_execution": "REQUIRES_HUMAN_REVIEW"},
+  "t06": {
+    "seed_start": 93000, "trajectories": 24, "train": 384, "evaluation": 512, "gap": 12,
+    "hidden": 4, "batch": 48, "steps": 100, "learning_rate": 0.012, "weight_decay": 0.0001,
+    "scenarios": {
+      "independent": {},
+      "symmetric": {"shared": 1.2},
+      "short_signal": {"shared": 1.2, "short_strength": 1.8, "long_strength": 0.6},
+      "long_signal": {"shared": 1.2, "short_strength": 0.6, "long_strength": 1.8},
+      "difficulty_short": {"shared": 1.2, "short_latent": 1.4, "long_latent": 0.2},
+      "difficulty_long": {"shared": 1.2, "short_latent": 0.2, "long_latent": 1.4},
+      "noise_short": {"shared": 1.2, "short_flip": 0.25},
+      "noise_long": {"shared": 1.2, "long_flip": 0.25},
+      "conflicting": {"shared": 1.2, "conflict": true}
+    }
+  },
+  "t025": {"ridge": [0.1, 0.5, 1.0], "primary_ridge": 0.5, "fit_prefix_max_epoch": 3},
+  "e013": {"sample_sizes": [17, 59, 120, 240, 480, 960], "rho": [0.0, 0.3, 0.6],
+    "rho_cross": [0.0, 0.6], "effects": [0.0, 0.0005, 0.001, 0.002], "sd": [0.003, 0.006],
+    "reps": 2048, "seed": 93093, "alpha": 0.05, "seed_counts": [10, 20], "seed_sd": 0.002},
+  "budget_seconds": {"T05": 300, "T04": 240, "T06": 900, "T02.5": 180, "E01.3": 300}
+}
