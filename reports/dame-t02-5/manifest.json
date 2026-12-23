@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "design": "aaf21b19d700e8f44f62c90c06d1840387cec62d27d7e129abf7880bfcbe806f",
+  "protocol": "a8a81fde578409998211320b54dafcba7db2d6fef9ac4181aab076847cde5197",
+  "source": "aa36dae26a374c62d050a3e61ba1594f79a007148f7c632b43244affa0a84b98",
+  "artifacts": {
+    "results/dame-m03-t05-v1": "006b2ef614c68c96744002e1c622d9bbc037f06fbe82a5760aeb9aac70f4b318",
+    "results/dame-t02-4-v1": "438953b8f68331a114bb64019030b7246a8f48ca554190680e95a92023993c90",
+    "results/dame-mission02-audit-v1": "b597a6807f04029f29791a0e5e2fcdd92588f9c46d2a52890e0c26a1b0fd5cec"
+  },
+  "rows": 240,
+  "wall_seconds": 1.2904401900013909,
+  "files": {
+    "asymmetry.csv": "e1c989b5b8d2f4e60d2a064c11d29959e11aef76d5240d07b6c5ced0e5d3788d",
+    "predictions.csv": "bb85095e2a6efecf71d1fd1f441304d18625bc95114991a49dc505346554abf5",
+    "scores.csv": "25e40c85c5006d34942856e85357a1dd0ca1417586775677625c6a7a669ae353"
+  }
+}
