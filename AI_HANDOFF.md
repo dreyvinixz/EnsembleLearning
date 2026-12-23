@@ -1039,3 +1039,15 @@ compatibility pilot. Paired initial states, batch orders and refit passed
 on four artificial folds per architecture. Resumed and uninterrupted
 predictions were exact. The plan is inspectable with --plan. The real
 campaign remains REQUIRES_HUMAN_REVIEW and GRU was not rerun.
+
+### Mission 03 completed studies
+
+T06 ran the frozen nine-scenario synthetic MTL matrix. Reversing which
+task receives training-label noise flipped the mean asymmetry but both
+average directional gains were negative; all scenario A intervals were
+descriptive and included zero. E01.3 planned the equal-pairs asymmetry
+estimand, found AR-dependent power limits and reproduced HAC
+undercoverage under serial dependence. Both were CPU-only and reused
+no market-training data. See reports/dame-mission03/FINAL_REPORT.md.
+The protected real-architecture, optimization-intervention and
+confirmation gates remain under explicit researcher review.
