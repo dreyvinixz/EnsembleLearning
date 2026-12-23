@@ -24,7 +24,7 @@ def setup(scenario):
     sizes = scenario["sizes"]
     design = scenario.get("design", "A")
     dim = 9 if design == "A" else 2
-    rho = np.broadcast_to(scenario["rho"], (len(sizes), dim)).copy()
+    rho = np.broadcast_to(float(scenario["rho"]), (len(sizes), dim)).copy()
     sigma = np.full_like(rho, 0.005)
     if scenario.get("heterogeneous"):
         if design == "A":
