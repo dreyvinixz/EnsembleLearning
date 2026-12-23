@@ -1,12 +1,125 @@
 {
   "schema": 3,
   "retry_limit": 2,
-  "events": [],
+  "events": [
+    {
+      "task": "T05",
+      "from": "PENDING",
+      "to": "RUNNING",
+      "at_utc": "2026-12-23T20:12:39.409144+00:00",
+      "reason": "authorized local executor"
+    },
+    {
+      "task": "T05",
+      "from": "RUNNING",
+      "to": "VALIDATING",
+      "at_utc": "2026-12-23T20:12:49.091459+00:00",
+      "reason": "manifest available for verification"
+    },
+    {
+      "task": "T05",
+      "from": "VALIDATING",
+      "to": "COMPLETED",
+      "at_utc": "2026-12-23T20:12:49.093973+00:00",
+      "reason": "verified completion evidence"
+    },
+    {
+      "task": "T04",
+      "from": "PENDING",
+      "to": "RUNNING",
+      "at_utc": "2026-12-23T20:13:48.725655+00:00",
+      "reason": "authorized local executor"
+    },
+    {
+      "task": "T04",
+      "from": "RUNNING",
+      "to": "VALIDATING",
+      "at_utc": "2026-12-23T20:14:04.673864+00:00",
+      "reason": "manifest available for verification"
+    },
+    {
+      "task": "T04",
+      "from": "VALIDATING",
+      "to": "COMPLETED",
+      "at_utc": "2026-12-23T20:14:04.683877+00:00",
+      "reason": "verified completion evidence"
+    },
+    {
+      "task": "T06",
+      "from": "PENDING",
+      "to": "RUNNING",
+      "at_utc": "2026-12-23T20:14:51.175593+00:00",
+      "reason": "authorized local executor"
+    },
+    {
+      "task": "T06",
+      "from": "RUNNING",
+      "to": "VALIDATING",
+      "at_utc": "2026-12-23T20:15:19.485124+00:00",
+      "reason": "manifest available for verification"
+    },
+    {
+      "task": "T06",
+      "from": "VALIDATING",
+      "to": "COMPLETED",
+      "at_utc": "2026-12-23T20:15:19.494538+00:00",
+      "reason": "verified completion evidence"
+    },
+    {
+      "task": "T02.5",
+      "from": "PENDING",
+      "to": "RUNNING",
+      "at_utc": "2026-12-23T20:15:19.530866+00:00",
+      "reason": "authorized local executor"
+    },
+    {
+      "task": "T02.5",
+      "from": "RUNNING",
+      "to": "VALIDATING",
+      "at_utc": "2026-12-23T20:15:22.050053+00:00",
+      "reason": "manifest available for verification"
+    },
+    {
+      "task": "T02.5",
+      "from": "VALIDATING",
+      "to": "COMPLETED",
+      "at_utc": "2026-12-23T20:15:22.059896+00:00",
+      "reason": "verified completion evidence"
+    },
+    {
+      "task": "E01.3",
+      "from": "PENDING",
+      "to": "RUNNING",
+      "at_utc": "2026-12-23T20:15:22.095158+00:00",
+      "reason": "authorized local executor"
+    },
+    {
+      "task": "E01.3",
+      "from": "RUNNING",
+      "to": "VALIDATING",
+      "at_utc": "2026-12-23T20:15:30.724424+00:00",
+      "reason": "manifest available for verification"
+    },
+    {
+      "task": "E01.3",
+      "from": "VALIDATING",
+      "to": "COMPLETED",
+      "at_utc": "2026-12-23T20:15:30.734333+00:00",
+      "reason": "verified completion evidence"
+    },
+    {
+      "task": "L01",
+      "from": "VALIDATING",
+      "to": "COMPLETED",
+      "at_utc": "2026-12-23T20:18:02.219688+00:00",
+      "reason": "verified completion evidence"
+    }
+  ],
   "tasks": [
     {
       "id": "L01",
       "depends_on": [],
-      "status": "VALIDATING",
+      "status": "COMPLETED",
       "protocol": "reports/dame-mission03/PROTOCOL.md",
       "acceptance": [
         "Hash verified manifest"
@@ -14,7 +127,9 @@
       "artifacts": [
         "results/dame-m03-l01-v1"
       ],
-      "artifact_hashes": {},
+      "artifact_hashes": {
+        "results/dame-m03-l01-v1/manifest.json": "ea49842345ea3fdd92e8caf88d7ca637e9a9f02478d61058cbdf3b3b47bdef6f"
+      },
       "log": "results/dame-mission03-queue-logs",
       "checkpoint": "results/dame-m03-l01-v1/manifest.json",
       "stop_conditions": [
@@ -30,7 +145,7 @@
     {
       "id": "T05",
       "depends_on": [],
-      "status": "PENDING",
+      "status": "COMPLETED",
       "protocol": "reports/dame-mission03/PROTOCOL.md",
       "acceptance": [
         "Hash verified manifest"
@@ -38,7 +153,9 @@
       "artifacts": [
         "results/dame-m03-t05-v1"
       ],
-      "artifact_hashes": {},
+      "artifact_hashes": {
+        "results/dame-m03-t05-v1/manifest.json": "006b2ef614c68c96744002e1c622d9bbc037f06fbe82a5760aeb9aac70f4b318"
+      },
       "log": "results/dame-mission03-queue-logs",
       "checkpoint": "results/dame-m03-t05-v1/manifest.json",
       "stop_conditions": [
@@ -47,14 +164,14 @@
         "time budget",
         "unauthorized data"
       ],
-      "attempts": 0,
+      "attempts": 1,
       "retries": 0,
       "authorized": true
     },
     {
       "id": "T04",
       "depends_on": [],
-      "status": "PENDING",
+      "status": "COMPLETED",
       "protocol": "reports/dame-mission03/PROTOCOL.md",
       "acceptance": [
         "Hash verified manifest"
@@ -62,7 +179,9 @@
       "artifacts": [
         "results/dame-m03-t04-v1"
       ],
-      "artifact_hashes": {},
+      "artifact_hashes": {
+        "results/dame-m03-t04-v1/manifest.json": "dc32117d26763f0c7c74b73eeae7dbd592bebb7a46a9720724245d8362c6e3dd"
+      },
       "log": "results/dame-mission03-queue-logs",
       "checkpoint": "results/dame-m03-t04-v1/manifest.json",
       "stop_conditions": [
@@ -71,14 +190,14 @@
         "time budget",
         "unauthorized data"
       ],
-      "attempts": 0,
+      "attempts": 1,
       "retries": 0,
       "authorized": true
     },
     {
       "id": "T06",
       "depends_on": [],
-      "status": "PENDING",
+      "status": "COMPLETED",
       "protocol": "reports/dame-mission03/PROTOCOL.md",
       "acceptance": [
         "Hash verified manifest"
@@ -86,7 +205,9 @@
       "artifacts": [
         "results/dame-m03-t06-v1"
       ],
-      "artifact_hashes": {},
+      "artifact_hashes": {
+        "results/dame-m03-t06-v1/manifest.json": "f6f0dc1f7601ab74394730aee98351bd6a7932e20dec21798017f7fe5b4535fa"
+      },
       "log": "results/dame-mission03-queue-logs",
       "checkpoint": "results/dame-m03-t06-v1/manifest.json",
       "stop_conditions": [
@@ -95,7 +216,7 @@
         "time budget",
         "unauthorized data"
       ],
-      "attempts": 0,
+      "attempts": 1,
       "retries": 0,
       "authorized": true
     },
@@ -104,7 +225,7 @@
       "depends_on": [
         "T05"
       ],
-      "status": "PENDING",
+      "status": "COMPLETED",
       "protocol": "reports/dame-mission03/PROTOCOL.md",
       "acceptance": [
         "Hash verified manifest"
@@ -112,7 +233,9 @@
       "artifacts": [
         "results/dame-m03-t025-v1"
       ],
-      "artifact_hashes": {},
+      "artifact_hashes": {
+        "results/dame-m03-t025-v1/manifest.json": "c579f6b3fd6402cdccba783aab99b4bb667ac9139988d19e3a2b89cade1504f7"
+      },
       "log": "results/dame-mission03-queue-logs",
       "checkpoint": "results/dame-m03-t025-v1/manifest.json",
       "stop_conditions": [
@@ -121,14 +244,14 @@
         "time budget",
         "unauthorized data"
       ],
-      "attempts": 0,
+      "attempts": 1,
       "retries": 0,
       "authorized": true
     },
     {
       "id": "E01.3",
       "depends_on": [],
-      "status": "PENDING",
+      "status": "COMPLETED",
       "protocol": "reports/dame-mission03/PROTOCOL.md",
       "acceptance": [
         "Hash verified manifest"
@@ -136,7 +259,9 @@
       "artifacts": [
         "results/dame-m03-e013-v1"
       ],
-      "artifact_hashes": {},
+      "artifact_hashes": {
+        "results/dame-m03-e013-v1/manifest.json": "71411677a741443ed0e562912f33fd41e85c1e755b187d57a27a6c0d835f869a"
+      },
       "log": "results/dame-mission03-queue-logs",
       "checkpoint": "results/dame-m03-e013-v1/manifest.json",
       "stop_conditions": [
@@ -145,7 +270,7 @@
         "time budget",
         "unauthorized data"
       ],
-      "attempts": 0,
+      "attempts": 1,
       "retries": 0,
       "authorized": true
     },

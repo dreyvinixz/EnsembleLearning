@@ -110,8 +110,8 @@ MISSION03 = {
 }
 V3_EXECUTION = {
     "T05": [("scripts/run_dame_t05.py",
-             "/home/ginfolab/EnsembleLearning-screening-v1-run/data/processed/"
-             "win_2026_single_contract_sequence_jan_may_v1.csv", MISSION03["T05"][0])],
+             ("/home/ginfolab/EnsembleLearning-screening-v1-run/data/processed/"
+             "win_2026_single_contract_sequence_jan_may_v1.csv"), MISSION03["T05"][0])],
     "T04": [("scripts/run_dame_t04.py", MISSION03["T04"][0])],
     "T06": [("scripts/run_dame_t06.py", MISSION03["T06"][0])],
     "T02.5": [("scripts/run_dame_t02_5.py", MISSION03["T02.5"][0])],
@@ -150,8 +150,18 @@ def validate_evidence(task, *, committed=True, mission=MISSION02):
         raise ValueError("E01.2 synthetic seed roster differs")
     if task["id"] == "A00" and data.get("verified_arms") != 120:
         raise ValueError("A00 campaign roster was not validated")
-    if mission is MISSION03 and data.get("design") != digest(Path("experiments/dame-mission03.json")):
-        raise ValueError("Mission 03 evidence does not match the frozen design")
+    if mission is MISSION03:
+        if data.get("design") != digest(Path("experiments/dame-mission03.json")):
+            raise ValueError("Mission 03 evidence does not match the frozen design")
+        if task["id"] == "T04":
+            artifacts = data["synthetic_files"]
+            synthetic = (root / "synthetic-pilot").resolve()
+            if not artifacts or data["pilot_rows"] != 24 or data["real_training"]:
+                raise ValueError("T04 requires evidence from the synthetic pilot only")
+            for name, value in artifacts.items():
+                file = (synthetic / name).resolve()
+                if not file.is_relative_to(synthetic) or digest(file) != value:
+                    raise ValueError(f"Pilot hash mismatch: {name}")
     sha = digest(path)
     if committed and task["artifact_hashes"] != {f"{directory}/manifest.json": sha}:
         raise ValueError(f"Completion manifest no longer matches the verified queue: {task['id']}")

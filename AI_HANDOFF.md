@@ -1016,3 +1016,14 @@ June and the external confirmatory recuts remain blocked, May remains
 development, and historical B0 remains NOT_EVALUATED. E01.2 is exploratory.
 All authorized Mission 02 queue tasks have manifested outputs. Real T03
 and D02 confirmation still require explicit human review.
+
+## DAME Mission 03 · IL/MTL only
+
+The ICML 2027 investigation is scoped to independently trained and
+multitask models, directed transfer among temporal configurations, task
+properties, and optimization diagnostics. Keep all prior aggregation
+experiments as future work. This turn used PR #24 as the unchanged
+baseline and registered the new design and queue v3.
+L01 identifies prior art in asymmetric MTL, task affinity, temporal
+auxiliary scheduling and horizon-dependent optimization. The directional
+asymmetry hypothesis was motivated by the already explored T01 results.
