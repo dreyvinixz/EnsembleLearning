@@ -980,3 +980,18 @@ state-transition timestamps were not captured; no timestamps were reconstructed.
 `TASK.md` remains the unrelated, older F1 task. T02.2/T02.3/T03.0 are complete;
 E01 remains blocked by its frozen coverage gate, and real intervention remains
 `REQUIRES_HUMAN_REVIEW`. No PR was merged.
+
+
+## DAME Mission 02 · A00/A01 and E01.1
+
+See reports/dame-e01-1/A00_AUDIT.md for the archived-source checks and
+T02.3 fold-label erratum, and A01_QUEUE.md for the evidence-checked local
+queue. T01 daily estimands match the reconstruction; all 120 prediction
+files match their T02.2 replay. Prior session policy and archived outputs
+are preserved. The 540 OOF rows in the original T02.3 fold table carry
+the period response; T02.4 uses fold-specific outcomes.
+
+E01.1 ran independent development, calibration and final simulation
+streams under separate T01/T02 and D02/E00 designs. No method satisfied
+all frozen gates. See reports/dame-e01-1/REPORT.md. Confirmatory D02 and
+real T03 remain REQUIRES_HUMAN_REVIEW. No June access or real training.
