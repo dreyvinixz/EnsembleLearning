@@ -945,3 +945,38 @@ Reproduction commands:
 - PYTHONPATH=src:. python scripts/run_dame_t02_dynamics.py ../t01-robustness/results/t01-robustness-v1 ../t01-robustness/results/t01-robustness-v1-report ../t02-checkpoint-gradients/results/t02-checkpoint-collection-v1 /home/ginfolab/EnsembleLearning-screening-v1-run/data/processed/win_2026_single_contract_sequence_jan_may_v1.csv results/t02-dynamics-full-v1 --jobs 4 --resume
 - PYTHONPATH=src:. python scripts/report_dame_t02_dynamics.py ../t01-robustness/results/t01-robustness-v1 ../t02-checkpoint-gradients/results/t02-checkpoint-collection-v1 ../t01-robustness/results/t01-robustness-v1-report/paired-by-seed-and-period.csv results/t02-dynamics-full-v1 results/t02-dynamics-full-report-v5 --full-campaign
 - PYTHONPATH=src:. python scripts/run_dame_e01_synthetic.py results/dame-e01-synthetic-v1
+
+### CI follow-up · 2026-12-22
+
+The first remote pytest checks for PRs #19–#21 failed during collection because the
+T02 transfer-analysis test imports PyTorch while the general CI job installs only
+the lightweight development dependencies. The test now skips collection when
+PyTorch is absent and is explicitly included in the neural CI job, where PyTorch
+is installed. The test remains exercised in CI. No scientific code or protocol
+changed.
+
+Validation after the fix: local full suite 253 passed, 1 skipped; Ruff and
+`git diff --check` passed. Remote Actions passed both `pytest` and `neural` jobs
+on PR #19 (run 51195952943), PR #20 (run 51196483813), and PR #21 (run
+51196546595). CI-only commits: T02 `264b7b80d71c61d97ab63a4f411d02d8a574f53f`,
+T03 `9eab261b6cbe8f6abbf89c98018c8443fd18c809`, and E01
+`3be70aa061ed8bc39b317a3d0756fa5a6bc61780`. All three PRs remain open and
+unmerged. The two-worker start/four-worker resume campaign detail above remains
+unchanged; no 2-vs-4 benchmark was run.
+
+### Final autonomous campaign audit · 2026-12-22
+
+See `reports/dame-autonomous-campaign/FINAL_REPORT.md` for the consolidated
+evidence, nine directional contrasts, three asymmetries, costs, E00/E01 gate,
+reproduction commands and pending human decision. Final local integrity pass
+rehashed 6,000 T02 arm files (522,674,549 bytes) with zero mismatches. The only
+campaign-source hash discrepancy is the post-start addition of CLI support for
+four workers; removing that option reproduces the exact recorded runner hash.
+The remote `AI_HANDOFF.md` blob was verified against the complete local file,
+not a truncated excerpt.
+
+The queue retains correct final states and artifact hashes, but historical T02
+state-transition timestamps were not captured; no timestamps were reconstructed.
+`TASK.md` remains the unrelated, older F1 task. T02.2/T02.3/T03.0 are complete;
+E01 remains blocked by its frozen coverage gate, and real intervention remains
+`REQUIRES_HUMAN_REVIEW`. No PR was merged.
