@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
+import signal
+import subprocess
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -61,17 +65,196 @@ def ready(queue):
 def save(path, queue):
     validate(queue)
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    temporary.write_text(json.dumps(queue, indent=2) + "\n")
+    with temporary.open("w") as stream:
+        stream.write(json.dumps(queue, indent=2) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
     os.replace(temporary, path)
+    directory = os.open(path.parent, os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
 
+
+# Local code defines the executable roster. Queue contents cannot provide commands or
+# authorize sensitive work, even if someone edits their state outside this utility.
+MISSION02 = {
+    "A00": ("results/dame-mission02-audit-v1", "estimands.csv"),
+    "A01": ("results/dame-mission02-queue-validation", "tests.log"),
+    "T02.4": ("results/dame-t02-4-v1", "summary.csv"),
+    "E01.1": ("results/dame-e01-1-v2/final", "gate.csv"),
+    "E01.2": ("results/dame-e01-2-v1", "summary.csv"),
+}
+EXECUTION = {
+    "T02.4": [("scripts/run_dame_t02_4.py", "results/dame-mission02-audit-v1",
+                "results/dame-t02-4-v1")],
+    "E01.1": [("scripts/run_dame_e01_1.py", "final", "results/dame-e01-1-v2", "--jobs", "4")],
+    "E01.2": [("scripts/run_dame_e01_2.py", "results/dame-e01-2-v1", "--jobs", "4")],
+}
+BUDGETS = {"T02.4": 900, "E01.1": 3600, "E01.2": 1800}
+DEPENDENCIES = {
+    "A00": (), "A01": ("A00",), "T02.4": ("A00", "A01"),
+    "E01.1": ("A00", "A01"), "E01.2": ("A00", "A01"),
+    "T03-real": ("E01.1", "T02.4", "E01.2"), "D02-confirmation": ("E01.1",),
+}
+
+
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def validate_evidence(task, *, committed=True):
+    directory, expected = MISSION02[task["id"]]
+    root = Path(directory).resolve()
+    path = root / "manifest.json"
+    data = json.loads(path.read_text())
+    files = data["files"]
+    if data["status"] != "complete" or expected not in files or not files:
+        raise ValueError(f"Missing completion evidence for {task['id']}")
+    for name, value in files.items():
+        file = (root / name).resolve()
+        if not file.is_relative_to(root) or digest(file) != value:
+            raise ValueError(f"Evidence hash mismatch: {name}")
+    if task["id"] == "E01.1" and data.get("stage") != "final":
+        raise ValueError("E01.1 requires the frozen final evaluation")
+    if task["id"] == "T02.4" and set(data.get("rows", {})) != {"early", "retrospective"}:
+        raise ValueError("T02.4 feature availability analyses missing")
+    if task["id"] == "E01.2" and data.get("seeds") != list(range(81000, 81024)):
+        raise ValueError("E01.2 synthetic seed roster differs")
+    if task["id"] == "A00" and data.get("verified_arms") != 120:
+        raise ValueError("A00 campaign roster was not validated")
+    sha = digest(path)
+    if committed and task["artifact_hashes"] != {f"{directory}/manifest.json": sha}:
+        raise ValueError(f"Completion manifest no longer matches the verified queue: {task['id']}")
+    return {f"{directory}/manifest.json": sha}
+
+
+def transition(queue, task, state, reason):
+    previous = task["status"]
+    task["status"] = state
+    queue.setdefault("events", []).append({
+        "task": task["id"], "from": previous, "to": state,
+        "at_utc": datetime.now(UTC).isoformat(), "reason": reason,
+    })
+
+
+def execute_approved(command, stream, timeout, lock_fd):
+    environment = os.environ | {"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1",
+                                "MKL_NUM_THREADS": "1", "PYTHONPATH": "src:."}
+    with subprocess.Popen([sys.executable, *command], env=environment,
+                          stdout=stream, stderr=subprocess.STDOUT, start_new_session=True,
+                          pass_fds=(lock_fd,)) as process:
+        try:
+            return process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+            return 124
+
+
+def validate_v2(queue):
+    tasks = validate(queue)
+    if set(tasks) != DEPENDENCIES.keys():
+        raise ValueError("Unexpected Mission 02 task roster")
+    for key, deps in DEPENDENCIES.items():
+        if set(tasks[key]["depends_on"]) != set(deps):
+            raise ValueError(f"Dependency contract differs: {key}")
+        if key not in MISSION02 and tasks[key]["status"] != "REQUIRES_HUMAN_REVIEW":
+            raise ValueError(f"Scientific gate cannot be opened by this queue: {key}")
+    return tasks
+
+
+def run_v2(args):
+    if args.evidence or sum(bool(x) for x in (args.set, args.run, args.recover, args.verify)) > 1:
+        raise ValueError("Choose one v2 operation")
+    log_root = Path("results/dame-mission02-queue-logs")
+    log_root.mkdir(parents=True, exist_ok=True)
+    with (log_root / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        queue = json.loads(args.queue.read_text())
+        tasks = validate_v2(queue)
+        if args.verify:
+            for task in tasks.values():
+                if task["status"] == "COMPLETED":
+                    validate_evidence(task)
+        if args.recover:
+            task = tasks[args.recover]
+            if task["status"] != "RUNNING":
+                raise ValueError("Recovery requires an interrupted RUNNING attempt")
+            state = "VALIDATING" if (Path(MISSION02[task["id"]][0]) / "manifest.json").exists() else "FAILED"
+            task["retryable"] = state == "FAILED"
+            transition(queue, task, state, "recovered state under exclusive lock")
+            save(args.queue, queue)
+        if args.run or args.set:
+            key = args.run or args.set[0]
+            task = tasks[key]
+            if key not in MISSION02:
+                raise ValueError(f"Explicit human review is required: {key}")
+            for dependency in DEPENDENCIES[key]:
+                parent = tasks[dependency]
+                if parent["status"] != "COMPLETED":
+                    raise ValueError(f"Dependency incomplete: {dependency}")
+                validate_evidence(parent)
+            if args.run:
+                if key not in EXECUTION or not task["authorized"]:
+                    raise ValueError("Task is not authorized for execution")
+                if task["status"] == "COMPLETED":
+                    validate_evidence(task)
+                    print(f"{key} already validated")
+                    return
+                if task["status"] not in {"PENDING", "FAILED", "VALIDATING"}:
+                    raise ValueError("Recover interrupted tasks explicitly")
+                manifest = Path(MISSION02[key][0]) / "manifest.json"
+                if task["status"] == "FAILED" and (
+                    not task.get("retryable") or task["retries"] >= queue["retry_limit"]
+                ):
+                    raise ValueError("Retry cap or deterministic failure")
+                if not manifest.exists():
+                    task["retries"] += int(task["status"] == "FAILED")
+                    task["attempts"] += 1
+                    transition(queue, task, "RUNNING", "authorized local executor")
+                    save(args.queue, queue)
+                    log = log_root / f"{key}-{task['attempts']}.log"
+                    with log.open("ab") as stream:
+                        for command in EXECUTION[key]:
+                            code = execute_approved(command, stream, BUDGETS[key], lock.fileno())
+                            if code:
+                                task["retryable"] = code in (124, -signal.SIGTERM, -signal.SIGINT)
+                                transition(queue, task, "FAILED", f"exit {code}; {log}")
+                                save(args.queue, queue)
+                                raise ValueError(f"Command failed: {log}")
+                if task["status"] != "VALIDATING":
+                    transition(queue, task, "VALIDATING", "manifest available for verification")
+                    save(args.queue, queue)
+            elif args.set[1] != "COMPLETED" or task["status"] != "VALIDATING":
+                raise ValueError("Manual completion is available only after entering VALIDATING")
+            task["artifact_hashes"] = validate_evidence(task, committed=False)
+            transition(queue, task, "COMPLETED", "verified completion evidence")
+            save(args.queue, queue)
+        for task in queue["tasks"]:
+            print(task["status"], task["id"], "attempts", task["attempts"])
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("queue", type=Path)
     parser.add_argument("--set", nargs=2, metavar=("TASK", "STATE"))
+    parser.add_argument("--run", metavar="TASK")
+    parser.add_argument("--recover", metavar="TASK")
+    parser.add_argument("--verify", action="store_true")
     parser.add_argument("--evidence", nargs=2, action="append", metavar=("TASK", "FILE"))
     args = parser.parse_args()
     queue = json.loads(args.queue.read_text())
+    if queue.get("schema") == 2:
+        run_v2(args)
+        return
+    if args.run or args.recover or args.verify:
+        parser.error("These operations require queue schema 2")
     if args.evidence:
         tasks = validate(queue)
         for task_id, raw_path in args.evidence:
