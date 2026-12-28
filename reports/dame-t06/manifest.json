@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "design": "aaf21b19d700e8f44f62c90c06d1840387cec62d27d7e129abf7880bfcbe806f",
+  "source": "c7a8b1832472864f9d6fc583e0ebaa008f28aa911663ffc07fb38d4647885017",
+  "protocol": "a8a81fde578409998211320b54dafcba7db2d6fef9ac4181aab076847cde5197",
+  "fits": 864,
+  "cases": 9,
+  "trajectories_per_case": 24,
+  "torch": "2.11.0+cu128",
+  "wall_seconds": 25.031891778984573,
+  "files": {
+    "fits.csv": "3e67fe5c8b0090339ec421649bd32331ed4a99c0ebad3b5284ce0304bf8d689e",
+    "paired.csv": "70838087fb2c84b03713244c05bdd73ad60c00e8f9775c66d4830657e8f5f4d1",
+    "summary.csv": "6d6710831fe221869d82d88c3af1c7d0d9b0f6b5fbaf2a6026a2f8c186284586"
+  }
+}
