@@ -338,6 +338,7 @@ def _train_one_fold(
     paired_initialization: bool = False,
     validation_only: bool = False,
     resume_inner_dir: Path | None = None,
+    gradient_observer=None,
 ):
     _seed(seed)
     model = _new_model(
@@ -423,6 +424,14 @@ def _train_one_fold(
         prior = pd.read_csv(resume_inner_dir / "training_history.csv")
         history = prior.loc[prior.fold.eq(fold_name)].to_dict("records")
     resumed_epochs = epoch
+    fit_observer = None
+    if gradient_observer is not None:
+        fit_observer = gradient_observer.phase(
+            fold_name, "fit", model, optimizer, scaler, generator, fit_dataset,
+            weights, target_list, target_horizon, strategy, batch_size,
+        )
+        if epoch == 0:
+            fit_observer.fixed(0)
 
     for next_epoch in range(epoch + 1, epochs + 1):
         if stale_epochs >= patience:
@@ -445,12 +454,19 @@ def _train_one_fold(
                     ))
                 loss = torch.stack(task_losses).mean()
             _log_task_gradients(model, task_losses, target_list, fold_name, experiment_id, seed, "fit", epoch, train_count)
+            observation = (fit_observer.before_step(epoch, train_count, features, labels, task_losses)
+                           if fit_observer is not None else None)
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()
+            if observation is not None:
+                fit_observer.after_step(observation)
             batch_size_actual = len(features)
             train_loss_sum += loss.item() * batch_size_actual
             train_count += batch_size_actual
+
+        if fit_observer is not None:
+            fit_observer.fixed(epoch)
 
         validation = _evaluate(
             model, validation_loader, strategy=strategy, target_list=target_list, device=device
@@ -532,6 +548,8 @@ def _train_one_fold(
         if stale_epochs >= patience:
             break
 
+    if fit_observer is not None:
+        fit_observer.selected(best_epoch, epoch)
     if best_state is None:
         raise RuntimeError("Early stopping did not produce a best checkpoint")
     if validation_only:
@@ -585,6 +603,13 @@ def _train_one_fold(
             pin_memory=device.type == "cuda", persistent_workers=num_workers > 0,
             drop_last=False,
         )
+        refit_observer = None
+        if gradient_observer is not None:
+            refit_observer = gradient_observer.phase(
+                fold_name, "refit", refit_model, refit_optimizer, refit_scaler, refit_generator,
+                full_train_dataset, refit_weights, target_list, target_horizon, strategy, batch_size,
+            )
+            refit_observer.fixed(0)
         refit_started = time.perf_counter()
         refit_history = []
         for epoch_index in range(1, best_epoch + 1):
@@ -606,11 +631,17 @@ def _train_one_fold(
                         ))
                     loss = torch.stack(task_losses).mean()
                 _log_task_gradients(refit_model, task_losses, target_list, fold_name, experiment_id, seed, "refit", epoch_index, count)
+                observation = (refit_observer.before_step(epoch_index, count, features, labels, task_losses)
+                               if refit_observer is not None else None)
                 refit_scaler.scale(loss).backward()
                 refit_scaler.step(refit_optimizer)
                 refit_scaler.update()
+                if observation is not None:
+                    refit_observer.after_step(observation)
                 loss_sum += loss.item() * len(features)
                 count += len(features)
+            if refit_observer is not None:
+                refit_observer.fixed(epoch_index)
             refit_history.append({
                 "fold": fold_name, "architecture": architecture,
                 "experiment_id": experiment_id, "strategy": strategy, "seed": seed,
@@ -633,6 +664,8 @@ def _train_one_fold(
                 "epoch_seconds": time.perf_counter() - epoch_started,
                 "selected_epoch_count": best_epoch,
             })
+        if refit_observer is not None:
+            refit_observer.selected(best_epoch, best_epoch)
         refit_seconds = time.perf_counter() - refit_started
         refit_state = {
             name: value.detach().cpu().clone()
@@ -737,6 +770,7 @@ def run_neural_experiment(
     paired_initialization: bool = False,
     validation_only: bool = False,
     resume_inner_dir: Path | None = None,
+    gradient_observer=None,
 ) -> Path:
     """Train one neural architecture/strategy over the Stage 10 folds.
 
@@ -761,6 +795,11 @@ def run_neural_experiment(
         raise ValueError("The current Stage 11 protocol fixes windows at 60 minutes and 48 candles")
     if epochs < 1 or patience < 1 or batch_size < 1 or hidden_size < 1:
         raise ValueError("Training sizes, epochs and patience must be positive")
+    if gradient_observer is not None and (
+        architecture != "gru" or precision != "fp32" or compile_model or num_workers != 0
+        or not paired_initialization or allow_tf32 or not refit_after_early_stopping
+    ):
+        raise ValueError("Longitudinal observation needs the frozen T01 paired FP32 GRU")
     if precision not in {"fp32", "bf16", "fp16"} or num_workers < 0:
         raise ValueError("precision must be fp32/bf16/fp16 and num_workers cannot be negative")
     frame = validate_sequence_frame(frame)
@@ -854,6 +893,8 @@ def run_neural_experiment(
                             **summarize_eligibility(context, windows, target_columns)})
                 if device.type == "cuda":
                     torch.cuda.empty_cache()
+                if gradient_observer is not None:
+                    gradient_observer.bind(fold["fold"], fit_windows, full_train_windows)
                 fold_predictions, fold_history, fit_manifest = _train_one_fold(
                     architecture=architecture, strategy=strategy, fold_name=fold["fold"],
                     experiment_id=exp_id,
@@ -871,6 +912,7 @@ def run_neural_experiment(
                     refit_after_early_stopping=refit_after_early_stopping,
                     target_horizon=target_horizon, paired_initialization=paired_initialization,
                     validation_only=validation_only, resume_inner_dir=resume_inner_dir,
+                    gradient_observer=gradient_observer,
                 )
                 if paired_initialization:
                     for key, windows in (("fit", fit_windows), ("refit", full_train_windows)):

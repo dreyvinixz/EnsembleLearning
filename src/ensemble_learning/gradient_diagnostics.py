@@ -25,6 +25,10 @@ def diagnose_batch(model, features, labels, weights, horizons, target, strategy)
         for i, h in enumerate(horizons)
     ]
     vectors = _encoder_task_gradients(model, losses)
+    return describe_gradients(vectors, horizons, target)
+
+
+def describe_gradients(vectors, horizons, target):
     # Accumulate the small encoder Gram matrix in float64 on the CPU. Avoid per-pair
     # CUDA synchronization and reduce roundoff for nearly parallel gradients.
     gs = torch.stack(vectors).cpu().double()
