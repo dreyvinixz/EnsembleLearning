@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "campaign": "dame-t01-robustness-v1",
+  "checkpoint": "b24b31cf88178d5698b2a0d04f18039b5f4a54f4",
+  "snapshot_sha256": "f9910726925950433c87ec8599f63ca5fa8726620aa28d2580b9dc7ade4069ff",
+  "targets": [5, 10, 15],
+  "seeds": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51],
+  "anchors_by_fold": {"fold01": 7858, "fold02": 10091, "fold03": 9029, "fold04": 8121},
+  "sessions_by_fold": {"fold01": 17, "fold02": 22, "fold03": 20, "fold04": 17},
+  "training": {
+    "architecture": "gru", "hidden_size": 32, "precision": "fp32",
+    "batch_size": 256, "learning_rate": 0.001, "weight_decay": 0.0001,
+    "epochs": 20, "patience": 6, "window_minutes": 60, "min_observed": 48,
+    "validation_fraction": 0.2, "refit_after_early_stopping": true,
+    "label_availability_policy": "prior_session",
+    "paired_initialization": true, "num_workers": 0
+  },
+  "extension": {
+    "max_epochs": 40, "scope": "all_four_arms_within_seed_target",
+    "rule": "any_fold_hits_cap_before_patience_expires"
+  },
+  "analysis": {
+    "primary": "day_weighted_brier_mtl_minus_il",
+    "margin": 0.001, "block_length": 5, "sensitivity_block_lengths": [3, 10],
+    "draws": 10000, "seed": 2037, "confidence": 0.95
+  }
+}

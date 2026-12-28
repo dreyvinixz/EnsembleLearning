@@ -12,7 +12,7 @@ from ensemble_learning.tracking import classification_metrics
 KEYS = ["instrument", "session_date", "decision_time", "scale", "fold"]
 
 
-def paired_metrics(left: pd.DataFrame, right: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def align_predictions(left: pd.DataFrame, right: pd.DataFrame) -> pd.DataFrame:
     """Compare identical prediction populations; reject partial intersections."""
     normalized = []
     for name, original in (("left", left), ("right", right)):
@@ -42,15 +42,16 @@ def paired_metrics(left: pd.DataFrame, right: pd.DataFrame) -> tuple[pd.DataFram
         )
     if not paired.y_true_left.eq(paired.y_true_right).all():
         raise ValueError("Conflicting y_true in paired predictions")
-    paired = paired.drop(columns="_merge")
+    return paired.drop(columns="_merge")
+
+
+def paired_metrics(left: pd.DataFrame, right: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    paired = align_predictions(left, right)
     records = []
     for (fold, scale), group in paired.groupby(["fold", "scale"], sort=True):
         for name in ("left", "right"):
             records.append({"fold": fold, "scale": scale, "experiment": name,
-                            "available_left": len(normalized[0].loc[
-                                normalized[0].fold.eq(fold) & normalized[0].scale.eq(scale)]),
-                            "available_right": len(normalized[1].loc[
-                                normalized[1].fold.eq(fold) & normalized[1].scale.eq(scale)]),
+                            "available_left": len(group), "available_right": len(group),
                             **classification_metrics(group.y_true_left, group[f"p_up_{name}"])})
     return paired, pd.DataFrame(records)
 
