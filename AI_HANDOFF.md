@@ -1027,3 +1027,9 @@ baseline and registered the new design and queue v3.
 L01 identifies prior art in asymmetric MTL, task affinity, temporal
 auxiliary scheduling and horizon-dependent optimization. The directional
 asymmetry hypothesis was motivated by the already explored T01 results.
+
+T05 verified the T01 IL population and found increasing label persistence
+from B5 to B15, while IL skill decreases. T02.5 used original artifacts,
+six directed pairs and chronological seed-held-out splits. A small early
+gradient block worsened RMSE, including with matched effective degrees
+of freedom. See reports/dame-t05 and reports/dame-t02-5.
