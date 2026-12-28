@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "design": "aaf21b19d700e8f44f62c90c06d1840387cec62d27d7e129abf7880bfcbe806f",
+  "source": "7668305beafb25abe037e78bbb91cd521eda071dbf07ebaa885ed4b6e9def557",
+  "review_asof": "2026-12-23",
+  "files": {
+    "BASELINE_CANDIDATES.md": "7936efe0faf72a765a3870b1784b0188768ded503bad2e06256534ac3c2a8973",
+    "LITERATURE_REVIEW.md": "61abbba2974a74c2e52c4adec387250638438a45462743e701163bddbfdc151d",
+    "NOVELTY_MATRIX.md": "291cda7d9df02d83483c7c743f1537b8d6af6439a41e1d5def09a18e8b506d68",
+    "RESEARCH_QUESTIONS.md": "70c596eee579a37bebaa4551e65e6a1112904d60d8634e5a08c8f935c7992365",
+    "references.bib": "af553b462b9409a777789a021308ee5cc255e9a35b77840abb6867394b87abc8"
+  }
+}
