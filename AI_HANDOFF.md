@@ -995,3 +995,12 @@ E01.1 ran independent development, calibration and final simulation
 streams under separate T01/T02 and D02/E00 designs. No method satisfied
 all frozen gates. See reports/dame-e01-1/REPORT.md. Confirmatory D02 and
 real T03 remain REQUIRES_HUMAN_REVIEW. No June access or real training.
+
+### T02.4 — Diagnostic incremental value
+
+See reports/dame-t02-4/REPORT.md. Ridge fits use existing artifacts only,
+compare metadata, checkpoint, trajectory and combined families and respect
+seed and fold holdouts. In-sample association improved, but trajectories
+worsened chronological held-out RMSE in OOF and May for both availability
+cutoffs. Sensitivities preserved this direction. No additional GRU
+training or gradient collection was needed.
