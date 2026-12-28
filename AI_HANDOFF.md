@@ -1033,3 +1033,9 @@ from B5 to B15, while IL skill decreases. T02.5 used original artifacts,
 six directed pairs and chronological seed-held-out splits. A small early
 gradient block worsened RMSE, including with matched effective degrees
 of freedom. See reports/dame-t05 and reports/dame-t02-5.
+
+T04 planned the whole LSTM/CNN1D/MLP matrix, then ran a synthetic-only
+compatibility pilot. Paired initial states, batch orders and refit passed
+on four artificial folds per architecture. Resumed and uninterrupted
+predictions were exact. The plan is inspectable with --plan. The real
+campaign remains REQUIRES_HUMAN_REVIEW and GRU was not rerun.
